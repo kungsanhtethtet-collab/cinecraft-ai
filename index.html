@@ -23,6 +23,7 @@
   </style>
 </head>
 <body class="max-w-4xl mx-auto p-4">
+
   <!-- 1. Login Screen -->
   <div id="loginBox" class="card max-w-md mx-auto mt-10">
     <h2 class="text-xl font-bold mb-4 text-center">🎬 CineCraft AI ဝင်ရောက်ရန်</h2>
@@ -51,6 +52,7 @@
       </div>
       <p id="keyStatus" class="text-xs text-slate-400 mt-2"></p>
     </div>
+
     <!-- File Upload & Video Preview -->
     <div class="card">
       <h3 class="font-bold mb-2">📁 Video သို့မဟုတ် Subtitle (.SRT) ဖိုင်ထည့်ရန် (Max 5GB)</h3>
@@ -114,6 +116,7 @@
     </div>
   </div>
   <canvas id="exportCanvas" class="hidden"></canvas>
+
   <script>
     let selectedFile = null, segments = [], recapItems = [], audioClips = [];
     let isExporting = false, mediaRecorder = null;
@@ -191,10 +194,14 @@
       const e = parseFloat(document.getElementById('cutEnd').value);
       if (isNaN(s) || isNaN(e) || e <= s) return alert("အချိန်မှန်ကန်စွာ ထည့်ပါ။");
       segments.push({ start: s, end: e });
+      renderSegments();
+    }
+    function renderSegments() {
       document.getElementById('segmentList').innerHTML = segments.map((seg, i) =>
-        `<li>အပိုင်း ${i + 1}: ${seg.start}s မှ ${seg.end}s ထိ <button onclick="segments.splice(${i},1);addSegment()" class="text-red-400 ml-2">[ဖျက်မည်]</button></li>`
+        `<li>အပိုင်း ${i + 1}: ${seg.start}s မှ ${seg.end}s ထိ <button onclick="segments.splice(${i},1);renderSegments()" class="text-red-400 ml-2">[ဖျက်မည်]</button></li>`
       ).join('');
     }
+
     async function extractCompressedAudio(file) {
       if (file.name.endsWith('.srt')) return { text: await file.text() };
       const arrayBuf = await file.arrayBuffer();
@@ -348,3 +355,4 @@
   </script>
 </body>
 </html>
+

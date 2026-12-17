@@ -4,7 +4,6 @@ export async function onRequestPost(context) {
     const body = await request.json();
     const { action, text, fileData, mimeType, voice, rate } = body;
 
-    // 1. Nilar / Thiha TTS (Better AI Style Speed Control)
     if (action === 'tts') {
       if (!text || !text.trim()) {
         return new Response(JSON.stringify({ error: "အသံထုတ်ရန် စာသား မရှိပါ။" }), { status: 400 });
@@ -13,7 +12,7 @@ export async function onRequestPost(context) {
       const cleanText = text.replace(/[#*`]/g, '').trim().slice(0, 3500);
       const speechRate = rate || '+10%';
 
-      const ttsUrl = `https://travisvn.com{encodeURIComponent(cleanText)}&voice=${voiceName}&rate=${encodeURIComponent(speechRate)}`;
+      const ttsUrl = "https://travisvn.com" + encodeURIComponent(cleanText) + "&voice=" + voiceName + "&rate=" + encodeURIComponent(speechRate);
       const ttsRes = await fetch(ttsUrl);
 
       if (!ttsRes.ok) {
@@ -33,7 +32,6 @@ export async function onRequestPost(context) {
       });
     }
 
-    // 2. Gemini Speech-to-Text & Timestamped Burmese Recap
     const apiKey = env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(JSON.stringify({ error: "GEMINI_API_KEY မတွေ့ပါ။ Cloudflare Settings တွင် စစ်ဆေးပါ။" }), { status: 500 });
@@ -63,7 +61,7 @@ export async function onRequestPost(context) {
       }
     }
 
-    const geminiUrl = `https://googleapis.com{apiKey}`;
+    const geminiUrl = "https://googleapis.com" + apiKey;
     const response = await fetch(geminiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

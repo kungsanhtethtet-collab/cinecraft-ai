@@ -3,21 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineCraft AI - Better AI Recap, Subtitle Blur & Voice Dubbing</title>
+  <title>CineCraft AI - Movie Recap & Voice Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #0b0f19; color: #f8fafc; display: flex; min-height: 100vh; }
-    .sidebar { width: 260px; background-color: #0f1523; border-right: 1px solid #1e293b; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-    .brand { font-size: 20px; font-weight: bold; color: #818cf8; margin-bottom: 25px; }
-    .menu-label { font-size: 11px; color: #64748b; letter-spacing: 1px; margin-bottom: 12px; font-weight: bold; }
-    .menu-item { padding: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 10px; border: 1px solid transparent; background: #131b2e; }
-    .menu-item.active { border-color: #6366f1; background: rgba(99, 102, 241, 0.12); }
-    .menu-item h4 { font-size: 15px; margin-bottom: 4px; color: #f1f5f9; }
-    .menu-item span { font-size: 12px; color: #818cf8; }
-    .studio-status { border-top: 1px solid #1e293b; padding-top: 15px; font-size: 12px; color: #4ade80; }
-    .main { flex: 1; padding: 30px; max-width: 980px; margin: 0 auto; }
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    body { background-color: #0b0f19; color: #f8fafc; min-height: 100vh; }
+    .topbar { background-color: #0f1523; border-bottom: 1px solid #1e293b; padding: 16px 30px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-size: 20px; font-weight: bold; color: #818cf8; }
     .badge { background: #1e293b; color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 1px solid #334155; }
+    .main { padding: 26px 20px; max-width: 980px; margin: 0 auto; }
     .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; margin-bottom: 22px; }
     .card h3 { font-size: 16px; margin-bottom: 14px; color: #e2e8f0; }
     .link-row { display: flex; gap: 10px; margin-bottom: 16px; }
@@ -36,7 +29,6 @@
     #videoPreviewContainer { display: none; margin-top: 16px; }
     .video-stage { position: relative; width: 100%; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid #334155; }
     #videoPreview { width: 100%; max-height: 400px; display: block; }
-    /* ဟိုရွှေ့ဒီရွှေ့ လုပ်နိုင်သော Subtitle Blur Box */
     #subtitleBlurBox {
       display: none;
       position: absolute;
@@ -44,8 +36,8 @@
       bottom: 12%;
       width: 70%;
       height: 54px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       background: rgba(255, 255, 255, 0.08);
       border: 2px dashed #38bdf8;
       border-radius: 8px;
@@ -74,32 +66,15 @@
     .generate-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: #0b0f19; padding: 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 18px; }
     .status-banner { background: #1e293b; border-left: 4px solid #6366f1; padding: 12px 16px; border-radius: 8px; font-size: 14px; color: #e2e8f0; margin-bottom: 16px; }
     .sync-toolbar { display: none; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; background: #0b0f19; padding: 14px; border-radius: 12px; border: 1px solid #10b98150; }
-    @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div>
-      <div class="brand">🎬 CineCraft AI</div>
-      <div class="menu-label">MOVIE RECAP အမျိုးအစား</div>
-      <div class="menu-item active" id="menuLong" onclick="switchMode('long')">
-        <h4>🎞 Movie Recap အရှည်</h4>
-        <span>Max: 5 GB • အများဆုံး ၄ နာရီ</span>
-      </div>
-      <div class="menu-item" id="menuShort" onclick="switchMode('short')">
-        <h4>⚡ Movie Recap အတို</h4>
-        <span>Max: 2 GB • အများဆုံး မိနစ် ၂၀</span>
-      </div>
-    </div>
-    <div class="studio-status">● Better AI & Blur Studio: Ready</div>
-  </aside>
+  <header class="topbar">
+    <div class="brand">🎬 CineCraft AI — Movie Recap Studio</div>
+    <div class="badge">Max: 5 GB • ၄ နာရီ အထိ</div>
+  </header>
 
   <main class="main">
-    <div class="header-bar">
-      <h2 id="modeTitle">🎞 Movie Recap အရှည် (Long Form)</h2>
-      <div class="badge" id="modeLimit">အများဆုံး: 5 GB • ၄ နာရီ အထိ</div>
-    </div>
-
     <div class="card">
       <h3>🔗 YouTube / ဗီဒီယို Link မှ Download ဆွဲရန်</h3>
       <div class="link-row">
@@ -123,7 +98,6 @@
       </div>
 
       <div id="videoPreviewContainer">
-        <!-- Video Stage + ဟိုရွှေ့ဒီရွှေ့ လုပ်နိုင်သော Blur Box -->
         <div class="video-stage" id="videoStage">
           <video id="videoPreview" controls playsinline></video>
           <div id="subtitleBlurBox">
@@ -131,7 +105,6 @@
           </div>
         </div>
 
-        <!-- Blur Box ထိန်းချုပ်ရန် Toolbar -->
         <div class="clip-editor-box" style="border-color: #38bdf850;">
           <h4>🌫️ Official စာတန်းထိုး ဖုံးအုပ်ရန် (Subtitle Blur Tool)</h4>
           <div class="trim-controls" style="margin-bottom: 0;">
@@ -145,7 +118,6 @@
           </div>
         </div>
 
-        <!-- Video အပိုင်းလိုက် ဖြတ်/ဖျက်/အစားထိုး Editor -->
         <div class="clip-editor-box">
           <h4>✂️ Video အပိုင်းလိုက် ဖြတ်ယူ / ဖျက် / အစားထိုး Editor</h4>
           <div class="trim-controls">
@@ -168,29 +140,30 @@
         </div>
       </div>
     </div>
+
     <div class="card">
       <div class="generate-bar">
-        <label for="voiceSelect">🎙 အသံ:</label>
+        <label for="voiceSelect">🎙 မြန်မာအသံ:</label>
         <select id="voiceSelect">
-          <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေး - Better AI Style)</option>
-          <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေး - Better AI Style)</option>
+          <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
+          <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
         </select>
 
         <label for="rateSelect">⚡ အမြန်နှုန်း:</label>
         <select id="rateSelect">
           <option value="+0%">1.0x (ပုံမှန်)</option>
           <option value="+10%" selected>1.1x (Recap Style)</option>
-          <option value="+20%">1.2x (Short Recap သွက်လက်)</option>
+          <option value="+20%">1.2x (သွက်သွက်လက်လက်)</option>
           <option value="-10%">0.9x (ဖြည်းဖြည်း)</option>
         </select>
 
         <button class="btn-primary" style="flex: 1; min-width: 220px;" onclick="runSyncedGenerate()">
-          ✨ Better AI Recap & Voice ကွက်တိထုတ်မည်
+          ✨ Auto Transcript & Voice ကွက်တိထုတ်မည်
         </button>
       </div>
 
       <div class="status-banner" id="aiStatusBanner">
-        🤖 Video ဖိုင် ထည့်ပြီး Blur Box နေရာချကာ <b>"Better AI Recap & Voice ကွက်တိထုတ်မည်"</b> ကို နှိပ်ပါ။
+        🤖 Video ဖိုင် ထည့်ပြီး <b>"Auto Transcript & Voice ကွက်တိထုတ်မည်"</b> ကို နှိပ်လိုက်ပါ (စက္ကန့်အလိုက် Auto Time-Fit အသံညှိစနစ် ပါဝင်ပါသည်)။
       </div>
 
       <div class="sync-toolbar" id="syncToolbar">
@@ -206,7 +179,6 @@
   </main>
   <audio id="dubAudioPlayer" style="display:none;"></audio>
   <script>
-    let currentMode = 'long';
     let selectedFile = null;
     let videoClips = [];
     let editingClipIdx = -1;
@@ -216,14 +188,12 @@
     let blurActive = false;
     let blurPx = 14;
 
-    // ဟိုရွှေ့ဒီရွှေ့ လုပ်နိုင်သော Blur Box Dragging စနစ်
     (function initDraggableBlur() {
       const box = document.getElementById('subtitleBlurBox');
       const stage = document.getElementById('videoStage');
       let isDragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       box.addEventListener('pointerdown', (e) => {
-        // ညာဘက်အောက်ထောင့် Resize ဧရိယာ နှိပ်လျှင် Drag မလုပ်ဘဲ Resize လုပ်ခွင့်ပေးမည်
         const rect = box.getBoundingClientRect();
         if (e.clientX > rect.right - 20 && e.clientY > rect.bottom - 20) return;
         isDragging = true;
@@ -260,14 +230,6 @@
       const box = document.getElementById('subtitleBlurBox');
       box.style.backdropFilter = `blur(${val}px)`;
       box.style.webkitBackdropFilter = `blur(${val}px)`;
-    }
-
-    function switchMode(mode) {
-      currentMode = mode;
-      document.getElementById('menuLong').classList.toggle('active', mode === 'long');
-      document.getElementById('menuShort').classList.toggle('active', mode === 'short');
-      document.getElementById('modeTitle').innerText = mode === 'long' ? '🎞 Movie Recap အရှည် (Long Form)' : '⚡ Movie Recap အတို (Short Form)';
-      document.getElementById('modeLimit').innerText = mode === 'long' ? 'အများဆုံး: 5 GB • ၄ နာရီ အထိ' : 'အများဆုံး: 2 GB • မိနစ် ၂၀ အထိ';
     }
 
     function handleLinkFetch() {
@@ -384,13 +346,14 @@
     }
 
     async function extractCompressedAudioBase64(file) {
-      const maxReadBytes = Math.min(file.size, 15 * 1024 * 1024);
+      // Failed to fetch လုံးဝမဖြစ်စေရန် 3MB အပိုင်းမှ 350KB Audio အဖြစ် ချုံ့ထုတ်ခြင်း
+      const maxReadBytes = Math.min(file.size, 3 * 1024 * 1024);
       const arrayBuffer = await file.slice(0, maxReadBytes).arrayBuffer();
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const decoded = await audioCtx.decodeAudioData(arrayBuffer);
 
       const rate = 6000;
-      const dur = Math.min(decoded.duration, 180);
+      const dur = Math.min(decoded.duration, 40);
       const offline = new OfflineAudioContext(1, Math.floor(dur * rate), rate);
       const src = offline.createBufferSource();
       src.buffer = decoded;
@@ -421,19 +384,19 @@
       if (!selectedFile) return alert('အရင်ဆုံး Video ဖိုင် (သို့မဟုတ် .srt ဖိုင်) ထည့်ပေးပါ။');
 
       try {
-        let payload = { action: 'auto_recap', mode: currentMode };
+        let payload = { action: 'auto_recap' };
         const clipNote = videoClips.length > 0 ? `\nအောက်ပါ အချိန်အပိုင်းများကိုသာ ကွက်တိရေးပါ: ${videoClips.map(c => `${c.start}s to ${c.end}s`).join(', ')}` : '';
 
         if (selectedFile.name.endsWith('.srt') || selectedFile.name.endsWith('.vtt') || selectedFile.name.endsWith('.txt')) {
-          banner.innerText = '⏳ အဆင့် (၁/၂) - Subtitle မှ Better AI စတိုင် မြန်မာ Recap ထုတ်နေပါသည်...';
+          banner.innerText = '⏳ အဆင့် (၁/၂) - Subtitle မှ မြန်မာ Recap Transcript ထုတ်နေပါသည်...';
           payload.text = (await selectedFile.text()) + clipNote;
-        } else if (selectedFile.size <= 4 * 1024 * 1024) {
-          banner.innerText = '⏳ အဆင့် (၁/၂) - ဗီဒီယိုကို ဖတ်ရှုပြီး Better AI စတိုင် စက္ကန့်အလိုက် ကွက်တိရေးနေပါသည်...';
+        } else if (selectedFile.size <= 2 * 1024 * 1024) {
+          banner.innerText = '⏳ အဆင့် (၁/၂) - ဗီဒီယိုကို ဖတ်ရှုပြီး စက္ကန့်အလိုက် ကွက်တိရေးနေပါသည်...';
           payload.fileData = await fileToBase64(selectedFile);
           payload.mimeType = selectedFile.type || 'video/mp4';
           payload.text = clipNote;
         } else {
-          banner.innerText = '⏳ ဗီဒီယိုဖိုင် အသံချုံ့ထုတ်ပြီး Better AI စတိုင် မြန်မာဇာတ်လမ်း ရေးနေပါသည်... ခဏစောင့်ပါ...';
+          banner.innerText = '⏳ ဗီဒီယိုဖိုင် အသံချုံ့ထုတ်ပြီး မြန်မာဇာတ်လမ်း ရေးနေပါသည်... ခဏစောင့်ပါ...';
           payload.fileData = await extractCompressedAudioBase64(selectedFile);
           payload.mimeType = 'audio/wav';
           payload.text = clipNote;
@@ -446,6 +409,7 @@
         });
         if (!res.ok) throw new Error('Server Error: ' + res.status);
         const data = await res.json();
+        if (data.error) throw new Error(data.error);
 
         const rawJson = data.result.replace(/```json|```/g, '').trim();
         syncedSegments = JSON.parse(rawJson);
@@ -457,13 +421,13 @@
         const voice = document.getElementById('voiceSelect').value;
         const rate = document.getElementById('rateSelect').value;
         for (let i = 0; i < syncedSegments.length; i++) {
-          banner.innerText = `⏳ အဆင့် (၂/၂) - အပိုင်း (${i + 1}/${syncedSegments.length}) အတွက် Better AI မြန်မာအသံ ထုတ်နေပါသည်...`;
+          banner.innerText = `⏳ အဆင့် (၂/၂) - အပိုင်း (${i + 1}/${syncedSegments.length}) အတွက် မြန်မာအသံ ထုတ်နေပါသည်...`;
           syncedSegments[i].audioBase64 = await fetchSegmentTTS(syncedSegments[i].text, voice, rate);
         }
 
         renderSyncedSegments();
         document.getElementById('syncToolbar').style.display = 'flex';
-        banner.innerText = '✅ Better AI Recap Script နှင့် အသံဖိုင်များ ထုတ်ပြီးပါပြီ! အပေါ်က "Official Voice မပါဘဲ AI အသံ+Blur ဖြင့် Video ထုတ်မည်" ခလုတ်ကို နှိပ်ပြီး ဗီဒီယိုထုတ်ယူနိုင်ပါသည်။';
+        banner.innerText = '✅ မြန်မာ Recap Script နှင့် အသံဖိုင်များ ထုတ်ပြီးပါပြီ!';
 
       } catch (err) {
         banner.innerText = '❌ Error: ' + err.message;
@@ -496,14 +460,28 @@
       `).join('');
     }
 
+    // အခန်းကြာချိန်နှင့် အသံကြာချိန် အလိုအလျောက် ကွက်တိညှိပေးသည့် Auto Time-Fit စနစ်
+    function playAudioFittedToSlot(audioEl, seg) {
+      if (!seg.audioBase64) return;
+      const slotDuration = Math.max(1, seg.end - seg.start);
+      audioEl.src = 'data:audio/mp3;base64,' + seg.audioBase64;
+      audioEl.onloadedmetadata = () => {
+        if (audioEl.duration > slotDuration) {
+          audioEl.playbackRate = Math.min(1.45, audioEl.duration / slotDuration);
+        } else {
+          audioEl.playbackRate = 1.0;
+        }
+        audioEl.play();
+      };
+    }
+
     function playSingleSegment(i) {
       const seg = syncedSegments[i];
       if (!seg.audioBase64) return alert('ဤအပိုင်းအတွက် အသံဖိုင် မရှိပါ။');
       const v = document.getElementById('videoPreview');
       const a = document.getElementById('dubAudioPlayer');
       if (v.src) { v.currentTime = seg.start; v.muted = true; v.play(); }
-      a.src = 'data:audio/mp3;base64,' + seg.audioBase64;
-      a.play();
+      playAudioFittedToSlot(a, seg);
     }
 
     async function updateSingleSegmentVoice(i) {
@@ -522,7 +500,7 @@
       if (!seg.audioBase64) return;
       const a = document.createElement('a');
       a.href = 'data:audio/mp3;base64,' + seg.audioBase64;
-      a.download = `BetterAI_Part_${i + 1}.mp3`;
+      a.download = `Recap_Part_${i + 1}.mp3`;
       a.click();
     }
 
@@ -538,7 +516,7 @@
       const blob = new Blob(byteArrays, { type: 'audio/mp3' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `CineCraft_BetterAI_Full_Recap_${document.getElementById('voiceSelect').value}.mp3`;
+      a.download = `CineCraft_Full_Recap_${document.getElementById('voiceSelect').value}.mp3`;
       a.click();
     }
 
@@ -564,7 +542,7 @@
       const a = document.getElementById('dubAudioPlayer');
       isDubPlaying = true;
       lastPlayedSegIdx = -1;
-      v.muted = true; // Official Voice လုံးဝပိတ်ထားမည်
+      v.muted = true;
       v.currentTime = syncedSegments[0].start;
       v.play();
 
@@ -577,10 +555,7 @@
           document.querySelectorAll('.segment-item').forEach(el => el.classList.remove('active-seg'));
           const activeCard = document.getElementById(`segCard_${idx}`);
           if (activeCard) activeCard.classList.add('active-seg');
-          if (syncedSegments[idx].audioBase64) {
-            a.src = 'data:audio/mp3;base64,' + syncedSegments[idx].audioBase64;
-            a.play();
-          }
+          playAudioFittedToSlot(a, syncedSegments[idx]);
         }
       };
     }
@@ -592,7 +567,6 @@
       v.pause(); v.muted = false; a.pause();
     }
 
-    // Official Voice ဖျောက်ပြီး AI အသံ + Blur Box ပေါင်းစပ်၍ Video ဖိုင်အသစ် ထုတ်ယူခြင်း
     async function exportDubbedVideoWithBlur() {
       const v = document.getElementById('videoPreview');
       const a = document.getElementById('dubAudioPlayer');
@@ -604,7 +578,6 @@
       canvas.height = v.videoHeight || 720;
       const ctx = canvas.getContext('2d');
 
-      // Official Voice ကို လုံးဝမယူဘဲ AI Audio Stream ကိုသာ ဖမ်းယူခြင်း
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const dest = audioCtx.createMediaStreamDestination();
       const sourceNode = audioCtx.createMediaElementSource(a);
@@ -628,11 +601,11 @@
 
       const startTime = syncedSegments[0].start;
       const endTime = syncedSegments[syncedSegments.length - 1].end;
-      v.muted = true; // Official Voice အပြီးပိတ်ခြင်း
+      v.muted = true;
       v.currentTime = startTime;
       lastPlayedSegIdx = -1;
 
-      banner.innerText = `🎬 Official Voice ဖျောက်ပြီး မြန်မာ AI အသံ + Blur Box ဖြင့် Video ထုတ်နေပါသည် (${formatSec(startTime)} မှ ${formatSec(endTime)} အထိ)...`;
+      banner.innerText = `🎬 Official Voice ဖျောက်ပြီး မြန်မာ AI အသံ + Blur Box ဖြင့် Video ထုတ်နေပါသည်...`;
       recorder.start();
       await v.play();
 
@@ -641,14 +614,12 @@
 
       function drawFrame() {
         if (v.paused || v.currentTime >= endTime) {
-          v.pause();
-          a.pause();
+          v.pause(); a.pause();
           if (recorder.state === 'recording') recorder.stop();
           return;
         }
         ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
 
-        // Blur Box ဖွင့်ထားပါက ရွှေ့ထားသည့် နေရာအတိုင်း ဗီဒီယိုထဲတွင် တိုက်ရိုက် Blur အုပ်ပေးခြင်း
         if (blurActive) {
           const scaleX = canvas.width / stageEl.clientWidth;
           const scaleY = canvas.height / stageEl.clientHeight;
@@ -669,10 +640,7 @@
         const idx = syncedSegments.findIndex(s => v.currentTime >= s.start && v.currentTime < s.end);
         if (idx !== -1 && idx !== lastPlayedSegIdx) {
           lastPlayedSegIdx = idx;
-          if (syncedSegments[idx].audioBase64) {
-            a.src = 'data:audio/mp3;base64,' + syncedSegments[idx].audioBase64;
-            a.play();
-          }
+          playAudioFittedToSlot(a, syncedSegments[idx]);
         }
         requestAnimationFrame(drawFrame);
       }

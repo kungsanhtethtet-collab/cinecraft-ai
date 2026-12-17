@@ -119,7 +119,7 @@
       <div class="upload-zone" onclick="document.getElementById('videoFileInput').click()">
         <input type="file" id="videoFileInput" accept="video/*,audio/*,.srt,.vtt,.txt" style="display: none;" />
         <h4>📱💻 Video ဖိုင် (သို့မဟုတ် Subtitle .srt) ထည့်ရန် နှိပ်ပါ</h4>
-        <p style="color: #94a3b8; font-size: 13px; margin-top: 6px;">MP4, MKV, MOV, MP3, SRT ဖိုင်များ လက်ခံပါသည်</p>
+        <p style="color: #94a3b8; font-size: 13px; margin-top: 6px;">MP4, MKV, MOV, MP3, SRT ဖိုင်များ လက်ခံပါသည် (Max 5GB)</p>
         <div class="file-status" id="fileStatusText"></div>
       </div>
 
@@ -234,6 +234,13 @@
 
       const sizeGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+      const maxGB = currentMode === 'long' ? 5 : 2;
+
+      if (parseFloat(sizeGB) > maxGB) {
+        alert(`ဖိုင်ဆိုဒ် ကြီးလွန်းနေပါသည် (${sizeGB} GB)။ အများဆုံး ${maxGB} GB အထိသာ လက်ခံပါသည်။`);
+        return;
+      }
+
       const statusText = document.getElementById('fileStatusText');
       const loadingBox = document.getElementById('videoLoadingBox');
       const previewContainer = document.getElementById('videoPreviewContainer');

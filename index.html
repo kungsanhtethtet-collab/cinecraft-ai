@@ -136,7 +136,7 @@
     <button onclick="loginUser()" class="btn" style="width: 100%;">ဝင်ရောက်မည် (Login)</button>
   </div>
 
-  <!-- 2. Gemini API Key Gate Screen (Key မထည့်ရသေးရင် ဒီနေရာပဲ ပေါ်နေမည်) -->
+  <!-- 2. Gemini API Key Gate Screen -->
   <div id="apiKeyGateBox" class="card hidden" style="max-width: 500px; margin: 50px auto;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
       <span style="font-size: 13px; color: #94a3b8;" id="gateUserEmail"></span>
@@ -156,7 +156,7 @@
       </button>
     </div>
   </div>
-  <!-- 3. Main Movie Recap Studio (Key ရှိမှသာ ပေါ်လာမည်) -->
+  <!-- 3. Main Movie Recap Studio -->
   <div id="studioBox" class="hidden">
     <div class="header-bar">
       <h1>🎬 CineCraft AI — Movie Recap Studio</h1>
@@ -238,11 +238,14 @@
       <div id="scriptOutput" style="max-height: 260px; overflow-y: auto; margin: 14px 0;"></div>
 
       <div class="flex-row">
-        <button onclick="previewWithAI()" class="btn btn-green">🎬 Official Voice ဖျောက်ပြီး AI အသံဖြင့် တွဲဖွင့်ကြည့်မည်</button>
-        <button id="exportBtn" onclick="exportFinalVideo()" class="btn btn-purple">💾 Official Voice မပါဘဲ AI အသံ+Blur ဖြင့် Video ထုတ်မည်</button>
+        <button onclick="previewWithAI()" class="btn btn-green">▶ မြန်မာ AI အသံဖြင့် တွဲဖွင့်စမ်းကြည့်မည်</button>
+        <button id="exportBtn" onclick="exportFinalVideo()" class="btn btn-purple">🎬 Movie Recap Video ထုတ်မည် (မြန်မာအသံ + Blur)</button>
         <button onclick="stopAll()" class="btn btn-red">⏹ ရပ်မည်</button>
-        <button onclick="downloadSRT()" class="btn btn-dark">📝 .SRT</button>
+        <button onclick="downloadSRT()" class="btn btn-dark">📝 စာတန်းထိုး (.SRT) ယူမည်</button>
       </div>
+      <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+        💡 မှတ်ချက် - ထွက်လာမည့် ဗီဒီယိုတွင် မူရင်းအသံ (Original Voice) လုံးဝမပါဝင်ဘဲ မြန်မာ AI အသံနှင့် Blur Box သာ ပါဝင်ပါမည်။
+      </p>
     </div>
   </div>
 </div>
@@ -250,6 +253,8 @@
 <script>
   let selectedFile = null, segments = [], recapItems = [], audioClips = [];
   let isExporting = false, mediaRecorder = null;
+  let sharedAudioCtx = null;
+  const connectedNodes = new WeakSet();
 
   function checkScreenState() {
     const user = localStorage.getItem('cc_user');
@@ -424,7 +429,7 @@
       const voice = document.getElementById('voiceSelect').value, rate = document.getElementById('rateSelect').value;
       for (let i = 0; i < recapItems.length; i++) {
         const item = recapItems[i];
-        status.innerText = `🎙 အပိုင်း (${i + 1}/${recapItems.length}) အသံထုတ်နေပါသည်...`;
+        status.innerText = `🎙 အပိုင်း (${i + 1}/${recapItems.length}) မြန်မာအသံ ထုတ်နေပါသည်...`;
         const ttsRes = await fetch('/api/ai', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'tts', text: item.text, voice, rate })
@@ -463,8 +468,18 @@
     const canvas = document.getElementById('exportCanvas'), ctx = canvas.getContext('2d');
     canvas.width = video.videoWidth || 1280; canvas.height = video.videoHeight || 720;
 
-    const audioCtx = new AudioContext(), dest = audioCtx.createMediaStreamDestination();
-    audioClips.forEach(c => { const src = audioCtx.createMediaElementSource(c.audio); src.connect(dest); src.connect(audioCtx.destination); });
+    if (!sharedAudioCtx) sharedAudioCtx = new AudioContext();
+    if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
+    const dest = sharedAudioCtx.createMediaStreamDestination();
+
+    audioClips.forEach(c => {
+      if (!connectedNodes.has(c.audio)) {
+        const src = sharedAudioCtx.createMediaElementSource(c.audio);
+        src.connect(dest);
+        src.connect(sharedAudioCtx.destination);
+        connectedNodes.add(c.audio);
+      }
+    });
 
     const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const chunks = [];
@@ -474,7 +489,7 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
       a.download = 'CineCraft_Recap_Export.webm'; a.click();
-      status.innerText = "✅ Video Export ပြီးဆုံးပါပြီ!";
+      status.innerText = "✅ Movie Recap Video ထုတ်ပြီးပါပြီ (မူရင်းအသံမပါဘဲ မြန်မာအသံသီးသန့်)!";
       exportBtn.disabled = false; isExporting = false;
     };
 
@@ -495,7 +510,7 @@
       requestAnimationFrame(drawFrame);
     }
 
-    status.innerText = "🎬 Video Export လုပ်နေပါသည်... ခဏစောင့်ပါ။";
+    status.innerText = "🎬 Movie Recap Video ထုတ်နေပါသည်... ခဏစောင့်ပါ။";
     mediaRecorder.start(); video.muted = true; video.currentTime = 0; await video.play(); drawFrame();
     video.ontimeupdate = () => {
       const t = video.currentTime;

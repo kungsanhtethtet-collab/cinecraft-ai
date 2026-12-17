@@ -1,10 +1,10 @@
-export async function onRequestPost(context) {
+export default async (req) => {
     try {
-        const { mode, text } = await context.request.json();
-        const apiKey = context.env.GEMINI_API_KEY;
+        const { mode, text } = await req.json();
+        const apiKey = process.env.GEMINI_API_KEY;
 
         if (!apiKey) {
-            return new Response(JSON.stringify({ error: "Cloudflare Settings ထဲမှာ GEMINI_API_KEY မထည့်ရသေးပါ" }), { status: 500 });
+            return new Response(JSON.stringify({ error: "Netlify Settings ထဲမှာ GEMINI_API_KEY မထည့်ရသေးပါ" }), { status: 500 });
         }
 
         const prompt = mode === 'translate'
@@ -32,4 +32,6 @@ export async function onRequestPost(context) {
     } catch (err) {
         return new Response(JSON.stringify({ error: err.message }), { status: 500 });
     }
-}
+};
+
+export const config = { path: "/api/ai" };

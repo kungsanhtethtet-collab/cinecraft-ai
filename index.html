@@ -134,7 +134,6 @@
       </div>
     </div>
 
-    <!-- Generate Bar + Auto Voice + Editable Transcript -->
     <div class="card">
       <div class="generate-bar">
         <label for="voiceSelect">🎙 မြန်မာအသံ ရွေးရန်:</label>
@@ -151,14 +150,12 @@
         🤖 အပေါ်မှာ Video ဖိုင် (သို့မဟုတ် `.srt` ဖိုင်) ထည့်ပြီး <b>"Generate Auto Transcript & Voice"</b> ခလုတ်ကို နှိပ်လိုက်ပါ။
       </div>
 
-      <!-- Auto ထွက်လာမည့် မြန်မာအသံ Player -->
       <div class="audio-card" id="audioOutputCard">
         <h4 id="audioTitle">🔊 ထုတ်ပြီးသား မြန်မာအသံဖိုင် (Nilar / Thiha)</h4>
         <audio id="ttsAudioPlayer" controls></audio>
         <button class="btn-sm" onclick="downloadAudioMp3()">⬇ အသံဖိုင် (.MP3) Download ဆွဲမည်</button>
       </div>
 
-      <!-- အောက်ဆုံးနားက Transcript စာသား ပြန်ပြင်လို့ရမယ့် Box -->
       <div class="editor-header">
         <h3>📝 မြန်မာ Transcript စာသား (စိတ်ကြိုက် ပြန်ပြင်နိုင်သည်)</h3>
         <div class="action-group">
@@ -231,7 +228,6 @@
       document.getElementById('botAlert').style.display = 'block';
     }
 
-    // Video ရွေးလိုက်ရင် Animation လည်ပြီး Video ပြပေးမည်
     document.getElementById('videoFileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -274,8 +270,55 @@
         reader.readAsDataURL(file);
       });
     }
+    async function extractCompressedAudioBase64(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 
-    // Generate Button နှိပ်လိုက်ရင် (1) Auto Burmese Transcript -> (2) Auto Nilar/Thiha Voice
+      const targetSampleRate = 8000;
+      const maxDuration = Math.min(decodedBuffer.duration, 7200);
+      const offlineCtx = new OfflineAudioContext(1, Math.floor(maxDuration * targetSampleRate), targetSampleRate);
+      const source = offlineCtx.createBufferSource();
+      source.buffer = decodedBuffer;
+      source.connect(offlineCtx.destination);
+      source.start(0);
+
+      const renderedBuffer = await offlineCtx.startRendering();
+      const wavBlob = audioBufferToWavBlob(renderedBuffer);
+      return await fileToBase64(wavBlob);
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numOfChan = 1;
+      const length = buffer.length * 2 + 44;
+      const out = new ArrayBuffer(length);
+      const view = new DataView(out);
+      const sampleRate = buffer.sampleRate;
+      const writeString = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, length - 8, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numOfChan, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, buffer.length * 2, true);
+
+      const channelData = buffer.getChannelData(0);
+      let offset = 44;
+      for (let i = 0; i < channelData.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, channelData[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
     async function runFullAutoGenerate() {
       const banner = document.getElementById('aiStatusBanner');
       const editor = document.getElementById('editableScriptBox');
@@ -286,19 +329,21 @@
       }
 
       try {
-        // အဆင့် ၁ - Auto Burmese Transcript ထုတ်ခြင်း
         if (selectedFile) {
-          banner.innerText = '⏳ အဆင့် (၁/၂) - AI မှ မြန်မာ Transcript စာသား Auto ထုတ်ပေးနေပါသည်... ခဏစောင့်ပါ...';
           let payload = { action: 'auto_recap', mode: currentMode };
 
           if (selectedFile.name.endsWith('.srt') || selectedFile.name.endsWith('.vtt') || selectedFile.name.endsWith('.txt')) {
+            banner.innerText = '⏳ အဆင့် (၁/၂) - Subtitle ဖိုင်ကို ဖတ်ရှုပြီး မြန်မာ Transcript ထုတ်ပေးနေပါသည်...';
             payload.text = await selectedFile.text();
           } else if (selectedFile.size <= 18 * 1024 * 1024) {
+            banner.innerText = '⏳ အဆင့် (၁/၂) - AI မှ မြန်မာ Transcript စာသား Auto ထုတ်ပေးနေပါသည်...';
             payload.fileData = await fileToBase64(selectedFile);
             payload.mimeType = selectedFile.type || 'video/mp4';
           } else {
-            banner.innerText = '⚠️ ဗီဒီယိုဖိုင် 18MB ထက်ကြီးနေပါသည်။ Browser မှ တိုက်ရိုက် Auto Transcript ထုတ်ရန် 18MB အောက် ဗီဒီယို/အသံဖိုင် သို့မဟုတ် (.srt) Subtitle ဖိုင်ကို ထည့်ပေးပါ။';
-            return;
+            banner.innerText = '⏳ ဗီဒီယိုဖိုင် ကြီးနေပါသဖြင့် ဇာတ်ကားထဲမှ အသံ (Audio) ကို အလိုအလျောက် ချုံ့ထုတ်နေပါသည်... ခဏစောင့်ပါ...';
+            payload.fileData = await extractCompressedAudioBase64(selectedFile);
+            payload.mimeType = 'audio/wav';
+            banner.innerText = '⏳ အဆင့် (၁/၂) - ထုတ်ယူထားသော အသံကို AI မှ နားထောင်ပြီး မြန်မာ Transcript ရေးပေးနေပါသည်...';
           }
 
           const res = await fetch('/api/ai', {
@@ -315,7 +360,6 @@
           editor.value = data.result;
         }
 
-        // အဆင့် ၂ - ထွက်လာသော Transcript ကို Nilar / Thiha အသံ Auto ထုတ်ပေးခြင်း
         await generateVoiceFromText(editor.value);
 
       } catch (err) {

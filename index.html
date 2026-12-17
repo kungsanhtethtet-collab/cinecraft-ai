@@ -1,204 +1,271 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CineCraft AI - Movie Recap Studio</title>
-    <script>
-        var s = document.createElement('script');
-        s.src = 'https://accounts.' + 'https://google.com';
-        s.async = true; s.defer = true;
-        document.head.appendChild(s);
-    </script>
-    <style>
-        :root { --bg: #090d16; --sidebar: #111827; --card: #161f32; --accent: #6366f1; --text: #f8fafc; --muted: #94a3b8; --border: #1e293b; --danger: #ef4444; --warning: #f59e0b; --success: #10b981; }
-        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg); color: var(--text); margin: 0; min-height: 100vh; }
-        #authScreen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
-        .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; width: 100%; max-width: 400px; text-align: center; }
-        .google-wrap { display: flex; justify-content: center; margin-bottom: 16px; min-height: 44px; }
-        input, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; margin-bottom: 12px; }
-        .btn { width: 100%; padding: 12px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-        #dashboardScreen { display: none; min-height: 100vh; }
-        .layout { display: flex; min-height: 100vh; }
-        .sidebar { width: 270px; background: var(--sidebar); border-right: 1px solid var(--border); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-        .nav-item { padding: 12px 14px; border-radius: 12px; cursor: pointer; margin-bottom: 10px; border: 1px solid transparent; background: rgba(255,255,255,0.02); }
-        .nav-item.active { background: rgba(99,102,241,0.15); border-color: var(--accent); }
-        .user-profile { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; text-align: left; }
-        .user-profile img { width: 36px; height: 36px; border-radius: 50%; }
-        .logout-btn { background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 6px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 12px; }
-        .main-content { flex: 1; padding: 24px; max-width: 850px; margin: 0 auto; width: 100%; }
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
-        .link-row { display: flex; gap: 10px; }
-        .link-row input { margin-bottom: 0; flex: 1; }
-        .link-row button { width: auto; padding: 0 20px; }
-        .reason-box { display: none; margin-top: 14px; background: rgba(245,158,11,0.1); border: 1px solid var(--warning); border-radius: 12px; padding: 14px; font-size: 13px; color: #fde68a; }
-        .upload-zone { border: 2px dashed #334155; background: var(--bg); border-radius: 14px; padding: 22px; text-align: center; cursor: pointer; margin-top: 16px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
-        .tab { padding: 9px 16px; border-radius: 8px; background: var(--bg); color: var(--muted); border: none; cursor: pointer; font-weight: 600; }
-        .tab.active { background: var(--accent); color: #fff; }
-        .output-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px; min-height: 120px; white-space: pre-wrap; font-size: 14px; margin-top: 12px; }
-        @media (max-width: 768px) { .layout { flex-direction: column; } .sidebar { width: 100%; } .link-row { flex-direction: column; } }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineCraft AI - Movie Recap Studio</title>
+  <script src="https://google.com" async defer></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: #0b0f19; color: #f8fafc; display: flex; min-height: 100vh; }
+    #loginModal { position: fixed; inset: 0; background: rgba(11, 15, 25, 0.96); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .login-card { background: #131b2e; padding: 35px; border-radius: 16px; border: 1px solid #1e293b; text-align: center; width: 90%; max-width: 400px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); }
+    .login-card h2 { margin-bottom: 10px; color: #818cf8; }
+    .login-card p { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+    .google-btn-wrapper { display: flex; justify-content: center; margin-bottom: 15px; }
+    .guest-btn { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-top: 10px; }
+    .guest-btn:hover { background: #1e293b; color: #fff; }
+    .sidebar { width: 260px; background-color: #0f1523; border-right: 1px solid #1e293b; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+    .brand { font-size: 20px; font-weight: bold; color: #818cf8; margin-bottom: 25px; display: flex; align-items: center; gap: 8px; }
+    .menu-label { font-size: 11px; color: #64748b; letter-spacing: 1px; margin-bottom: 12px; font-weight: bold; }
+    .menu-item { padding: 14px; border-radius: 12px; cursor: pointer; margin-bottom: 10px; border: 1px solid transparent; transition: 0.2s; background: #131b2e; }
+    .menu-item.active { border-color: #6366f1; background: rgba(99, 102, 241, 0.12); }
+    .menu-item h4 { font-size: 15px; margin-bottom: 4px; color: #f1f5f9; }
+    .menu-item span { font-size: 12px; color: #818cf8; }
+    .user-box { border-top: 1px solid #1e293b; padding-top: 15px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .user-info { display: flex; align-items: center; gap: 8px; }
+    .user-info img { width: 28px; height: 28px; border-radius: 50%; display: none; }
+    .logout-btn { background: #ef444420; color: #f87171; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .main { flex: 1; padding: 30px; max-width: 960px; margin: 0 auto; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .badge { background: #1e293b; color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 1px solid #334155; }
+    .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; margin-bottom: 22px; }
+    .card h3 { font-size: 16px; margin-bottom: 14px; color: #e2e8f0; }
+    .link-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    input[type="text"] { flex: 1; background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 10px; outline: none; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .bot-alert { display: none; background: #ef444418; border: 1px solid #ef444450; color: #fca5a5; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
+    .upload-zone { border: 2px dashed #334155; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; background: #0b0f19; transition: 0.2s; }
+    .upload-zone:hover { border-color: #6366f1; }
+    .file-status { margin-top: 12px; color: #4ade80; font-size: 14px; font-weight: 500; display: none; }
+    #videoPreviewContainer { display: none; margin-top: 16px; text-align: center; }
+    #videoPreview { width: 100%; max-height: 380px; border-radius: 12px; background: #000; border: 1px solid #334155; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    .tab-btn { background: #0b0f19; color: #94a3b8; border: 1px solid #334155; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; }
+    .tab-btn.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+    textarea { width: 100%; height: 130px; background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 14px; border-radius: 10px; resize: vertical; margin-bottom: 14px; outline: none; }
+    .full-btn { width: 100%; padding: 13px; font-size: 15px; margin-bottom: 16px; }
+    .result-box { background: #0b0f19; border: 1px solid #1e293b; border-radius: 10px; padding: 16px; min-height: 100px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.6; font-size: 14px; }
+    @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #1e293b; } }
+  </style>
 </head>
 <body>
-<div id="authScreen">
-    <div class="auth-box">
-        <h2 style="color:#818cf8; margin-top:0;">🎬 CineCraft AI</h2>
-        <p style="color:var(--muted); font-size:13px; margin-bottom:24px;">ဆက်လက်အသုံးပြုရန် Google Account ဖြင့် ဝင်ပါ</p>
-        <div class="google-wrap">
-            <div id="g_id_onload" data-client_id="https://googleusercontent.com" data-callback="handleGoogleLogin" data-auto_prompt="false"></div>
-            <div class="g_id_signin" data-type="standard" data-size="large" data-theme="filled_blue" data-text="continue_with" data-shape="rectangular" data-width="320"></div>
+  <div id="loginModal">
+    <div class="login-card">
+      <h2>🎬 CineCraft AI</h2>
+      <p>ဆက်လက်အသုံးပြုရန် Google Account ဖြင့် ဝင်ပါ</p>
+      <div class="google-btn-wrapper">
+        <div id="g_id_onload"
+             data-client_id="https://googleusercontent.com"
+             data-context="signin"
+             data-ux_mode="popup"
+             data-callback="handleCredentialResponse"
+             data-auto_prompt="false">
         </div>
-        <div style="font-size:12px; color:var(--muted); margin:16px 0;">သို့မဟုတ် Email ဖြင့် ဝင်ရန်</div>
-        <input type="text" id="regName" placeholder="သင့်နာမည်">
-        <input type="email" id="regEmail" placeholder="Email လိပ်စာ">
-        <button class="btn" onclick="createAccount()">Email ဖြင့် ဝင်မည်</button>
+        <div class="g_id_signin"
+             data-type="standard"
+             data-shape="rectangular"
+             data-theme="filled_blue"
+             data-text="continue_with"
+             data-size="large"
+             data-logo_alignment="left"
+             data-width="280">
+        </div>
+      </div>
+      <button class="guest-btn" onclick="closeLoginModal()">ဧည့်သည် (Guest) အဖြစ် ဆက်သုံးမည်</button>
     </div>
-</div>
-<div id="dashboardScreen">
-    <div class="layout">
-        <div class="sidebar">
-            <div>
-                <div style="font-size:20px; font-weight:700; color:#818cf8; margin-bottom:24px;">🎬 CineCraft AI</div>
-                <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">MOVIE RECAP အမျိုးအစား</div>
-                <div class="nav-item active" id="navLong" onclick="selectMode('long')">
-                    <b style="font-size:14px; display:block;">🎞️ Movie Recap အရှည်</b>
-                    <span style="font-size:12px; color:#38bdf8;">Max: 5 GB • အများဆုံး ၄ နာရီ</span>
-                </div>
-                <div class="nav-item" id="navShort" onclick="selectMode('short')">
-                    <b style="font-size:14px; display:block;">⚡ Movie Recap အတို</b>
-                    <span style="font-size:12px; color:#38bdf8;">Max: 2 GB • အများဆုံး မိနစ် ၂၀</span>
-                </div>
-            </div>
-            <div style="border-top:1px solid var(--border); padding-top:15px;">
-                <div class="user-profile">
-                    <img id="userAvatar" src="" style="display:none;">
-                    <div style="overflow:hidden;">
-                        <div id="userDisplay" style="font-weight:600; font-size:13px;">User</div>
-                        <div id="userEmailDisplay" style="font-size:11px; color:var(--muted);"></div>
-                    </div>
-                </div>
-                <button class="logout-btn" onclick="logout()">Logout ထွက်မည်</button>
-            </div>
-        </div>
-        <div class="main-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap:wrap; gap:10px;">
-                <h2 id="modeTitle" style="margin:0; font-size:20px;">🎞️ Movie Recap အရှည် (Long Form)</h2>
-                <div id="limitBadge" style="background:#1e293b; color:#38bdf8; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600;">အများဆုံး 5 GB • ၄ နာရီ အထိ</div>
-            </div>
-            <div class="card">
-                <div id="linkSectionTitle" style="font-weight:600; margin-bottom:10px;">🔗 YouTube / ဗီဒီယို Link မှ Download ဆွဲရန်</div>
-                <div class="link-row">
-                    <input type="url" id="videoLinkInput" placeholder="YouTube / Facebook / Google Drive Link ထည့်ပါ...">
-                    <button class="btn" onclick="tryLinkDownload()">⬇️ Link ဖြင့် ယူမည်</button>
-                </div>
-                <div class="reason-box" id="reasonBox"></div>
-                <div class="upload-zone" onclick="document.getElementById('videoInput').click()">
-                    <div style="font-weight:600;">📱💻 Phone / PC မှ Video File Upload တင်ရန် နှိပ်ပါ</div>
-                    <div id="uploadHint" style="font-size:12px; color:var(--muted); margin-top:4px;">MP4, MKV, MOV (အများဆုံး 5 GB နှင့် ၄ နာရီ အထိ လက်ခံသည်)</div>
-                    <input type="file" id="videoInput" accept="video/*" style="display:none;" onchange="checkFile(this)">
-                    <div id="fileStatus" style="margin-top:10px; font-size:13px; font-weight:600;"></div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="tabs">
-                    <button class="tab active" id="tabTrans" onclick="switchTool('translate')">📝 Recap Script ဘာသာပြန်</button>
-                    <button class="tab" id="tabThumb" onclick="switchTool('thumb')">🖼️ Thumbnail Idea ထုတ်ရန်</button>
-                </div>
-                <div id="toolTranslate">
-                    <textarea id="srcScript" rows="5" placeholder="ဇာတ်လမ်း Subtitle သို့မဟုတ် အင်္ဂလိပ်စာသား ဒီမှာထည့်ပါ..."></textarea>
-                    <button class="btn" onclick="runAI('translate')">✨ မြန်မာလို ဘာသာပြန်မည်</button>
-                    <div class="output-box" id="transOut">ဘာသာပြန် ရလဒ် ဒီနေရာမှာ ပေါ်လာပါမယ်...</div>
-                </div>
-                <div id="toolThumb" style="display:none;">
-                    <textarea id="thumbTopic" rows="5" placeholder="ဇာတ်လမ်း အကျဉ်းချုပ် ရိုက်ထည့်ပါ..."></textarea>
-                    <button class="btn" onclick="runAI('thumb')">🎨 Thumbnail Idea ထုတ်မည်</button>
-                    <div class="output-box" id="thumbOut">Thumbnail အကြံပြုချက် ဒီနေရာမှာ ပေါ်လာပါမယ်...</div>
-                </div>
-            </div>
-        </div>
+  </div>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">🎬 CineCraft AI</div>
+      <div class="menu-label">MOVIE RECAP အမျိုးအစား</div>
+      <div class="menu-item active" id="menuLong" onclick="switchMode('long')">
+        <h4>🎞 Movie Recap အရှည်</h4>
+        <span>Max: 5 GB • အများဆုံး ၄ နာရီ</span>
+      </div>
+      <div class="menu-item" id="menuShort" onclick="switchMode('short')">
+        <h4>⚡ Movie Recap အတို</h4>
+        <span>Max: 2 GB • အများဆုံး မိနစ် ၂၀</span>
+      </div>
     </div>
-</div>
-<script>
+    <div class="user-box">
+      <div class="user-info">
+        <img id="userAvatar" src="" alt="User" />
+        <span id="userName">User</span>
+      </div>
+      <button class="logout-btn" onclick="logoutUser()">Logout ထွက်မည်</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="header-bar">
+      <h2 id="modeTitle">🎞 Movie Recap အရှည် (Long Form)</h2>
+      <div class="badge" id="modeLimit">အများဆုံး: 5 GB • ၄ နာရီ အထိ</div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 YouTube / ဗီဒီယို Link မှ Download ဆွဲရန်</h3>
+      <div class="link-row">
+        <input type="text" id="videoUrlInput" placeholder="YouTube / Facebook / Google Drive Link ထည့်ပါ..." />
+        <button class="btn-primary" onclick="handleLinkFetch()">⬇ Link ဖြင့် ယူမည်</button>
+      </div>
+      <div class="bot-alert" id="botAlert">
+        ⚠️ <b>Bot Protection Reason:</b> YouTube / Server လုံခြုံရေးကန့်သတ်ချက်ကြောင့် Link မှ တိုက်ရိုက်ဆွဲယူ၍ မရနိုင်ပါ။ အောက်ပါ <b>Phone / PC Direct File Upload</b> မှတစ်ဆင့် ဗီဒီယိုဖိုင်ကို တိုက်ရိုက်ရွေးချယ်အသုံးပြုပါ။
+      </div>
+      <div class="upload-zone" onclick="document.getElementById('videoFileInput').click()">
+        <input type="file" id="videoFileInput" accept="video/mp4,video/x-matroska,video/quicktime,video/*" style="display: none;" />
+        <h4>📱💻 Phone / PC မှ Video File Upload တင်ရန် နှိပ်ပါ</h4>
+        <p id="uploadHint" style="color: #94a3b8; font-size: 13px; margin-top: 6px;">MP4, MKV, MOV (အများဆုံး 5 GB နှင့် ၄ နာရီ အထိ လက်ခံသည်)</p>
+        <div class="file-status" id="fileStatusText"></div>
+      </div>
+      <div id="videoPreviewContainer">
+        <video id="videoPreview" controls></video>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabScript" onclick="switchTab('script')">📝 Recap Script ဘာသာပြန်</button>
+        <button class="tab-btn" id="tabThumb" onclick="switchTab('thumb')">🖼 Thumbnail Idea ထုတ်ရန်</button>
+      </div>
+      <div id="panelScript">
+        <textarea id="scriptInput" placeholder="ဇာတ်လမ်း Subtitle သို့မဟုတ် အင်္ဂလိပ်စာသား ဒီမှာထည့်ပါ..."></textarea>
+        <button class="btn-primary full-btn" onclick="callGeminiAI('translate')">✨ မြန်မာလို ဘာသာပြန်မည်</button>
+        <div class="result-box" id="scriptResult">ဘာသာပြန် ရလဒ် ဒီနေရာမှာ ပေါ်လာပါမယ်...</div>
+      </div>
+      <div id="panelThumb" style="display: none;">
+        <textarea id="thumbInput" placeholder="ဇာတ်လမ်း အကျဉ်းချုပ် သို့မဟုတ် အဓိက အခန်းကို ရေးထည့်ပါ..."></textarea>
+        <button class="btn-primary full-btn" onclick="callGeminiAI('thumbnail')">🎨 Thumbnail Idea ထုတ်မည်</button>
+        <div class="result-box" id="thumbResult">Thumbnail အကြံပြုချက် ဒီနေရာမှာ ပေါ်လာပါမယ်...</div>
+      </div>
+    </div>
+  </main>
+  <script>
     let currentMode = 'long';
-    const LIMITS = {
-        long: { gb: 5, bytes: 5*1024*1024*1024, maxMins: 240, timeText: "၄ နာရီ", title: "🎞️ Movie Recap အရှည် (Long Form)", badge: "အများဆုံး 5 GB • ၄ နာရီ အထိ", linkTitle: "🔗 YouTube / ဗီဒီယို Link မှ Download ဆွဲရန်", linkPlaceholder: "YouTube / Facebook / Google Drive Link ထည့်ပါ...", hint: "MP4, MKV, MOV (Phone / PC မှ အများဆုံး 5 GB နှင့် ၄ နာရီ အထိ တင်နိုင်သည်)" },
-        short: { gb: 2, bytes: 2*1024*1024*1024, maxMins: 20, timeText: "မိနစ် ၂၀", title: "⚡ Movie Recap အတို (Short Form)", badge: "အများဆုံး 2 GB • မိနစ် ၂၀ အထိ", linkTitle: "🔗 TikTok / YouTube Shorts Link မှ Download ဆွဲရန်", linkPlaceholder: "TikTok / YouTube Shorts / Reels Link ထည့်ပါ...", hint: "MP4, MKV, MOV (Phone / PC မှ အများဆုံး 2 GB နှင့် မိနစ် ၂၀ အထိ တင်နိုင်သည်)" }
-    };
-    function decodeJwt(t) {
-        var b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        return JSON.parse(decodeURIComponent(atob(b).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+
+    function parseJwt(token) {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+      ).join(''));
+      return JSON.parse(jsonPayload);
     }
-    function handleGoogleLogin(res) {
-        var p = decodeJwt(res.credential);
-        localStorage.setItem('cinecraft_user', JSON.stringify({ name: p.name, email: p.email, picture: p.picture }));
-        init();
+
+    function handleCredentialResponse(response) {
+      const user = parseJwt(response.credential);
+      localStorage.setItem('cinecraft_user', JSON.stringify({
+        name: user.name,
+        email: user.email,
+        picture: user.picture
+      }));
+      applyUserUI(user);
     }
-    function init() {
-        var u = JSON.parse(localStorage.getItem('cinecraft_user'));
-        document.getElementById('authScreen').style.display = u ? 'none' : 'flex';
-        document.getElementById('dashboardScreen').style.display = u ? 'block' : 'none';
-        if (u) {
-            document.getElementById('userDisplay').innerText = u.name;
-            document.getElementById('userEmailDisplay').innerText = u.email || '';
-            var av = document.getElementById('userAvatar');
-            if (u.picture) { av.src = u.picture; av.style.display = 'block'; } else { av.style.display = 'none'; }
+
+    function applyUserUI(user) {
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('userName').innerText = user.name || 'User';
+      if (user.picture) {
+        const avatar = document.getElementById('userAvatar');
+        avatar.src = user.picture;
+        avatar.style.display = 'block';
+      }
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').style.display = 'none';
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('cinecraft_user');
+      document.getElementById('userName').innerText = 'User';
+      document.getElementById('userAvatar').style.display = 'none';
+      document.getElementById('loginModal').style.display = 'flex';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('cinecraft_user');
+      if (saved) applyUserUI(JSON.parse(saved));
+    });
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('menuLong').classList.toggle('active', mode === 'long');
+      document.getElementById('menuShort').classList.toggle('active', mode === 'short');
+      if (mode === 'long') {
+        document.getElementById('modeTitle').innerText = '🎞 Movie Recap အရှည် (Long Form)';
+        document.getElementById('modeLimit').innerText = 'အများဆုံး: 5 GB • ၄ နာရီ အထိ';
+        document.getElementById('uploadHint').innerText = 'MP4, MKV, MOV (အများဆုံး 5 GB နှင့် ၄ နာရီ အထိ လက်ခံသည်)';
+      } else {
+        document.getElementById('modeTitle').innerText = '⚡ Movie Recap အတို (Short Form)';
+        document.getElementById('modeLimit').innerText = 'အများဆုံး: 2 GB • မိနစ် ၂၀ အထိ';
+        document.getElementById('uploadHint').innerText = 'MP4, MKV, MOV (အများဆုံး 2 GB နှင့် မိနစ် ၂၀ အထိ လက်ခံသည်)';
+      }
+    }
+
+    function handleLinkFetch() {
+      const url = document.getElementById('videoUrlInput').value.trim();
+      if (!url) { alert('ကျေးဇူးပြု၍ ဗီဒီယို Link အရင်ထည့်ပါ။'); return; }
+      document.getElementById('botAlert').style.display = 'block';
+    }
+
+    document.getElementById('videoFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sizeGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
+      const maxGB = currentMode === 'long' ? 5 : 2;
+      if (parseFloat(sizeGB) > maxGB) {
+        alert(`ဖိုင်ဆိုဒ် ကြီးလွန်းနေပါသည်! (${sizeGB} GB) - အများဆုံး ${maxGB} GB အထိသာ လက်ခံပါသည်။`);
+        return;
+      }
+      const fileURL = URL.createObjectURL(file);
+      const videoPlayer = document.getElementById('videoPreview');
+      const videoContainer = document.getElementById('videoPreviewContainer');
+      const statusText = document.getElementById('fileStatusText');
+
+      videoPlayer.src = fileURL;
+      videoContainer.style.display = 'block';
+
+      videoPlayer.onloadedmetadata = function() {
+        const durationMins = Math.round(videoPlayer.duration / 60);
+        statusText.style.display = 'block';
+        statusText.innerText = `✅ ရွေးချယ်ပြီး: ${file.name} (${sizeGB} GB • ${durationMins} မိနစ်)`;
+      };
+    });
+
+    function switchTab(tab) {
+      document.getElementById('tabScript').classList.toggle('active', tab === 'script');
+      document.getElementById('tabThumb').classList.toggle('active', tab === 'thumb');
+      document.getElementById('panelScript').style.display = tab === 'script' ? 'block' : 'none';
+      document.getElementById('panelThumb').style.display = tab === 'thumb' ? 'block' : 'none';
+    }
+
+    async function callGeminiAI(action) {
+      const inputEl = action === 'translate' ? document.getElementById('scriptInput') : document.getElementById('thumbInput');
+      const resultEl = action === 'translate' ? document.getElementById('scriptResult') : document.getElementById('thumbResult');
+      const text = inputEl.value.trim();
+      if (!text) { alert('စာသား အရင်ထည့်ပေးပါ။'); return; }
+
+      resultEl.innerText = '⏳ AI မှ လုပ်ဆောင်နေပါသည်... ခဏစောင့်ပါ...';
+      try {
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action, mode: currentMode, text: text })
+        });
+        const data = await res.json();
+        if (data.result) {
+          resultEl.innerText = data.result;
+        } else if (data.error) {
+          resultEl.innerText = '❌ Error: ' + data.error;
+        } else {
+          resultEl.innerText = JSON.stringify(data, null, 2);
         }
+      } catch (err) {
+        resultEl.innerText = '❌ ချိတ်ဆက်မှု အဆင်မပြေပါ: ' + err.message;
+      }
     }
-    function createAccount() {
-        var n = document.getElementById('regName').value.trim(), e = document.getElementById('regEmail').value.trim();
-        if (!n || !e) return alert("နာမည်နဲ့ Email ဖြည့်ပေးပါ bro!");
-        localStorage.setItem('cinecraft_user', JSON.stringify({ name: n, email: e })); init();
-    }
-    function logout() { localStorage.removeItem('cinecraft_user'); init(); }
-    function selectMode(m) {
-        currentMode = m;
-        document.getElementById('navLong').classList.toggle('active', m === 'long');
-        document.getElementById('navShort').classList.toggle('active', m === 'short');
-        document.getElementById('modeTitle').innerText = LIMITS[m].title;
-        document.getElementById('limitBadge').innerText = LIMITS[m].badge;
-        document.getElementById('linkSectionTitle').innerText = LIMITS[m].linkTitle;
-        document.getElementById('videoLinkInput').placeholder = LIMITS[m].linkPlaceholder;
-        document.getElementById('uploadHint').innerText = LIMITS[m].hint;
-        document.getElementById('fileStatus').innerText = ""; document.getElementById('reasonBox').style.display = "none";
-    }
-    function tryLinkDownload() {
-        if (!document.getElementById('videoLinkInput').value.trim()) return alert("Link အရင်ထည့်ပါ bro!");
-        var rb = document.getElementById('reasonBox'); rb.style.display = "block";
-        rb.innerHTML = "<strong>⚠️ Link မှ တိုက်ရိုက် Download ဆွဲ၍ မရနိုင်ပါ (Reason):</strong><br>• YouTube နှင့် TikTok Server များသည် ပြင်ပ Website များမှ Video ဆွဲယူခြင်းကို <strong>Bot Protection (Anti-Bot Check)</strong> စနစ်ဖြင့် ပိတ်ဆို့ထားပါသည်။<br>• ထို့ကြောင့် ဗီဒီယိုကို အရင်ဒေါင်းလုဒ်ဆွဲပြီး အောက်ပါ <strong>Phone / PC File Upload</strong> မှ တိုက်ရိုက် တင်ပေးပါ bro!";
-    }
-    function checkFile(inp) {
-        var f = inp.files[0], st = document.getElementById('fileStatus'), lim = LIMITS[currentMode];
-        if (!f) return;
-        var gb = (f.size / (1024*1024*1024)).toFixed(2);
-        if (f.size > lim.bytes) { st.style.color = "var(--danger)"; st.innerText = "❌ ဖိုင်ဆိုဒ် ကြီးလွန်းသည် (" + gb + " GB)။ Max " + lim.gb + " GB သာ လက်ခံသည်။"; inp.value = ""; return; }
-        var v = document.createElement('video'); v.preload = 'metadata';
-        v.onloadedmetadata = function() {
-            URL.revokeObjectURL(v.src); var mins = Math.round(v.duration / 60);
-            if (mins > lim.maxMins) { st.style.color = "var(--danger)"; st.innerText = "❌ ကြာချိန် များလွန်းသည် (" + mins + " မိနစ်)။ Max " + lim.timeText + " သာ လက်ခံသည်။"; inp.value = ""; }
-            else { st.style.color = "var(--success)"; st.innerText = "✅ ရွေးချယ်ပြီး: " + f.name + " (" + gb + " GB • " + mins + " မိနစ်)"; }
-        };
-        v.onerror = function() { st.style.color = "var(--success)"; st.innerText = "✅ ရွေးချယ်ပြီး: " + f.name + " (" + gb + " GB)"; };
-        v.src = URL.createObjectURL(f);
-    }
-    function switchTool(t) {
-        document.getElementById('tabTrans').classList.toggle('active', t === 'translate');
-        document.getElementById('tabThumb').classList.toggle('active', t === 'thumb');
-        document.getElementById('toolTranslate').style.display = t === 'translate' ? 'block' : 'none';
-        document.getElementById('toolThumb').style.display = t === 'thumb' ? 'block' : 'none';
-    }
-    async function runAI(mode) {
-        var isT = mode === 'translate', inp = document.getElementById(isT ? 'srcScript' : 'thumbTopic').value.trim(), out = document.getElementById(isT ? 'transOut' : 'thumbOut');
-        if (!inp) return alert("စာသား အရင်ရိုက်ထည့်ပါ bro!");
-        out.innerText = "AI လုပ်ဆောင်နေပါသည်... ခဏစောင့်ပါ";
-        try {
-            var res = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode, text: inp }) });
-            var d = await res.json();
-            out.innerText = d.reply ? d.reply : ("Error: " + (d.error || "မှားယွင်းနေပါသည်"));
-        } catch (e) { out.innerText = "Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။"; }
-    }
-    init();
-</script>
+  </script>
 </body>
 </html>

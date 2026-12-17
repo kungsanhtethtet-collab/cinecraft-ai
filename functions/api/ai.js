@@ -4,16 +4,13 @@ export async function onRequestPost(context) {
     const body = await request.json();
     const { action, mode, text, fileData, mimeType, voice } = body;
 
-    // 1. မြန်မာအသံ Nilar / Thiha ထုတ်ပေးမည့် အပိုင်း (Action: tts)
     if (action === 'tts') {
       if (!text || !text.trim()) {
         return new Response(JSON.stringify({ error: "အသံထုတ်ရန် စာသား မရှိပါ။" }), { status: 400 });
       }
-      // Nilar = my-MM-NilarNeural, Thiha = my-MM-ThihaNeural
       const voiceName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-      const cleanText = text.replace(/[#*`]/g, '').trim().slice(0, 3500);
+      const cleanText = text.replace(/[#*`]/g, '').trim().slice(0, 3000);
 
-      // Free Cloud TTS Endpoint မှ MP3 Audio ယူခြင်း
       const ttsUrl = `https://travisvn.com{encodeURIComponent(cleanText)}&voice=${voiceName}`;
       const ttsRes = await fetch(ttsUrl);
 
@@ -22,14 +19,18 @@ export async function onRequestPost(context) {
       }
 
       const audioBuffer = await ttsRes.arrayBuffer();
-      const base64Audio = btoa(String.fromCharCode(...new Uint8Array(audioBuffer)));
+      const bytes = new Uint8Array(audioBuffer);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      const base64Audio = btoa(binary);
 
       return new Response(JSON.stringify({ audioBase64: base64Audio }), {
         headers: { "Content-Type": "application/json" }
       });
     }
 
-    // 2. Gemini AI ဖြင့် Auto Burmese Transcript နှင့် Thumbnail ထုတ်ပေးမည့် အပိုင်း
     const apiKey = env.GEMINI_API_KEY;
     if (!apiKey) {
       return new Response(JSON.stringify({ error: "GEMINI_API_KEY မတွေ့ပါ။ Cloudflare Settings တွင် စစ်ဆေးပါ။" }), { status: 500 });

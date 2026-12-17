@@ -12,7 +12,7 @@ export async function onRequestPost(context) {
             : `Create 3 viral YouTube/Facebook Movie Recap thumbnail ideas for this story. Include catchy Burmese hook text (3-5 words) and visual scene description:\n\n${text}`;
 
         const gHost = "generativelanguage." + "googleapis.com";
-        const gPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+        const gPath = "/v1beta/models/gemini-3.1-flash-lite:generateContent?key=";
         const endpoint = "https://" + gHost + gPath + encodeURIComponent(apiKey);
 
         const res = await fetch(endpoint, {

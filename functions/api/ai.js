@@ -2,8 +2,9 @@ export async function onRequestPost(context) {
   try {
     const { request, env } = context;
     const body = await request.json();
-    const { action, text, fileData, mimeType, voice, rate } = body;
+    const { action, text, fileData, mimeType, voice, rate, userApiKey } = body;
 
+    // 1. Nilar / Thiha TTS အသံထုတ်ပေးခြင်း
     if (action === 'tts') {
       if (!text || !text.trim()) {
         return new Response(JSON.stringify({ error: "အသံထုတ်ရန် စာသား မရှိပါ။" }), { status: 400 });
@@ -32,9 +33,10 @@ export async function onRequestPost(context) {
       });
     }
 
-    const apiKey = env.GEMINI_API_KEY;
+    // 2. User ထည့်ပေးလိုက်သော ကိုယ်ပိုင် Gemini API Key ကို ဦးစားပေး သုံးမည်
+    const apiKey = (userApiKey && userApiKey.trim()) ? userApiKey.trim() : env.GEMINI_API_KEY;
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: "GEMINI_API_KEY မတွေ့ပါ။ Cloudflare Settings တွင် စစ်ဆေးပါ။" }), { status: 500 });
+      return new Response(JSON.stringify({ error: "ကျေးဇူးပြု၍ သင့်ကိုယ်ပိုင် Gemini API Key ကို အရင်ထည့်သွင်းပေးပါ။" }), { status: 400 });
     }
 
     let parts = [];
@@ -70,7 +72,7 @@ export async function onRequestPost(context) {
 
     const data = await response.json();
     if (!response.ok) {
-      return new Response(JSON.stringify({ error: data.error?.message || "Gemini API Error" }), { status: 500 });
+      return new Response(JSON.stringify({ error: data.error?.message || "Gemini API Key မှားယွင်းနေပါသည် (သို့မဟုတ် Quota ပြည့်နေပါသည်)။" }), { status: 400 });
     }
 
     const resultText = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";

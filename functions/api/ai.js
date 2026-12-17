@@ -13,8 +13,9 @@ export async function onRequestPost(context) {
       const cleanText = text.replace(/[#*`]/g, '').trim().slice(0, 3500);
       const speechRate = rate || '+10%';
 
-      const ttsUrl = "https://travisvn.com" + encodeURIComponent(cleanText) + "&voice=" + voiceName + "&rate=" + encodeURIComponent(speechRate);
-      const ttsRes = await fetch(ttsUrl);
+      const ttsHost = "https://" + "https://travisvn.com";
+      const ttsPath = "/api/tts?text=" + encodeURIComponent(cleanText) + "&voice=" + voiceName + "&rate=" + encodeURIComponent(speechRate);
+      const ttsRes = await fetch(ttsHost + ttsPath);
 
       if (!ttsRes.ok) {
         return new Response(JSON.stringify({ error: "TTS Server ယာယီမအားလပ်ပါ။ ထပ်မံကြိုးစားကြည့်ပါ။" }), { status: 502 });
@@ -63,8 +64,9 @@ export async function onRequestPost(context) {
       }
     }
 
-    const geminiUrl = "https://googleapis.com" + apiKey;
-    const response = await fetch(geminiUrl, {
+    const geminiHost = "https://" + "https://googleapis.com";
+    const geminiPath = "/v1beta/models/gemini-2.5-flash:generateContent?key=" + apiKey;
+    const response = await fetch(geminiHost + geminiPath, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts }] })

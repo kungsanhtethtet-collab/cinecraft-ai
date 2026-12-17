@@ -121,6 +121,26 @@
       font-size: 14px;
     }
     .time-badge { color: #38bdf8; font-family: monospace; font-weight: bold; margin-right: 6px; }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .timer-pill {
+      background-color: #1e293b;
+      color: #fbbf24;
+      font-family: monospace;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -233,7 +253,12 @@
       <button id="generateBtn" onclick="generateRecap()" class="btn" style="width: 100%; font-size: 15px; padding: 13px;">
         ✨ Auto Transcript & Voice ကွက်တိထုတ်မည်
       </button>
-      <p id="statusText" style="font-size: 13px; color: #38bdf8; margin-top: 10px;"></p>
+
+      <!-- Live Status & Exact Timer Bar -->
+      <div class="status-bar">
+        <span id="statusText" style="color: #38bdf8;">အဆင်သင့်ဖြစ်ပါပြီ (ဖိုင်ရွေးချယ်ပြီး စတင်နိုင်ပါသည်)</span>
+        <span id="liveTimer" class="timer-pill">⏱ 00:00.0</span>
+      </div>
 
       <div id="scriptOutput" style="max-height: 260px; overflow-y: auto; margin: 14px 0;"></div>
 
@@ -255,6 +280,36 @@
   let isExporting = false, mediaRecorder = null;
   let sharedAudioCtx = null;
   const connectedNodes = new WeakSet();
+
+  // Exact Elapsed Timer Controller
+  let timerInterval = null;
+  let timerStartTime = 0;
+
+  function startExactTimer() {
+    stopExactTimer();
+    timerStartTime = performance.now();
+    const el = document.getElementById('liveTimer');
+    el.style.color = '#fbbf24';
+    timerInterval = setInterval(() => {
+      const sec = (performance.now() - timerStartTime) / 1000;
+      const mins = String(Math.floor(sec / 60)).padStart(2, '0');
+      const rem = (sec % 60).toFixed(1).padStart(4, '0');
+      el.innerText = `⏱ ${mins}:${rem}`;
+    }, 100);
+  }
+
+  function stopExactTimer(markDone = false) {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    if (markDone && timerStartTime > 0) {
+      const totalSec = ((performance.now() - timerStartTime) / 1000).toFixed(1);
+      const el = document.getElementById('liveTimer');
+      el.style.color = '#34d399';
+      el.innerText = `✅ ကြာချိန်: ${totalSec}s`;
+    }
+  }
 
   function getAccountKeyStorageName() {
     const user = localStorage.getItem('cc_user');
@@ -297,10 +352,7 @@
     checkScreenState();
   }
 
-  function logoutUser() {
-    localStorage.removeItem('cc_user');
-    checkScreenState();
-  }
+  function logoutUser() { localStorage.removeItem('cc_user'); checkScreenState(); }
 
   function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
@@ -321,7 +373,8 @@
   function handleFile(e) {
     selectedFile = e.target.files[0];
     if (!selectedFile) return;
-    document.getElementById('fileNameDisplay').innerText = "ရွေးချယ်ထားသောဖိုင်: " + selectedFile.name;
+    const sizeMB = (selectedFile.size / (1024 * 1024)).toFixed(1);
+    document.getElementById('fileNameDisplay').innerText = `ရွေးချယ်ထားသောဖိုင်: ${selectedFile.name} (${sizeMB} MB)`;
     const video = document.getElementById('videoPlayer');
     if (!selectedFile.name.endsWith('.srt')) {
       video.src = URL.createObjectURL(selectedFile);
@@ -380,20 +433,68 @@
   }
   async function extractCompressedAudio(file) {
     if (file.name.endsWith('.srt')) return { text: await file.text() };
-    const arrayBuf = await file.arrayBuffer();
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-    const decoded = await audioCtx.decodeAudioData(arrayBuf);
-    const offline = new OfflineAudioContext(1, decoded.duration * 16000, 16000);
-    const src = offline.createBufferSource();
-    src.buffer = decoded;
-    src.connect(offline.destination);
-    src.start();
-    const rendered = await offline.startRendering();
-    const wavBlob = audioBufferToWav(rendered);
+
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+      const decoded = await audioCtx.decodeAudioData(arrayBuf);
+      const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start();
+      const rendered = await offline.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      return await blobToPayload(wavBlob, 'audio/wav');
+    } catch (decodeErr) {
+      return await captureAudioFromVideoElement();
+    }
+  }
+
+  function blobToPayload(blob, mimeType) {
     return new Promise((res) => {
       const reader = new FileReader();
-      reader.onloadend = () => res({ fileData: reader.result.split(',')[1], mimeType: 'audio/wav' });
-      reader.readAsDataURL(wavBlob);
+      reader.onloadend = () => res({ fileData: reader.result.split(',')[1], mimeType });
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function captureAudioFromVideoElement() {
+    const video = document.getElementById('videoPlayer');
+    const status = document.getElementById('statusText');
+    if (!video || !video.src) throw new Error("ဗီဒီယိုဖိုင် ဖွင့်၍မရပါ။ MP4 သို့မဟုတ် .SRT ဖိုင် ပြောင်းသုံးကြည့်ပါ။");
+
+    const estSec = Math.ceil((video.duration || 0) / 4);
+    status.innerText = `⏳ ဖိုင်ကြီးနေပါသဖြင့် အသံသီးသန့် ဖမ်းယူနေပါသည် (ခန့်မှန်း ~${estSec}s)...`;
+
+    const stream = video.captureStream ? video.captureStream() : video.mozCaptureStream();
+    const audioTracks = stream.getAudioTracks();
+    if (!audioTracks.length) throw new Error("ဤဗီဒီယိုဖိုင်တွင် အသံလမ်းကြောင်း (Audio Track) မပါဝင်ပါ။");
+
+    const audioStream = new MediaStream(audioTracks);
+    const recorder = new MediaRecorder(audioStream, { mimeType: 'audio/webm', audioBitsPerSecond: 32000 });
+    const chunks = [];
+
+    return new Promise((resolve, reject) => {
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = async () => {
+        video.pause();
+        video.playbackRate = 1.0;
+        const webmBlob = new Blob(chunks, { type: 'audio/webm' });
+        resolve(await blobToPayload(webmBlob, 'audio/webm'));
+      };
+      recorder.onerror = () => reject(new Error("အသံဖမ်းယူရာတွင် အမှားအယွင်း ဖြစ်ပွားပါသည်။"));
+
+      video.currentTime = 0;
+      video.muted = false;
+      video.volume = 0.01;
+      video.playbackRate = 4.0;
+      recorder.start();
+      video.play().catch(reject);
+
+      video.onended = () => {
+        if (recorder.state === "recording") recorder.stop();
+      };
     });
   }
 
@@ -420,8 +521,9 @@
 
     const status = document.getElementById('statusText'), btn = document.getElementById('generateBtn');
     btn.disabled = true;
+    startExactTimer();
     try {
-      status.innerText = "⏳ အသံဖိုင် ချုံ့နေပါသည်...";
+      status.innerText = "⏳ အသံဖိုင် ချုံ့ထုတ်နေပါသည်...";
       const payload = await extractCompressedAudio(selectedFile);
 
       status.innerText = "🤖 Gemini AI ဖြင့် မြန်မာ Recap Script ရေးနေပါသည်...";
@@ -451,15 +553,20 @@
           audioClips.push({ start: item.start, end: item.end, audio: new Audio("data:audio/mp3;base64," + ttsData.audioBase64), played: false });
         }
       }
-      status.innerText = "✅ အားလုံး အောင်မြင်စွာ ထုတ်ပြီးပါပြီ!";
-    } catch (err) { status.innerText = "❌ Error: " + err.message; }
-    finally { btn.disabled = false; }
+      stopExactTimer(true);
+      status.innerText = "✅ Script နှင့် မြန်မာ AI အသံ အားလုံး ထုတ်ပြီးပါပြီ!";
+    } catch (err) {
+      stopExactTimer(false);
+      status.innerText = "❌ Error: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
   }
-
   function stopAll() {
     document.getElementById('videoPlayer').pause();
     audioClips.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
     if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+    stopExactTimer(false);
   }
 
   function previewWithAI() {
@@ -476,6 +583,7 @@
     if (!video.src || !audioClips.length) return alert("Video နှင့် AI အသံ အရင်ထုတ်ပါ။");
     const status = document.getElementById('statusText'), exportBtn = document.getElementById('exportBtn');
     exportBtn.disabled = true; isExporting = true; stopAll();
+    startExactTimer();
 
     const canvas = document.getElementById('exportCanvas'), ctx = canvas.getContext('2d');
     canvas.width = video.videoWidth || 1280; canvas.height = video.videoHeight || 720;
@@ -501,6 +609,7 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
       a.download = 'CineCraft_Recap_Export.webm'; a.click();
+      stopExactTimer(true);
       status.innerText = "✅ Movie Recap Video ထုတ်ပြီးပါပြီ (မူရင်းအသံမပါဘဲ မြန်မာအသံသီးသန့်)!";
       exportBtn.disabled = false; isExporting = false;
     };
@@ -522,7 +631,8 @@
       requestAnimationFrame(drawFrame);
     }
 
-    status.innerText = "🎬 Movie Recap Video ထုတ်နေပါသည်... ခဏစောင့်ပါ။";
+    const vidDur = Math.ceil(video.duration || 0);
+    status.innerText = `🎬 Movie Recap Video ထုတ်နေပါသည် (ဗီဒီယိုကြာချိန်: ${vidDur}s)...`;
     mediaRecorder.start(); video.muted = true; video.currentTime = 0; await video.play(); drawFrame();
     video.ontimeupdate = () => {
       const t = video.currentTime;

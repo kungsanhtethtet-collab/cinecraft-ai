@@ -144,11 +144,11 @@
     </div>
     <h2>🔑 Gemini API Key ထည့်သွင်းပါ</h2>
     <p style="text-align: center; color: #cbd5e1; font-size: 14px; margin-bottom: 18px;">
-      Movie Recap Studio ကို အသုံးပြုရန် သင့်ကိုယ်ပိုင် Gemini API Key ကို အရင်ထည့်သွင်းပေးပါ။
+      Movie Recap Studio ကို အသုံးပြုရန် သင့်ကိုယ်ပိုင် Gemini API Key ကို အရင်ထည့်သွင်းပေးပါ။ (တစ်ခါထည့်ထားရုံဖြင့် သင့် Gmail တွင် အမြဲမှတ်ထားပေးပါမည်)
     </p>
     <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="input-box" style="margin-bottom: 14px;" />
     <div class="flex-row" style="justify-content: space-between;">
-      <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="flex: 1;">
+      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="flex: 1;">
         🔑 API Key အခမဲ့ယူရန် ➔
       </a>
       <button onclick="saveApiKey()" class="btn" style="flex: 1;">
@@ -256,9 +256,19 @@
   let sharedAudioCtx = null;
   const connectedNodes = new WeakSet();
 
+  function getAccountKeyStorageName() {
+    const user = localStorage.getItem('cc_user');
+    return user ? 'cc_gemini_key_' + user.toLowerCase() : null;
+  }
+
+  function getSavedApiKey() {
+    const storageKey = getAccountKeyStorageName();
+    return storageKey ? localStorage.getItem(storageKey) : null;
+  }
+
   function checkScreenState() {
     const user = localStorage.getItem('cc_user');
-    const savedKey = localStorage.getItem('cc_gemini_key');
+    const savedKey = getSavedApiKey();
 
     document.getElementById('loginBox').classList.add('hidden');
     document.getElementById('apiKeyGateBox').classList.add('hidden');
@@ -294,15 +304,17 @@
 
   function saveApiKey() {
     const key = document.getElementById('apiKeyInput').value.trim();
+    const storageKey = getAccountKeyStorageName();
     if (!key) return alert("ကျေးဇူးပြု၍ Gemini API Key အရင်ထည့်သွင်းပါ။");
-    localStorage.setItem('cc_gemini_key', key);
+    if (storageKey) localStorage.setItem(storageKey, key);
     checkScreenState();
   }
 
   function changeApiKey() {
-    const currentKey = localStorage.getItem('cc_gemini_key') || '';
+    const currentKey = getSavedApiKey() || '';
+    const storageKey = getAccountKeyStorageName();
     document.getElementById('apiKeyInput').value = currentKey;
-    localStorage.removeItem('cc_gemini_key');
+    if (storageKey) localStorage.removeItem(storageKey);
     checkScreenState();
   }
 
@@ -402,7 +414,7 @@
   }
 
   async function generateRecap() {
-    const apiKey = localStorage.getItem('cc_gemini_key');
+    const apiKey = getSavedApiKey();
     if (!apiKey) return changeApiKey();
     if (!selectedFile) return alert("Video သို့မဟုတ် SRT ဖိုင် ရွေးပါ။");
 

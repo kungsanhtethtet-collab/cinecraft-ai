@@ -271,12 +271,15 @@
       });
     }
     async function extractCompressedAudioBase64(file) {
-      const arrayBuffer = await file.arrayBuffer();
+      const maxReadBytes = Math.min(file.size, 250 * 1024 * 1024);
+      const slicedBlob = file.slice(0, maxReadBytes);
+      const arrayBuffer = await slicedBlob.arrayBuffer();
+
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
 
       const targetSampleRate = 8000;
-      const maxDuration = Math.min(decodedBuffer.duration, 7200);
+      const maxDuration = Math.min(decodedBuffer.duration, 3600);
       const offlineCtx = new OfflineAudioContext(1, Math.floor(maxDuration * targetSampleRate), targetSampleRate);
       const source = offlineCtx.createBufferSource();
       source.buffer = decodedBuffer;
@@ -289,7 +292,6 @@
     }
 
     function audioBufferToWavBlob(buffer) {
-      const numOfChan = 1;
       const length = buffer.length * 2 + 44;
       const out = new ArrayBuffer(length);
       const view = new DataView(out);
@@ -302,7 +304,7 @@
       writeString(12, 'fmt ');
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true);
-      view.setUint16(22, numOfChan, true);
+      view.setUint16(22, 1, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, sampleRate * 2, true);
       view.setUint16(32, 2, true);

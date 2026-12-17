@@ -46,7 +46,7 @@
         .badge { font-size: 12px; background: #1e293b; color: #38bdf8; padding: 4px 10px; border-radius: 20px; }
         .tabs {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, 1fr);
             gap: 8px;
             background: var(--bg);
             padding: 6px;
@@ -68,7 +68,7 @@
         .panel { display: none; }
         .panel.active { display: block; }
         label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; margin-top: 12px; }
-        textarea, select {
+        textarea {
             width: 100%;
             background: var(--bg);
             color: var(--text);
@@ -77,8 +77,8 @@
             padding: 12px;
             font-size: 14px;
             resize: vertical;
+            min-height: 140px;
         }
-        textarea { min-height: 130px; }
         .action-btn {
             width: 100%;
             margin-top: 16px;
@@ -91,9 +91,6 @@
             font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
-            text-align: center;
-            text-decoration: none;
-            display: inline-block;
         }
         .action-btn:hover { background: var(--accent-hover); }
         .output-box {
@@ -102,14 +99,11 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 14px;
-            min-height: 100px;
+            min-height: 120px;
             white-space: pre-wrap;
             font-size: 14px;
             line-height: 1.6;
         }
-        .slider-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-top: 12px; }
-        input[type="range"] { width: 100%; margin-top: 6px; accent-color: var(--accent); }
-        audio { width: 100%; margin-top: 16px; border-radius: 10px; }
     </style>
 </head>
 <body>
@@ -121,9 +115,8 @@
     </div>
 
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('translate', this)">📝 ဘာသာပြန်</button>
-        <button class="tab-btn" onclick="switchTab('thumb', this)">🖼️ Thumbnail</button>
-        <button class="tab-btn" onclick="switchTab('voice', this)">🎙️ အသံထုတ်ရန်</button>
+        <button class="tab-btn active" onclick="switchTab('translate', this)">📝 Script ဘာသာပြန်</button>
+        <button class="tab-btn" onclick="switchTab('thumb', this)">🖼️ Thumbnail Idea</button>
     </div>
 
     <div id="translate" class="panel active">
@@ -140,30 +133,6 @@
         <button class="action-btn" onclick="runAI('thumb')">🎨 Thumbnail Idea ထုတ်မည်</button>
         <label>AI အကြံပြုချက်</label>
         <div class="output-box" id="thumbOut">Thumbnail စာသားနှင့် ပုံစံအကြံဉာဏ် ဒီမှာ ပေါ်လာပါမယ်...</div>
-    </div>
-
-    <div id="voice" class="panel">
-        <label>မြန်မာ / အင်္ဂလိပ် အသံထုတ်လိုသော စာသား</label>
-        <textarea id="ttsText" placeholder="မြန်မာလို စာသား ရိုက်ထည့်ပါ..."></textarea>
-        
-        <label>AI အသံ ရွေးချယ်ရန်</label>
-        <select id="voiceList">
-            <option value="my-MM-NilarNeural">🇲🇲 မြန်မာ - မိန်းကလေးအသံ (Nilar)</option>
-            <option value="my-MM-ThihaNeural">🇲🇲 မြန်မာ - ယောက်ျားလေးအသံ (Thiha - Recap)</option>
-            <option value="en-US-AndrewNeural">🇺🇸 English - Male (Andrew)</option>
-            <option value="en-US-AvaNeural">🇺🇸 English - Female (Ava)</option>
-        </select>
-
-        <div class="slider-row"><span>အမြန်နှုန်း (Speed)</span><span id="spdVal">0%</span></div>
-        <input type="range" id="spdRange" min="-50" max="50" step="5" value="0" oninput="document.getElementById('spdVal').innerText=(this.value>0?'+':'')+this.value+'%'">
-
-        <div class="slider-row"><span>အသံအနိမ့်အမြင့် (NaraShift Pitch)</span><span id="pchVal">0Hz</span></div>
-        <input type="range" id="pchRange" min="-50" max="50" step="5" value="0" oninput="document.getElementById('pchVal').innerText=(this.value>0?'+':'')+this.value+'Hz'">
-
-        <button class="action-btn" id="genVoiceBtn" onclick="generateVoice()">🎙️ မြန်မာ AI အသံထုတ်မည်</button>
-        <div id="voiceStatus" style="text-align:center; margin-top:10px; font-size:13px; color:#38bdf8;"></div>
-        <audio id="audioPlayer" controls style="display:none;"></audio>
-        <a id="downloadBtn" class="action-btn" style="background:#10b981; display:none;" download="CineCraft_Voice.mp3">⬇️ MP3 အသံဖိုင် ဒေါင်းလုဒ်ဆွဲမည်</a>
     </div>
 </div>
 
@@ -197,47 +166,6 @@
             }
         } catch (e) {
             outBox.innerText = "Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။";
-        }
-    }
-
-    async function generateVoice() {
-        const text = document.getElementById('ttsText').value.trim();
-        if (!text) { alert("အသံထုတ်မယ့် စာသား အရင်ရိုက်ထည့်ပါ bro!"); return; }
-
-        const voice = document.getElementById('voiceList').value;
-        const rate = parseInt(document.getElementById('spdRange').value);
-        const pitch = parseInt(document.getElementById('pchRange').value);
-        const status = document.getElementById('voiceStatus');
-        const player = document.getElementById('audioPlayer');
-        const dlBtn = document.getElementById('downloadBtn');
-
-        status.innerText = "မြန်မာ AI အသံ ဖန်တီးနေပါသည်... ခဏစောင့်ပါ";
-        player.style.display = "none";
-        dlBtn.style.display = "none";
-
-        try {
-            const res = await fetch('/api/ai', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ mode: 'tts', text, voice, rate, pitch })
-            });
-
-            if (res.ok) {
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                player.src = url;
-                player.style.display = "block";
-                player.play();
-
-                dlBtn.href = url;
-                dlBtn.style.display = "inline-block";
-                status.innerText = "✅ အသံထုတ်ယူပြီးပါပြီ! နားထောင်ပြီး MP3 ဒေါင်းလုဒ်ဆွဲနိုင်ပါပြီ။";
-            } else {
-                const err = await res.json();
-                status.innerText = "❌ Error: " + (err.error || "အသံထုတ်မရပါ");
-            }
-        } catch (e) {
-            status.innerText = "❌ Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။";
         }
     }
 </script>

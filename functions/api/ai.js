@@ -1,4 +1,4 @@
-\export async function onRequestPost(context) {
+export async function onRequestPost(context) {
     try {
         const { mode, text } = await context.request.json();
         const apiKey = context.env.GEMINI_API_KEY;

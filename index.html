@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineCraft AI - Auto Movie Recap Studio</title>
+  <title>CineCraft AI - Auto Movie Recap & Voice Studio</title>
   <script src="https://google.com" async defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -31,49 +31,30 @@
     .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; margin-bottom: 22px; }
     .card h3 { font-size: 16px; margin-bottom: 14px; color: #e2e8f0; }
     .link-row { display: flex; gap: 10px; margin-bottom: 16px; }
-    input[type="text"] { flex: 1; background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 10px; outline: none; }
-    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    input[type="text"], select { background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 10px; outline: none; }
+    input[type="text"] { flex: 1; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-primary:hover { opacity: 0.92; }
     .bot-alert { display: none; background: #ef444418; border: 1px solid #ef444450; color: #fca5a5; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
     .upload-zone { border: 2px dashed #334155; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; background: #0b0f19; transition: 0.2s; }
     .upload-zone:hover { border-color: #6366f1; }
     .file-status { margin-top: 12px; color: #4ade80; font-size: 14px; font-weight: 500; display: none; }
-
-    /* Loading Spinner Animation */
-    #videoLoadingBox {
-      display: none;
-      margin-top: 18px;
-      padding: 28px;
-      background: #0b0f19;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      text-align: center;
-    }
-    .spinner {
-      width: 44px;
-      height: 44px;
-      border: 4px solid #1e293b;
-      border-top: 4px solid #818cf8;
-      border-right: 4px solid #38bdf8;
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      margin: 0 auto 12px auto;
-    }
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    .loading-text { color: #e2e8f0; font-size: 15px; font-weight: 500; }
-
-    /* Video Preview Player */
+    #videoLoadingBox { display: none; margin-top: 18px; padding: 28px; background: #0b0f19; border: 1px solid #334155; border-radius: 12px; text-align: center; }
+    .spinner { width: 44px; height: 44px; border: 4px solid #1e293b; border-top: 4px solid #818cf8; border-right: 4px solid #38bdf8; border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 12px auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     #videoPreviewContainer { display: none; margin-top: 16px; text-align: center; }
     #videoPreview { width: 100%; max-height: 360px; border-radius: 12px; background: #000; border: 1px solid #334155; }
-
+    .generate-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #0b0f19; padding: 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 18px; }
+    .generate-bar label { font-size: 14px; color: #94a3b8; }
     .status-banner { background: #1e293b; border-left: 4px solid #6366f1; padding: 12px 16px; border-radius: 8px; font-size: 14px; color: #e2e8f0; margin-bottom: 16px; }
+    .audio-card { display: none; background: #0b0f19; border: 1px solid #6366f1; border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+    .audio-card h4 { font-size: 14px; color: #818cf8; margin-bottom: 10px; }
+    audio { width: 100%; margin-bottom: 10px; }
     .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-    .action-group { display: flex; gap: 8px; }
+    .action-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-sm { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
     .btn-sm:hover { background: #334155; }
-    textarea.script-editor { width: 100%; height: 260px; background: #0b0f19; border: 1px solid #334155; color: #f8fafc; padding: 16px; border-radius: 12px; resize: vertical; line-height: 1.7; font-size: 15px; outline: none; }
+    textarea.script-editor { width: 100%; height: 240px; background: #0b0f19; border: 1px solid #334155; color: #f8fafc; padding: 16px; border-radius: 12px; resize: vertical; line-height: 1.7; font-size: 15px; outline: none; }
     textarea.script-editor:focus { border-color: #6366f1; }
     .thumb-box { margin-top: 14px; background: #0b0f19; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; white-space: pre-wrap; font-size: 14px; color: #cbd5e1; display: none; }
     @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
@@ -138,45 +119,64 @@
 
       <div class="upload-zone" onclick="document.getElementById('videoFileInput').click()">
         <input type="file" id="videoFileInput" accept="video/*,audio/*,.srt,.vtt,.txt" style="display: none;" />
-        <h4>📱💻 ဗီဒီယိုဖိုင် (သို့မဟုတ် Subtitle .srt) ထည့်ရန် နှိပ်ပါ</h4>
-        <p id="uploadHint" style="color: #94a3b8; font-size: 13px; margin-top: 6px;">ဗီဒီယိုထည့်လိုက်တာနဲ့ စာသားရိုက်စရာမလိုဘဲ AI က မြန်မာ Script Auto ထုတ်ပေးပါမည်</p>
+        <h4>📱💻 Video ဖိုင် (သို့မဟုတ် Subtitle .srt) ထည့်ရန် နှိပ်ပါ</h4>
+        <p style="color: #94a3b8; font-size: 13px; margin-top: 6px;">MP4, MKV, MOV, MP3, SRT ဖိုင်များ လက်ခံပါသည်</p>
         <div class="file-status" id="fileStatusText"></div>
       </div>
 
-      <!-- Video တင်နေချိန် Animation နဲ့ လည်ပြမယ့် Box -->
       <div id="videoLoadingBox">
         <div class="spinner"></div>
-        <div class="loading-text">ဗီဒီယို တင်နေပါသည်... ခဏစောင့်ပါ...</div>
+        <div style="color: #e2e8f0; font-size: 15px;">ဗီဒီယို တင်နေပါသည်... ခဏစောင့်ပါ...</div>
       </div>
 
-      <!-- တင်ပြီးသွားရင် ပေါ်လာမယ့် Video Player -->
       <div id="videoPreviewContainer">
         <video id="videoPreview" controls playsinline></video>
       </div>
     </div>
 
-    <!-- အောက်ဆုံးနားက စာသား Auto ပေါ်ပြီး ပြန်ပြင်လို့ရမယ့် Box -->
+    <!-- Generate Bar + Auto Voice + Editable Transcript -->
     <div class="card">
-      <div class="status-banner" id="aiStatusBanner">
-        🤖 အဆင်သင့်ဖြစ်ပါပြီ — အပေါ်မှာ ဗီဒီယိုဖိုင် (သို့မဟုတ် `.srt` ဖိုင်) ထည့်လိုက်တာနဲ့ အောက်က Box ထဲမှာ မြန်မာ Script စာသား Auto ပေါ်လာပါမည်။
+      <div class="generate-bar">
+        <label for="voiceSelect">🎙 မြန်မာအသံ ရွေးရန်:</label>
+        <select id="voiceSelect">
+          <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
+          <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
+        </select>
+        <button class="btn-primary" style="flex: 1; min-width: 220px;" onclick="runFullAutoGenerate()">
+          ✨ Generate Auto Transcript & Voice
+        </button>
       </div>
 
+      <div class="status-banner" id="aiStatusBanner">
+        🤖 အပေါ်မှာ Video ဖိုင် (သို့မဟုတ် `.srt` ဖိုင်) ထည့်ပြီး <b>"Generate Auto Transcript & Voice"</b> ခလုတ်ကို နှိပ်လိုက်ပါ။
+      </div>
+
+      <!-- Auto ထွက်လာမည့် မြန်မာအသံ Player -->
+      <div class="audio-card" id="audioOutputCard">
+        <h4 id="audioTitle">🔊 ထုတ်ပြီးသား မြန်မာအသံဖိုင် (Nilar / Thiha)</h4>
+        <audio id="ttsAudioPlayer" controls></audio>
+        <button class="btn-sm" onclick="downloadAudioMp3()">⬇ အသံဖိုင် (.MP3) Download ဆွဲမည်</button>
+      </div>
+
+      <!-- အောက်ဆုံးနားက Transcript စာသား ပြန်ပြင်လို့ရမယ့် Box -->
       <div class="editor-header">
-        <h3>📝 မြန်မာ Recap Script (စာသားကို ပြန်ပြင်နိုင်သည်)</h3>
+        <h3>📝 မြန်မာ Transcript စာသား (စိတ်ကြိုက် ပြန်ပြင်နိုင်သည်)</h3>
         <div class="action-group">
+          <button class="btn-sm" onclick="regenerateVoiceOnly()">🔊 ပြင်ထားသောစာဖြင့် အသံပြန်ထုတ်မည်</button>
           <button class="btn-sm" onclick="copyScript()">📋 Copy ကူးမည်</button>
-          <button class="btn-sm" onclick="downloadTxt()">⬇ .TXT သိမ်းမည်</button>
           <button class="btn-sm" onclick="generateThumbnailFromScript()">🎨 Thumbnail Idea</button>
         </div>
       </div>
 
-      <textarea id="editableScriptBox" class="script-editor" placeholder="AI ထုတ်ပေးမည့် မြန်မာ Recap Script စာသားများ ဒီနေရာမှာ အလိုအလျောက် ပေါ်လာပါမည်... (ပေါ်လာပြီးနောက် စိတ်ကြိုက် ဝင်ရောက်ပြင်ဆင်နိုင်ပါသည်)"></textarea>
+      <textarea id="editableScriptBox" class="script-editor" placeholder="Generate နှိပ်လိုက်တာနဲ့ မြန်မာ Transcript စာသားများ ဒီနေရာမှာ Auto ပေါ်လာပါမည်... (ပေါ်လာပြီးနောက် စာသားကို ဝင်ပြင်ပြီး အသံပြန်ထုတ်နိုင်ပါသည်)"></textarea>
 
       <div id="thumbResultBox" class="thumb-box"></div>
     </div>
   </main>
   <script>
     let currentMode = 'long';
+    let selectedFile = null;
+    let currentAudioBase64 = '';
 
     function parseJwt(token) {
       const base64Url = token.split('.')[1];
@@ -231,26 +231,23 @@
       document.getElementById('botAlert').style.display = 'block';
     }
 
-    document.getElementById('videoFileInput').addEventListener('change', async function(e) {
+    // Video ရွေးလိုက်ရင် Animation လည်ပြီး Video ပြပေးမည်
+    document.getElementById('videoFileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
+      selectedFile = file;
 
       const sizeGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
-      const sizeMB = file.size / (1024 * 1024);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
       const statusText = document.getElementById('fileStatusText');
       const loadingBox = document.getElementById('videoLoadingBox');
       const previewContainer = document.getElementById('videoPreviewContainer');
       const videoPlayer = document.getElementById('videoPreview');
-      const banner = document.getElementById('aiStatusBanner');
-      const editor = document.getElementById('editableScriptBox');
 
-      // 1. Video ဖြစ်ပါက Loading Animation အရင်ပြမည်
       if (file.type.startsWith('video/')) {
         previewContainer.style.display = 'none';
         loadingBox.style.display = 'block';
-
-        const fileURL = URL.createObjectURL(file);
-        videoPlayer.src = fileURL;
+        videoPlayer.src = URL.createObjectURL(file);
 
         videoPlayer.onloadeddata = () => {
           setTimeout(() => {
@@ -265,29 +262,7 @@
         loadingBox.style.display = 'none';
         previewContainer.style.display = 'none';
         statusText.style.display = 'block';
-        statusText.innerText = `✅ ရွေးချယ်ပြီး: ${file.name} (${sizeMB.toFixed(1)} MB)`;
-      }
-
-      // 2. စာသားရိုက်စရာမလိုဘဲ Auto AI Script စတင်ထုတ်ပေးခြင်း
-      banner.innerText = '⏳ AI မှ ဖိုင်ကို ဖတ်ရှုပြီး မြန်မာ Recap Script အလိုအလျောက် ရေးသားနေပါသည်... ခဏစောင့်ပါ...';
-      editor.value = '';
-
-      try {
-        if (file.name.endsWith('.srt') || file.name.endsWith('.vtt') || file.name.endsWith('.txt')) {
-          const textContent = await file.text();
-          await sendToAutoAI({ action: 'auto_recap', mode: currentMode, text: textContent });
-          return;
-        }
-
-        if (sizeMB <= 18) {
-          const base64Data = await fileToBase64(file);
-          await sendToAutoAI({ action: 'auto_recap', mode: currentMode, fileData: base64Data, mimeType: file.type || 'video/mp4' });
-          return;
-        }
-
-        banner.innerText = '⚠️ ဗီဒီယိုဖိုင်ဆိုဒ် ကြီးလွန်းနေပါသည် (' + sizeGB + ' GB)။ AI မှ တိုက်ရိုက် Auto Script ထုတ်ပေးရန် 18MB အောက် ဗီဒီယို/အသံဖိုင် သို့မဟုတ် ဇာတ်ကား၏ (.srt) Subtitle ဖိုင်ကို ထည့်ပေးပါ (သို့မဟုတ် အောက်က Box ထဲတွင် ကိုယ်တိုင်စာသားရိုက်ထည့်နိုင်ပါသည်)။';
-      } catch (err) {
-        banner.innerText = '❌ Error: ' + err.message;
+        statusText.innerText = `✅ ရွေးချယ်ပြီး: ${file.name} (${sizeMB} MB)`;
       }
     });
 
@@ -300,45 +275,105 @@
       });
     }
 
-    async function sendToAutoAI(payload) {
+    // Generate Button နှိပ်လိုက်ရင် (1) Auto Burmese Transcript -> (2) Auto Nilar/Thiha Voice
+    async function runFullAutoGenerate() {
       const banner = document.getElementById('aiStatusBanner');
       const editor = document.getElementById('editableScriptBox');
 
-      const res = await fetch('/api/ai', {
+      if (!selectedFile && !editor.value.trim()) {
+        alert('အရင်ဆုံး Video ဖိုင် (သို့မဟုတ် .srt ဖိုင်) ထည့်ပေးပါ။');
+        return;
+      }
+
+      try {
+        // အဆင့် ၁ - Auto Burmese Transcript ထုတ်ခြင်း
+        if (selectedFile) {
+          banner.innerText = '⏳ အဆင့် (၁/၂) - AI မှ မြန်မာ Transcript စာသား Auto ထုတ်ပေးနေပါသည်... ခဏစောင့်ပါ...';
+          let payload = { action: 'auto_recap', mode: currentMode };
+
+          if (selectedFile.name.endsWith('.srt') || selectedFile.name.endsWith('.vtt') || selectedFile.name.endsWith('.txt')) {
+            payload.text = await selectedFile.text();
+          } else if (selectedFile.size <= 18 * 1024 * 1024) {
+            payload.fileData = await fileToBase64(selectedFile);
+            payload.mimeType = selectedFile.type || 'video/mp4';
+          } else {
+            banner.innerText = '⚠️ ဗီဒီယိုဖိုင် 18MB ထက်ကြီးနေပါသည်။ Browser မှ တိုက်ရိုက် Auto Transcript ထုတ်ရန် 18MB အောက် ဗီဒီယို/အသံဖိုင် သို့မဟုတ် (.srt) Subtitle ဖိုင်ကို ထည့်ပေးပါ။';
+            return;
+          }
+
+          const res = await fetch('/api/ai', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+
+          if (!data.result) {
+            banner.innerText = '❌ Transcript Error: ' + (data.error || 'မအောင်မြင်ပါ');
+            return;
+          }
+          editor.value = data.result;
+        }
+
+        // အဆင့် ၂ - ထွက်လာသော Transcript ကို Nilar / Thiha အသံ Auto ထုတ်ပေးခြင်း
+        await generateVoiceFromText(editor.value);
+
+      } catch (err) {
+        banner.innerText = '❌ Error: ' + err.message;
+      }
+    }
+
+    async function regenerateVoiceOnly() {
+      const text = document.getElementById('editableScriptBox').value.trim();
+      if (!text) return alert('အသံထုတ်ရန် Transcript စာသား အရင်ရှိရပါမည်။');
+      await generateVoiceFromText(text);
+    }
+
+    async function generateVoiceFromText(text) {
+      const banner = document.getElementById('aiStatusBanner');
+      const voice = document.getElementById('voiceSelect').value;
+      const voiceLabel = voice === 'thiha' ? 'Thiha (ယောက်ျားလေးအသံ)' : 'Nilar (မိန်းကလေးအသံ)';
+
+      banner.innerText = `⏳ အဆင့် (၂/၂) - မြန်မာအသံ ${voiceLabel} ဖြင့် Audio ဖန်တီးနေပါသည်... ခဏစောင့်ပါ...`;
+
+      const ttsRes = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ action: 'tts', text: text, voice: voice })
       });
-      const data = await res.json();
+      const ttsData = await ttsRes.json();
 
-      if (data.result) {
-        editor.value = data.result;
-        banner.innerText = '✅ မြန်မာ Recap Script ထုတ်ပြီးပါပြီ! အောက်ပါ စာသား Box ထဲတွင် စိတ်ကြိုက် ပြန်လည်ပြင်ဆင်နိုင်ပါသည်။';
+      if (ttsData.audioBase64) {
+        currentAudioBase64 = ttsData.audioBase64;
+        const audioPlayer = document.getElementById('ttsAudioPlayer');
+        audioPlayer.src = 'data:audio/mp3;base64,' + currentAudioBase64;
+        document.getElementById('audioTitle').innerText = `🔊 ထုတ်ပြီးသား မြန်မာအသံဖိုင် (${voiceLabel})`;
+        document.getElementById('audioOutputCard').style.display = 'block';
+        audioPlayer.play();
+        banner.innerText = '✅ မြန်မာ Transcript နှင့် အသံဖိုင် ထုတ်ပြီးပါပြီ! အောက်ဆုံး Box ထဲတွင် စာသားကို ပြန်ပြင်ပြီး အသံပြန်ထုတ်နိုင်ပါသည်။';
       } else {
-        banner.innerText = '❌ AI Error: ' + (data.error || 'မအောင်မြင်ပါ');
+        banner.innerText = '⚠️ Transcript ရရှိပြီးပါပြီ၊ သို့သော် အသံထုတ်ရာတွင် Error တက်သွားပါသည်: ' + (ttsData.error || '');
       }
+    }
+
+    function downloadAudioMp3() {
+      if (!currentAudioBase64) return;
+      const a = document.createElement('a');
+      a.href = 'data:audio/mp3;base64,' + currentAudioBase64;
+      a.download = `CineCraft_Myanmar_${document.getElementById('voiceSelect').value}.mp3`;
+      a.click();
     }
 
     function copyScript() {
       const editor = document.getElementById('editableScriptBox');
       if (!editor.value.trim()) return alert('Copy ကူးရန် စာသား မရှိသေးပါ။');
       navigator.clipboard.writeText(editor.value);
-      alert('✅ Script စာသားကို Copy ကူးပြီးပါပြီ!');
-    }
-
-    function downloadTxt() {
-      const text = document.getElementById('editableScriptBox').value;
-      if (!text.trim()) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
-      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'CineCraft_Recap_Script.txt';
-      a.click();
+      alert('✅ Transcript စာသားကို Copy ကူးပြီးပါပြီ!');
     }
 
     async function generateThumbnailFromScript() {
       const text = document.getElementById('editableScriptBox').value.trim();
-      if (!text) return alert('Thumbnail Idea ထုတ်ရန် အရင်ဆုံး Script စာသား ရှိရပါမည်။');
+      if (!text) return alert('Thumbnail Idea ထုတ်ရန် အရင်ဆုံး Transcript စာသား ရှိရပါမည်။');
       const thumbBox = document.getElementById('thumbResultBox');
       thumbBox.style.display = 'block';
       thumbBox.innerText = '⏳ Thumbnail Idea များ ထုတ်ပေးနေပါသည်...';

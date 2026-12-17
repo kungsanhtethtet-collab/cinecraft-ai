@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineCraft AI - Auto Movie Recap & Voice Studio</title>
+  <title>CineCraft AI - Auto Movie Recap & Video Editor</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body { background-color: #0b0f19; color: #f8fafc; display: flex; min-height: 100vh; }
@@ -15,25 +15,37 @@
     .menu-item h4 { font-size: 15px; margin-bottom: 4px; color: #f1f5f9; }
     .menu-item span { font-size: 12px; color: #818cf8; }
     .studio-status { border-top: 1px solid #1e293b; padding-top: 15px; font-size: 12px; color: #4ade80; }
-    .main { flex: 1; padding: 30px; max-width: 960px; margin: 0 auto; }
+    .main { flex: 1; padding: 30px; max-width: 980px; margin: 0 auto; }
     .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .badge { background: #1e293b; color: #38bdf8; padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 1px solid #334155; }
     .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 22px; margin-bottom: 22px; }
     .card h3 { font-size: 16px; margin-bottom: 14px; color: #e2e8f0; }
     .link-row { display: flex; gap: 10px; margin-bottom: 16px; }
-    input[type="text"], select { background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 12px 14px; border-radius: 10px; outline: none; }
+    input[type="text"], select { background: #0b0f19; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 10px; outline: none; }
     input[type="text"] { flex: 1; }
-    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 11px 18px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
     .btn-primary:hover { opacity: 0.92; }
     .bot-alert { display: none; background: #ef444418; border: 1px solid #ef444450; color: #fca5a5; padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 16px; }
-    .upload-zone { border: 2px dashed #334155; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; background: #0b0f19; transition: 0.2s; }
+    .upload-zone { border: 2px dashed #334155; border-radius: 12px; padding: 22px; text-align: center; cursor: pointer; background: #0b0f19; transition: 0.2s; }
     .upload-zone:hover { border-color: #6366f1; }
     .file-status { margin-top: 12px; color: #4ade80; font-size: 14px; font-weight: 500; display: none; }
     #videoLoadingBox { display: none; margin-top: 18px; padding: 28px; background: #0b0f19; border: 1px solid #334155; border-radius: 12px; text-align: center; }
     .spinner { width: 44px; height: 44px; border: 4px solid #1e293b; border-top: 4px solid #818cf8; border-right: 4px solid #38bdf8; border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 12px auto; }
     @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    #videoPreviewContainer { display: none; margin-top: 16px; text-align: center; }
-    #videoPreview { width: 100%; max-height: 360px; border-radius: 12px; background: #000; border: 1px solid #334155; }
+    #videoPreviewContainer { display: none; margin-top: 16px; }
+    #videoPreview { width: 100%; max-height: 360px; border-radius: 12px; background: #000; border: 1px solid #334155; display: block; }
+    .clip-editor-box { margin-top: 16px; background: #0b0f19; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .clip-editor-box h4 { font-size: 14px; color: #38bdf8; margin-bottom: 12px; }
+    .trim-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .trim-group { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #94a3b8; }
+    .trim-group input[type="text"] { width: 85px; text-align: center; flex: none; }
+    .clip-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .clip-item { display: flex; justify-content: space-between; align-items: center; background: #131b2e; border: 1px solid #1e293b; padding: 10px 14px; border-radius: 10px; flex-wrap: wrap; gap: 8px; }
+    .clip-info { font-size: 13px; color: #e2e8f0; }
+    .clip-actions { display: flex; gap: 6px; }
+    .btn-xs { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .btn-xs:hover { background: #334155; }
+    .btn-danger { background: #ef444425; color: #f87171; border-color: #ef444450; }
     .generate-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: #0b0f19; padding: 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 18px; }
     .generate-bar label { font-size: 14px; color: #94a3b8; }
     .status-banner { background: #1e293b; border-left: 4px solid #6366f1; padding: 12px 16px; border-radius: 8px; font-size: 14px; color: #e2e8f0; margin-bottom: 16px; }
@@ -45,7 +57,6 @@
     .btn-sm { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
     .btn-sm:hover { background: #334155; }
     textarea.script-editor { width: 100%; height: 240px; background: #0b0f19; border: 1px solid #334155; color: #f8fafc; padding: 16px; border-radius: 12px; resize: vertical; line-height: 1.7; font-size: 15px; outline: none; }
-    textarea.script-editor:focus { border-color: #6366f1; }
     .thumb-box { margin-top: 14px; background: #0b0f19; border: 1px solid #1e293b; border-radius: 10px; padding: 14px; white-space: pre-wrap; font-size: 14px; color: #cbd5e1; display: none; }
     @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
   </style>
@@ -64,7 +75,7 @@
         <span>Max: 2 GB • အများဆုံး မိနစ် ၂၀</span>
       </div>
     </div>
-    <div class="studio-status">● Studio Mode: Ready (Direct Access)</div>
+    <div class="studio-status">● Studio Mode: Ready (Editor Active)</div>
   </aside>
 
   <main class="main">
@@ -80,7 +91,7 @@
         <button class="btn-primary" onclick="handleLinkFetch()">⬇ Link ဖြင့် ယူမည်</button>
       </div>
       <div class="bot-alert" id="botAlert">
-        ⚠️ <b>Bot Protection Reason:</b> YouTube / Server လုံခြုံရေးကန့်သတ်ချက်ကြောင့် Link မှ တိုက်ရိုက်ဆွဲယူ၍ မရနိုင်ပါ။ အောက်ပါ <b>Phone / PC Direct File Upload</b> မှတစ်ဆင့် ဗီဒီယိုဖိုင်ကို တိုက်ရိုက်ရွေးချယ်အသုံးပြုပါ။
+        ⚠️ <b>Bot Protection Reason:</b> Link မှ တိုက်ရိုက်ဆွဲယူ၍ မရနိုင်ပါ။ အောက်ပါ <b>Direct File Upload</b> မှတစ်ဆင့် ဗီဒီယိုဖိုင်ကို ရွေးချယ်အသုံးပြုပါ။
       </div>
 
       <div class="upload-zone" onclick="document.getElementById('videoFileInput').click()">
@@ -97,6 +108,30 @@
 
       <div id="videoPreviewContainer">
         <video id="videoPreview" controls playsinline></video>
+
+        <div class="clip-editor-box">
+          <h4>✂️ Video အပိုင်းလိုက် ဖြတ်ယူ / ဖျက် / အစားထိုး Editor</h4>
+          <div class="trim-controls">
+            <div class="trim-group">
+              <span>အစ (Start):</span>
+              <input type="text" id="clipStartInput" value="00:00" placeholder="00:00" />
+              <button class="btn-xs" onclick="setCurrentTime('start')">📍 ယခုအချိန်</button>
+            </div>
+            <div class="trim-group">
+              <span>အဆုံး (End):</span>
+              <input type="text" id="clipEndInput" value="00:30" placeholder="00:30" />
+              <button class="btn-xs" onclick="setCurrentTime('end')">📍 ယခုအချိန်</button>
+            </div>
+            <button class="btn-primary" style="padding: 8px 14px; font-size: 13px;" onclick="addOrUpdateClip()">
+              ➕ အပိုင်းထည့်မည် / အစားထိုးမည်
+            </button>
+            <button class="btn-sm" onclick="playEditedSequence()">▶ ပြင်ထားသည့်အတိုင်း ဆက်တိုက်ကြည့်မည်</button>
+          </div>
+          <div id="editingClipHint" style="font-size: 12px; color: #38bdf8; margin-bottom: 8px; display: none;"></div>
+          <div class="clip-list" id="clipListContainer">
+            <div style="font-size: 13px; color: #64748b;">မည်သည့်အပိုင်းမှ မဖြတ်ရသေးပါ (မူရင်း ဗီဒီယိုတစ်ခုလုံးကို အသုံးပြုပါမည်)။</div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -112,7 +147,7 @@
       </div>
 
       <div class="status-banner" id="aiStatusBanner">
-        🤖 အပေါ်မှာ Video ဖိုင် (သို့မဟုတ် `.srt` ဖိုင်) ထည့်ပြီး <b>"Generate Auto Transcript & Voice"</b> ခလုတ်ကို နှိပ်လိုက်ပါ။
+        🤖 Video ဖိုင် ထည့်ပြီး လိုချင်သည့် အပိုင်းများ ဖြတ်/ဖျက်/အစားထိုး ပြီးပါက <b>"Generate Auto Transcript & Voice"</b> ကို နှိပ်ပါ။
       </div>
 
       <div class="audio-card" id="audioOutputCard">
@@ -130,7 +165,7 @@
         </div>
       </div>
 
-      <textarea id="editableScriptBox" class="script-editor" placeholder="Generate နှိပ်လိုက်တာနဲ့ မြန်မာ Transcript စာသားများ ဒီနေရာမှာ Auto ပေါ်လာပါမည်... (ပေါ်လာပြီးနောက် စာသားကို ဝင်ပြင်ပြီး အသံပြန်ထုတ်နိုင်ပါသည်)"></textarea>
+      <textarea id="editableScriptBox" class="script-editor" placeholder="Generate နှိပ်လိုက်တာနဲ့ မြန်မာ Transcript စာသားများ ဒီနေရာမှာ Auto ပေါ်လာပါမည်..."></textarea>
 
       <div id="thumbResultBox" class="thumb-box"></div>
     </div>
@@ -139,6 +174,10 @@
     let currentMode = 'long';
     let selectedFile = null;
     let currentAudioBase64 = '';
+    let videoClips = [];
+    let editingIndex = -1;
+    let isPlayingSequence = false;
+    let seqIdx = 0;
 
     function switchMode(mode) {
       currentMode = mode;
@@ -149,26 +188,121 @@
     }
 
     function handleLinkFetch() {
-      if (!document.getElementById('videoUrlInput').value.trim()) {
-        alert('ကျေးဇူးပြု၍ ဗီဒီယို Link အရင်ထည့်ပါ။');
-        return;
-      }
+      if (!document.getElementById('videoUrlInput').value.trim()) return alert('ဗီဒီယို Link အရင်ထည့်ပါ။');
       document.getElementById('botAlert').style.display = 'block';
     }
 
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseTimeToSec(str) {
+      const parts = str.trim().split(':').map(Number);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return Number(str) || 0;
+    }
+
+    function setCurrentTime(target) {
+      const video = document.getElementById('videoPreview');
+      const formatted = formatSec(video.currentTime || 0);
+      if (target === 'start') document.getElementById('clipStartInput').value = formatted;
+      else document.getElementById('clipEndInput').value = formatted;
+    }
+
+    function addOrUpdateClip() {
+      const startSec = parseTimeToSec(document.getElementById('clipStartInput').value);
+      const endSec = parseTimeToSec(document.getElementById('clipEndInput').value);
+      if (endSec <= startSec) return alert('အဆုံးအချိန် (End) သည် အစအချိန် (Start) ထက် ကြီးရပါမည်။');
+
+      const clipObj = { start: startSec, end: endSec, label: `${formatSec(startSec)} - ${formatSec(endSec)}` };
+      if (editingIndex >= 0) {
+        videoClips[editingIndex] = clipObj;
+        editingIndex = -1;
+        document.getElementById('editingClipHint').style.display = 'none';
+      } else {
+        videoClips.push(clipObj);
+      }
+      renderClipList();
+    }
+
+    function editClip(idx) {
+      editingIndex = idx;
+      const c = videoClips[idx];
+      document.getElementById('clipStartInput').value = formatSec(c.start);
+      document.getElementById('clipEndInput').value = formatSec(c.end);
+      const hint = document.getElementById('editingClipHint');
+      hint.style.display = 'block';
+      hint.innerText = `✏️ အပိုင်း (${idx + 1}) ကို ပြင်ဆင်/အစားထိုးနေပါသည် — အချိန်အသစ်ပြောင်းပြီး "အပိုင်းထည့်မည် / အစားထိုးမည်" ကို နှိပ်ပါ။`;
+    }
+
+    function deleteClip(idx) {
+      videoClips.splice(idx, 1);
+      if (editingIndex === idx) editingIndex = -1;
+      renderClipList();
+    }
+
+    function moveClip(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= videoClips.length) return;
+      [videoClips[idx], videoClips[target]] = [videoClips[target], videoClips[idx]];
+      renderClipList();
+    }
+
+    function renderClipList() {
+      const container = document.getElementById('clipListContainer');
+      if (videoClips.length === 0) {
+        container.innerHTML = `<div style="font-size: 13px; color: #64748b;">မည်သည့်အပိုင်းမှ မဖြတ်ရသေးပါ (မူရင်း ဗီဒီယိုတစ်ခုလုံးကို အသုံးပြုပါမည်)။</div>`;
+        return;
+      }
+      container.innerHTML = videoClips.map((c, i) => `
+        <div class="clip-item">
+          <div class="clip-info"><b>အပိုင်း ${i + 1}:</b> ${c.label} (${Math.round(c.end - c.start)} စက္ကန့်)</div>
+          <div class="clip-actions">
+            <button class="btn-xs" onclick="moveClip(${i}, -1)">⬆ အပေါ်ရွှေ့</button>
+            <button class="btn-xs" onclick="moveClip(${i}, 1)">⬇ အောက်ရွှေ့</button>
+            <button class="btn-xs" onclick="editClip(${i})">✏️ ပြင်/အစားထိုး</button>
+            <button class="btn-xs btn-danger" onclick="deleteClip(${i})">🗑 ဖျက်မည်</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function playEditedSequence() {
+      if (videoClips.length === 0) return alert('အရင်ဆုံး ဖြတ်ယူလိုသည့် ဗီဒီယိုအပိုင်း ထည့်ပေးပါ။');
+      const video = document.getElementById('videoPreview');
+      isPlayingSequence = true;
+      seqIdx = 0;
+      video.currentTime = videoClips[0].start;
+      video.play();
+
+      video.ontimeupdate = () => {
+        if (!isPlayingSequence) return;
+        if (video.currentTime >= videoClips[seqIdx].end) {
+          seqIdx++;
+          if (seqIdx < videoClips.length) {
+            video.currentTime = videoClips[seqIdx].start;
+          } else {
+            isPlayingSequence = false;
+            video.pause();
+          }
+        }
+      };
+    }
     document.getElementById('videoFileInput').addEventListener('change', function(e) {
       const file = e.target.files[0];
       if (!file) return;
       selectedFile = file;
+      videoClips = [];
+      renderClipList();
 
       const sizeGB = (file.size / (1024 * 1024 * 1024)).toFixed(2);
       const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
       const maxGB = currentMode === 'long' ? 5 : 2;
 
-      if (parseFloat(sizeGB) > maxGB) {
-        alert(`ဖိုင်ဆိုဒ် ကြီးလွန်းနေပါသည် (${sizeGB} GB)။ အများဆုံး ${maxGB} GB အထိသာ လက်ခံပါသည်။`);
-        return;
-      }
+      if (parseFloat(sizeGB) > maxGB) return alert(`ဖိုင်ဆိုဒ် ကြီးလွန်းနေပါသည် (${sizeGB} GB)။ အများဆုံး ${maxGB} GB အထိသာ လက်ခံပါသည်။`);
 
       const statusText = document.getElementById('fileStatusText');
       const loadingBox = document.getElementById('videoLoadingBox');
@@ -187,7 +321,7 @@
             const mins = Math.round(videoPlayer.duration / 60);
             statusText.style.display = 'block';
             statusText.innerText = `✅ တင်ပြီးပါပြီ: ${file.name} (${sizeGB} GB • ${mins} မိနစ်)`;
-          }, 800);
+          }, 700);
         };
       } else {
         loadingBox.style.display = 'none';
@@ -207,80 +341,62 @@
     }
 
     async function extractCompressedAudioBase64(file) {
-      const maxReadBytes = Math.min(file.size, 250 * 1024 * 1024);
-      const slicedBlob = file.slice(0, maxReadBytes);
-      const arrayBuffer = await slicedBlob.arrayBuffer();
-
+      // Failed to fetch မဖြစ်စေရန် 45MB စာ အသံအပိုင်းကို 8MB အောက် WAV အဖြစ် ချုံ့ထုတ်ခြင်း
+      const maxReadBytes = Math.min(file.size, 45 * 1024 * 1024);
+      const arrayBuffer = await file.slice(0, maxReadBytes).arrayBuffer();
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const decodedBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      const decoded = await audioCtx.decodeAudioData(arrayBuffer);
 
-      const targetSampleRate = 8000;
-      const maxDuration = Math.min(decodedBuffer.duration, 3600);
-      const offlineCtx = new OfflineAudioContext(1, Math.floor(maxDuration * targetSampleRate), targetSampleRate);
-      const source = offlineCtx.createBufferSource();
-      source.buffer = decodedBuffer;
-      source.connect(offlineCtx.destination);
-      source.start(0);
+      const rate = 6000;
+      const dur = Math.min(decoded.duration, 1200);
+      const offline = new OfflineAudioContext(1, Math.floor(dur * rate), rate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
 
-      const renderedBuffer = await offlineCtx.startRendering();
-      const wavBlob = audioBufferToWavBlob(renderedBuffer);
-      return await fileToBase64(wavBlob);
-    }
-
-    function audioBufferToWavBlob(buffer) {
-      const length = buffer.length * 2 + 44;
-      const out = new ArrayBuffer(length);
+      const rendered = await offline.startRendering();
+      const len = rendered.length * 2 + 44;
+      const out = new ArrayBuffer(len);
       const view = new DataView(out);
-      const sampleRate = buffer.sampleRate;
-      const writeString = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, len - 8, true); writeStr(8, 'WAVE');
+      writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true); view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, rendered.length * 2, true);
 
-      writeString(0, 'RIFF');
-      view.setUint32(4, length - 8, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, buffer.length * 2, true);
-
-      const channelData = buffer.getChannelData(0);
-      let offset = 44;
-      for (let i = 0; i < channelData.length; i++, offset += 2) {
-        const s = Math.max(-1, Math.min(1, channelData[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      const ch = rendered.getChannelData(0);
+      for (let i = 0, off = 44; i < ch.length; i++, off += 2) {
+        const s = Math.max(-1, Math.min(1, ch[i]));
+        view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
       }
-      return new Blob([out], { type: 'audio/wav' });
+      return await fileToBase64(new Blob([out], { type: 'audio/wav' }));
     }
     async function runFullAutoGenerate() {
       const banner = document.getElementById('aiStatusBanner');
       const editor = document.getElementById('editableScriptBox');
-
-      if (!selectedFile && !editor.value.trim()) {
-        alert('အရင်ဆုံး Video ဖိုင် (သို့မဟုတ် .srt ဖိုင်) ထည့်ပေးပါ။');
-        return;
-      }
+      if (!selectedFile && !editor.value.trim()) return alert('အရင်ဆုံး Video ဖိုင် (သို့မဟုတ် .srt ဖိုင်) ထည့်ပေးပါ။');
 
       try {
         if (selectedFile) {
           let payload = { action: 'auto_recap', mode: currentMode };
+          const clipNote = videoClips.length > 0 ? `\n(အထူးသဖြင့် အောက်ပါ အချိန်အပိုင်းများကိုသာ အဓိကထား ရေးပေးပါ: ${videoClips.map(c => c.label).join(', ')})` : '';
 
           if (selectedFile.name.endsWith('.srt') || selectedFile.name.endsWith('.vtt') || selectedFile.name.endsWith('.txt')) {
-            banner.innerText = '⏳ အဆင့် (၁/၂) - Subtitle ဖိုင်ကို ဖတ်ရှုပြီး မြန်မာ Transcript ထုတ်ပေးနေပါသည်...';
-            payload.text = await selectedFile.text();
-          } else if (selectedFile.size <= 18 * 1024 * 1024) {
-            banner.innerText = '⏳ အဆင့် (၁/၂) - AI မှ မြန်မာ Transcript စာသား Auto ထုတ်ပေးနေပါသည်...';
+            banner.innerText = '⏳ အဆင့် (၁/၂) - Subtitle ဖိုင်မှ မြန်မာ Transcript ထုတ်ပေးနေပါသည်...';
+            payload.text = (await selectedFile.text()) + clipNote;
+          } else if (selectedFile.size <= 12 * 1024 * 1024) {
+            banner.innerText = '⏳ အဆင့် (၁/၂) - AI မှ မြန်မာ Transcript ထုတ်ပေးနေပါသည်...';
             payload.fileData = await fileToBase64(selectedFile);
             payload.mimeType = selectedFile.type || 'video/mp4';
+            payload.text = clipNote;
           } else {
-            banner.innerText = '⏳ ဗီဒီယိုဖိုင် ကြီးနေပါသဖြင့် ဇာတ်ကားထဲမှ အသံ (Audio) ကို အလိုအလျောက် ချုံ့ထုတ်နေပါသည်... ခဏစောင့်ပါ...';
+            banner.innerText = '⏳ ဗီဒီယိုဖိုင် ကြီးနေပါသဖြင့် အသံ (Audio) ကို ချုံ့ထုတ်နေပါသည်... ခဏစောင့်ပါ...';
             payload.fileData = await extractCompressedAudioBase64(selectedFile);
             payload.mimeType = 'audio/wav';
-            banner.innerText = '⏳ အဆင့် (၁/၂) - ထုတ်ယူထားသော အသံကို AI မှ နားထောင်ပြီး မြန်မာ Transcript ရေးပေးနေပါသည်...';
+            payload.text = clipNote;
+            banner.innerText = '⏳ အဆင့် (၁/၂) - အသံကို AI မှ နားထောင်ပြီး မြန်မာ Transcript ရေးပေးနေပါသည်...';
           }
 
           const res = await fetch('/api/ai', {
@@ -288,19 +404,14 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
+          if (!res.ok) throw new Error('Server ချိတ်ဆက်မှု အဆင်မပြေပါ (Status: ' + res.status + ')');
           const data = await res.json();
-
-          if (!data.result) {
-            banner.innerText = '❌ Transcript Error: ' + (data.error || 'မအောင်မြင်ပါ');
-            return;
-          }
+          if (!data.result) return banner.innerText = '❌ Transcript Error: ' + (data.error || 'မအောင်မြင်ပါ');
           editor.value = data.result;
         }
-
         await generateVoiceFromText(editor.value);
-
       } catch (err) {
-        banner.innerText = '❌ Error: ' + err.message;
+        banner.innerText = '❌ Error: ' + err.message + ' (အင်တာနက်/VPN စစ်ဆေးပြီး ထပ်မံကြိုးစားကြည့်ပါ)';
       }
     }
 
@@ -314,8 +425,7 @@
       const banner = document.getElementById('aiStatusBanner');
       const voice = document.getElementById('voiceSelect').value;
       const voiceLabel = voice === 'thiha' ? 'Thiha (ယောက်ျားလေးအသံ)' : 'Nilar (မိန်းကလေးအသံ)';
-
-      banner.innerText = `⏳ အဆင့် (၂/၂) - မြန်မာအသံ ${voiceLabel} ဖြင့် Audio ဖန်တီးနေပါသည်... ခဏစောင့်ပါ...`;
+      banner.innerText = `⏳ အဆင့် (၂/၂) - မြန်မာအသံ ${voiceLabel} ဖြင့် Audio ဖန်တီးနေပါသည်...`;
 
       const ttsRes = await fetch('/api/ai', {
         method: 'POST',
@@ -331,7 +441,7 @@
         document.getElementById('audioTitle').innerText = `🔊 ထုတ်ပြီးသား မြန်မာအသံဖိုင် (${voiceLabel})`;
         document.getElementById('audioOutputCard').style.display = 'block';
         audioPlayer.play();
-        banner.innerText = '✅ မြန်မာ Transcript နှင့် အသံဖိုင် ထုတ်ပြီးပါပြီ! အောက်ဆုံး Box ထဲတွင် စာသားကို ပြန်ပြင်ပြီး အသံပြန်ထုတ်နိုင်ပါသည်။';
+        banner.innerText = '✅ မြန်မာ Transcript နှင့် အသံဖိုင် ထုတ်ပြီးပါပြီ!';
       } else {
         banner.innerText = '⚠️ Transcript ရရှိပြီးပါပြီ၊ သို့သော် အသံထုတ်ရာတွင် Error တက်သွားပါသည်: ' + (ttsData.error || '');
       }
@@ -354,11 +464,10 @@
 
     async function generateThumbnailFromScript() {
       const text = document.getElementById('editableScriptBox').value.trim();
-      if (!text) return alert('Thumbnail Idea ထုတ်ရန် အရင်ဆုံး Transcript စာသား ရှိရပါမည်။');
+      if (!text) return alert('Thumbnail Idea ထုတ်ရန် Transcript စာသား အရင်ရှိရပါမည်။');
       const thumbBox = document.getElementById('thumbResultBox');
       thumbBox.style.display = 'block';
       thumbBox.innerText = '⏳ Thumbnail Idea များ ထုတ်ပေးနေပါသည်...';
-
       const res = await fetch('/api/ai', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

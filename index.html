@@ -267,7 +267,6 @@
         statusText.innerText = `✅ ရွေးချယ်ပြီး: ${file.name} (${sizeMB} MB)`;
       }
     });
-
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -297,6 +296,7 @@
       const wavBlob = audioBufferToWavBlob(renderedBuffer);
       return await fileToBase64(wavBlob);
     }
+
     function audioBufferToWavBlob(buffer) {
       const length = buffer.length * 2 + 44;
       const out = new ArrayBuffer(length);
@@ -326,7 +326,6 @@
       }
       return new Blob([out], { type: 'audio/wav' });
     }
-
     async function runFullAutoGenerate() {
       const banner = document.getElementById('aiStatusBanner');
       const editor = document.getElementById('editableScriptBox');

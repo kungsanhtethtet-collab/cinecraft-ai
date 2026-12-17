@@ -270,6 +270,7 @@
         reader.readAsDataURL(file);
       });
     }
+
     async function extractCompressedAudioBase64(file) {
       const maxReadBytes = Math.min(file.size, 250 * 1024 * 1024);
       const slicedBlob = file.slice(0, maxReadBytes);
@@ -290,7 +291,6 @@
       const wavBlob = audioBufferToWavBlob(renderedBuffer);
       return await fileToBase64(wavBlob);
     }
-
     function audioBufferToWavBlob(buffer) {
       const length = buffer.length * 2 + 44;
       const out = new ArrayBuffer(length);

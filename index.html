@@ -256,7 +256,6 @@
         ✨ Auto Transcript & Voice ကွက်တိထုတ်မည်
       </button>
 
-      <!-- Live Status & Remaining Countdown Bar -->
       <div class="status-bar">
         <span id="statusText" style="color: #38bdf8;">အဆင်သင့်ဖြစ်ပါပြီ (ဖိုင်ရွေးချယ်ပြီး စတင်နိုင်ပါသည်)</span>
         <span id="liveTimer" class="timer-pill">⏱ 00:00</span>
@@ -283,7 +282,6 @@
   let sharedAudioCtx = null;
   const connectedNodes = new WeakSet();
 
-  // Remaining Time Countdown Controller (ပြီးရန် ကျန်ချိန် တွက်ချက်ပြသခြင်း)
   let countdownInterval = null;
   let remainingSeconds = 0;
 
@@ -294,17 +292,34 @@
     return `${mins}:${secs}`;
   }
 
+  function getExactFinishClock(secFromNow) {
+    const finishDate = new Date(Date.now() + Math.max(0, secFromNow) * 1000);
+    return finishDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  function calculateExactEstimate(file, videoDuration = 0) {
+    if (!file) return 0;
+    if (file.name.endsWith('.srt')) return 18;
+    const sizeMB = file.size / (1024 * 1024);
+    const extractSec = Math.min(40, Math.max(3, Math.ceil(sizeMB * 0.035)));
+    const aiScriptSec = Math.min(35, Math.max(10, Math.ceil((videoDuration || 60) * 0.005)));
+    const ttsSec = 18;
+    return extractSec + aiScriptSec + ttsSec;
+  }
+
   function startRemainingCountdown(estimatedSec) {
     stopRemainingCountdown();
     remainingSeconds = Math.max(1, Math.ceil(estimatedSec));
     const el = document.getElementById('liveTimer');
+    const eta = getExactFinishClock(remainingSeconds);
     el.style.color = '#fbbf24';
-    el.innerText = `⏳ ပြီးရန် ကျန်ချိန် ~ ${formatMMSS(remainingSeconds)}`;
+    el.innerText = `⏳ ကျန်ချိန် ~ ${formatMMSS(remainingSeconds)} (ပြီးမည့်အချိန်: ${eta})`;
 
     countdownInterval = setInterval(() => {
       if (remainingSeconds > 1) {
         remainingSeconds -= 1;
-        el.innerText = `⏳ ပြီးရန် ကျန်ချိန် ~ ${formatMMSS(remainingSeconds)}`;
+        const nextEta = getExactFinishClock(remainingSeconds);
+        el.innerText = `⏳ ကျန်ချိန် ~ ${formatMMSS(remainingSeconds)} (ပြီးမည့်အချိန်: ${nextEta})`;
       } else {
         el.innerText = `⏳ ပြီးဆုံးခါနီးပါပြီ... (00:01)`;
       }
@@ -389,12 +404,21 @@
     selectedFile = e.target.files[0];
     if (!selectedFile) return;
     const sizeMB = (selectedFile.size / (1024 * 1024)).toFixed(1);
-    document.getElementById('fileNameDisplay').innerText = `ရွေးချယ်ထားသောဖိုင်: ${selectedFile.name} (${sizeMB} MB)`;
     const video = document.getElementById('videoPlayer');
-    if (!selectedFile.name.endsWith('.srt')) {
+
+    if (selectedFile.name.endsWith('.srt')) {
+      const est = calculateExactEstimate(selectedFile, 0);
+      document.getElementById('fileNameDisplay').innerText = `ရွေးချယ်ထားသောဖိုင်: ${selectedFile.name} (ခန့်မှန်းကြာချိန်: ~${formatMMSS(est)})`;
+      document.getElementById('liveTimer').innerText = `⏱ ခန့်မှန်းကြာချိန်: ~${formatMMSS(est)}`;
+    } else {
       video.src = URL.createObjectURL(selectedFile);
       document.getElementById('playerContainer').classList.remove('hidden');
       document.getElementById('blurControls').classList.remove('hidden');
+      video.onloadedmetadata = () => {
+        const est = calculateExactEstimate(selectedFile, video.duration);
+        document.getElementById('fileNameDisplay').innerText = `ရွေးချယ်ထားသောဖိုင်: ${selectedFile.name} (${sizeMB} MB | ခန့်မှန်းကြာချိန်: ~${formatMMSS(est)})`;
+        document.getElementById('liveTimer').innerText = `⏱ ခန့်မှန်းကြာချိန်: ~${formatMMSS(est)}`;
+      };
     }
   }
 
@@ -539,14 +563,17 @@
     btn.disabled = true;
 
     const video = document.getElementById('videoPlayer');
-    const initialEst = selectedFile.name.endsWith('.srt') ? 12 : Math.max(15, Math.ceil((video.duration || 30) * 0.35));
-    startRemainingCountdown(initialEst);
+    const isSRT = selectedFile.name.endsWith('.srt');
+    const totalEst = calculateExactEstimate(selectedFile, video.duration || 0);
+    startRemainingCountdown(totalEst);
 
     try {
-      status.innerText = "⏳ အသံဖိုင် ချုံ့ထုတ်နေပါသည်...";
+      status.innerText = isSRT ? "⏳ စာတန်းထိုး ဖတ်နေပါသည်..." : "⏳ အသံဖိုင် ချုံ့ထုတ်နေပါသည်...";
       const payload = await extractCompressedAudio(selectedFile);
 
-      status.innerText = "🤖 Gemini AI ဖြင့် မြန်မာ Recap Script ရေးနေပါသည်...";
+      const aiEst = isSRT ? 7 : Math.min(35, Math.max(10, Math.ceil((video.duration || 60) * 0.005)));
+      remainingSeconds = aiEst + 18;
+      status.innerText = `🤖 Gemini AI ဖြင့် မြန်မာ Recap Script ရေးနေပါသည် (~${aiEst}s)...`;
       const res = await fetch('/api/ai', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'auto_recap', userApiKey: apiKey, ...payload })
@@ -561,11 +588,11 @@
 
       audioClips = [];
       const voice = document.getElementById('voiceSelect').value, rate = document.getElementById('rateSelect').value;
-      startRemainingCountdown(recapItems.length * 1.5);
+      startRemainingCountdown(Math.ceil(recapItems.length * 1.2));
 
       for (let i = 0; i < recapItems.length; i++) {
         const item = recapItems[i];
-        remainingSeconds = Math.ceil((recapItems.length - i) * 1.5);
+        remainingSeconds = Math.ceil((recapItems.length - i) * 1.2);
         status.innerText = `🎙 အပိုင်း (${i + 1}/${recapItems.length}) မြန်မာအသံ ထုတ်နေပါသည်...`;
         const ttsRes = await fetch('/api/ai', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -576,7 +603,7 @@
           audioClips.push({ start: item.start, end: item.end, audio: new Audio("data:audio/mp3;base64," + ttsData.audioBase64), played: false });
         }
       }
-      stopRemainingCountdown("✅ ပြီးဆုံးပါပြီ (00:00)");
+      stopRemainingCountdown(`✅ ပြီးဆုံးပါပြီ (${getExactFinishClock(0)})`);
       status.innerText = "✅ Script နှင့် မြန်မာ AI အသံ အားလုံး ထုတ်ပြီးပါပြီ!";
     } catch (err) {
       stopRemainingCountdown();
@@ -634,7 +661,7 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
       a.download = 'CineCraft_Recap_Export.webm'; a.click();
-      stopRemainingCountdown("✅ ပြီးဆုံးပါပြီ (00:00)");
+      stopRemainingCountdown(`✅ ပြီးဆုံးပါပြီ (${getExactFinishClock(0)})`);
       status.innerText = "✅ Movie Recap Video ထုတ်ပြီးပါပြီ (မူရင်းအသံမပါဘဲ မြန်မာအသံသီးသန့်)!";
       exportBtn.disabled = false; isExporting = false;
     };

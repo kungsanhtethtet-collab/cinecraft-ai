@@ -24,7 +24,7 @@
             <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">N</div>
             <div>
                 <span class="font-bold text-sm text-white">NaraRecap Studio</span>
-                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">v1.5.2 Pipeline</span>
+                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">v1.5.2 Server</span>
             </div>
         </div>
 
@@ -39,7 +39,7 @@
         </div>
 
         <div class="flex items-center gap-2.5">
-            <span id="keyStatusBadge" class="text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20 font-medium">Keys: 0</span>
+            <span id="keyStatusBadge" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">✓ Server Connected</span>
             <button onclick="switchTab('settings')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">⚙️ Settings</button>
         </div>
     </header>
@@ -63,7 +63,7 @@
                     <span class="text-base">🎨</span><span class="hidden md:inline">Overlay & Thumb</span>
                 </button>
                 <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/60 transition">
-                    <span class="text-base">🔐</span><span class="hidden md:inline">Keys & Support</span>
+                    <span class="text-base">🔐</span><span class="hidden md:inline">Model & Support</span>
                 </button>
             </nav>
 
@@ -106,7 +106,7 @@
                 </div>
 
                 <div class="card rounded-xl px-4 py-2.5 flex items-center gap-4">
-                    <span id="statusText" class="text-xs text-slate-300 font-medium truncate">အသင့်ဖြစ်ပါပြီ (Parallel 3x • 300 Lines/Part • Auto-Fix)</span>
+                    <span id="statusText" class="text-xs text-slate-300 font-medium truncate">အသင့်ဖြစ်ပါပြီ (Server API • Parallel 3x • 300 Lines/Part • Auto-Fix)</span>
                     <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden max-w-sm ml-auto">
                         <div id="progressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
@@ -153,9 +153,9 @@
                         </div>
 
                         <div class="card rounded-xl p-3">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">System Logs (Parallel • Cooldown • Auto-Save)</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">System Logs (Server Proxy • Parallel • Auto-Save)</div>
                             <div id="systemLogs" class="h-20 overflow-y-auto input-dark rounded-lg p-2 text-[11px] font-mono text-slate-300 space-y-0.5">
-                                <div class="text-slate-500">[System] NaraRecap Engine အသင့်ဖြစ်ပါပြီ။</div>
+                                <div class="text-emerald-400">[System] NaraRecap Server Engine အသင့်ဖြစ်ပါပြီ။</div>
                             </div>
                         </div>
                     </div>
@@ -220,37 +220,30 @@
                 </div>
             </section>
 
-            <!-- TAB 5: KEYS & SUPPORT -->
+            <!-- TAB 5: MODEL & SUPPORT -->
             <section id="view-settings" class="tab-view hidden max-w-2xl mx-auto space-y-5">
                 <div class="card rounded-2xl p-6 space-y-4">
-                    <h2 class="text-base font-bold text-white">🔐 API Keys & Model Configuration</h2>
+                    <h2 class="text-base font-bold text-white">🔐 Server AI Model Configuration</h2>
+                    <p class="text-xs text-slate-400">API Key အား Cloudflare Server (/api/ai) တွင် လုံခြုံစွာ ချိတ်ဆက်ထားပြီး ဖြစ်ပါသည်။</p>
                     <div class="space-y-3">
                         <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">AI Provider ရွေးချယ်ပါ</label>
-                            <select id="providerSelect" onchange="updateModelOptions()" class="w-full input-dark rounded-xl p-2.5 text-xs text-white">
-                                <option value="gemini">Google Gemini API (Multi-Key Auto Rotation)</option>
-                                <option value="openrouter">OpenRouter API (Multi-Model / Multi-Key)</option>
+                            <label class="block text-xs font-medium text-slate-400 mb-1">Gemini AI Model ရွေးချယ်ပါ</label>
+                            <select id="modelSelect" class="w-full input-dark rounded-xl p-2.5 text-xs text-white">
+                                <option value="gemini-2.5-flash">Gemini 2.5 Flash (အမြန်ဆုံး / အကြံပြု)</option>
+                                <option value="gemini-2.5-pro">Gemini 2.5 Pro (အရည်အသွေးအမြင့်ဆုံး)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Backup)</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">API Keys (တစ်ကြောင်းလျှင် Key တစ်ခုနှုန်း အများကြီးထည့်နိုင်သည်)</label>
-                            <textarea id="apiKeysInput" rows="4" placeholder="AIzaSy...&#10;AIzaSy..." class="w-full input-dark rounded-xl p-3 text-xs font-mono text-emerald-300 focus:outline-none focus:border-emerald-500"></textarea>
-                            <p class="text-[11px] text-slate-500 mt-1">Key တစ်ခု Limit ပြည့်သွားပါက နောက်တစ်ခုသို့ အလိုအလျောက် ပြောင်းသုံးပေးပါမည်။</p>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1">Primary AI Model</label>
-                            <select id="modelSelect" class="w-full input-dark rounded-xl p-2.5 text-xs text-white"></select>
-                        </div>
                     </div>
-                    <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">✓ Settings သိမ်းဆည်းမည်</button>
+                    <button onclick="saveSettings()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">✓ Model သိမ်းဆည်းမည်</button>
                 </div>
 
                 <div class="card rounded-2xl p-4 flex items-center justify-between text-xs text-slate-400">
                     <div>
-                        <div class="font-bold text-slate-200">NaraRecap Studio — Local Browser Edition</div>
-                        <div>Offline Grace: Unlimited • LocalStorage DB Active</div>
+                        <div class="font-bold text-slate-200">NaraRecap Studio — Cloudflare Server Edition</div>
+                        <div>Endpoint: /api/ai • Spacing: 1.2s • Parallel: 3x</div>
                     </div>
-                    <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Active</span>
+                    <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Server Online</span>
                 </div>
             </section>
 
@@ -268,27 +261,7 @@
             PAUSE_POLL_MS: 200
         };
 
-        const Control = { paused: false, stopped: false, currentKeyIndex: 0 };
-
-        const KeyHealth = {
-            cooldowns: {},
-            markLimited(key, sec = 45) { this.cooldowns[key] = Date.now() + (sec * 1000); },
-            isReady(key) { return Date.now() > (this.cooldowns[key] || 0); }
-        };
-
-        const MODELS = {
-            gemini: [
-                { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (အမြန်ဆုံး / အကြံပြု)' },
-                { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro (အရည်အသွေးအမြင့်ဆုံး)' },
-                { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Backup)' }
-            ],
-            openrouter: [
-                { id: 'google/gemini-2.5-flash', name: 'Google: Gemini 2.5 Flash' },
-                { id: 'deepseek/deepseek-chat-v3-0324', name: 'DeepSeek V3 (ဘာသာပြန် အလွန်ကောင်း)' },
-                { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet' },
-                { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'Llama 3.3 70B (Free)' }
-            ]
-        };
+        const Control = { paused: false, stopped: false };
 
         function switchTab(tabId) {
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
@@ -333,60 +306,13 @@
             box.scrollTop = box.scrollHeight;
         }
 
-        function updateModelOptions() {
-            const provider = document.getElementById('providerSelect').value;
-            const select = document.getElementById('modelSelect');
-            select.innerHTML = MODELS[provider].map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-        }
-
-        function getApiKeys() {
-            const raw = localStorage.getItem('nara_recap_keys') || '';
-            return raw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
-        }
-
         function saveSettings() {
-            const provider = document.getElementById('providerSelect').value;
-            const keysRaw = document.getElementById('apiKeysInput').value.trim();
             const model = document.getElementById('modelSelect').value;
-
-            const keys = keysRaw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
-            if (keys.length === 0) return alert('အနည်းဆုံး API Key တစ်ခု ထည့်သွင်းပါ။');
-
-            localStorage.setItem('nara_recap_provider', provider);
-            localStorage.setItem('nara_recap_keys', keys.join('\n'));
             localStorage.setItem('nara_recap_model', model);
-
-            updateKeyBadge();
-            log(`Settings သိမ်းဆည်းပြီးပါပြီ (${keys.length} Keys)`, 'success');
+            log(`Server Model (${model}) ကို ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ။`, 'success');
             switchTab('translate');
         }
 
-        function updateKeyBadge() {
-            const keys = getApiKeys();
-            const provider = (localStorage.getItem('nara_recap_provider') || 'gemini').toUpperCase();
-            const badge = document.getElementById('keyStatusBadge');
-            if (keys.length > 0) {
-                badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold';
-                badge.textContent = `✓ ${provider} (${keys.length})`;
-            } else {
-                badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20 font-medium';
-                badge.textContent = `Keys: 0`;
-            }
-        }
-
-        function getNextAvailableKey() {
-            const keys = getApiKeys();
-            if (keys.length === 0) throw new Error('API Key မရှိပါ။ Settings တွင် အရင်ထည့်ပါ။');
-            for (let i = 0; i < keys.length; i++) {
-                const idx = (Control.currentKeyIndex + i) % keys.length;
-                const candidate = keys[idx];
-                if (KeyHealth.isReady(candidate)) {
-                    Control.currentKeyIndex = (idx + 1) % keys.length;
-                    return { key: candidate, index: idx + 1 };
-                }
-            }
-            return null;
-        }
         function syncProjectTitle() {
             document.getElementById('sidebarProjectName').textContent = document.getElementById('projectTitleInput').value;
         }
@@ -469,7 +395,6 @@
             localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
             renderProjectsGrid();
         }
-
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
         async function waitIfPaused() {
@@ -479,58 +404,38 @@
 
         async function callLLM(promptText, systemInstruction) {
             await waitIfPaused();
-            const provider = localStorage.getItem('nara_recap_provider') || 'gemini';
-            const model = localStorage.getItem('nara_recap_model');
-
-            let keyObj = getNextAvailableKey();
-            while (!keyObj) {
-                log('Key အားလုံး limit ပြည့်နေပါတယ် — ၁၅ စက္ကန့် စောင့်ပါမည်...', 'warn');
-                await sleep(Config.ALL_BUSY_WAIT_MS);
-                await waitIfPaused();
-                keyObj = getNextAvailableKey();
-            }
+            const model = localStorage.getItem('nara_recap_model') || 'gemini-2.5-flash';
+            const fullPrompt = systemInstruction 
+                ? `${systemInstruction}\n\n---\n${promptText}` 
+                : promptText;
 
             await sleep(Config.LLM_CALL_SPACING_MS);
 
-            if (provider === 'gemini') {
-                const url = `https://googleapis.com{model}:generateContent?key=${keyObj.key}`;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        systemInstruction: { parts: [{ text: systemInstruction }] },
-                        contents: [{ parts: [{ text: promptText }] }],
-                        generationConfig: { temperature: 0.3 }
-                    })
-                });
-                if (res.status === 429 || res.status === 503) {
-                    KeyHealth.markLimited(keyObj.key, 45);
-                    log(`Key #${keyObj.index} Limit ပြည့်သဖြင့် နောက် Key ပြောင်းနေသည်...`, 'warn');
-                    throw new Error('KEY_RATE_LIMITED');
-                }
-                if (!res.ok) throw new Error(`Gemini Error (${res.status})`);
-                const data = await res.json();
-                return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            } else {
-                const res = await fetch('https://openrouter.ai', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${keyObj.key}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        model: model,
-                        messages: [{ role: 'system', content: systemInstruction }, { role: 'user', content: promptText }],
-                        temperature: 0.3
-                    })
-                });
-                if (res.status === 429 || res.status === 503) {
-                    KeyHealth.markLimited(keyObj.key, 45);
-                    log(`Key #${keyObj.index} Limit ပြည့်သဖြင့် နောက် Key ပြောင်းနေသည်...`, 'warn');
-                    throw new Error('KEY_RATE_LIMITED');
-                }
-                if (!res.ok) throw new Error(`OpenRouter Error (${res.status})`);
-                const data = await res.json();
-                return data.choices?.[0]?.message?.content || '';
+            const res = await fetch('/api/ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    provider: 'gemini',
+                    prompt: fullPrompt,
+                    model: model
+                })
+            });
+
+            const data = await res.json();
+
+            if (res.status === 429 || data.code === 'RATE_LIMITED') {
+                const waitSec = data.retryAfterSec || 15;
+                log(data.error || `Key Limit ပြည့်နေပါတယ် — ${waitSec} စက္ကန့် စောင့်ပါမည်...`, 'warn');
+                await sleep(waitSec * 1000);
+                throw new Error('KEY_RATE_LIMITED');
             }
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || `Server Error (${res.status})`);
+            }
+
+            return data.text || '';
         }
+
         function buildSystemPrompt(isFixRound = false) {
             const glossary = document.getElementById('glossaryInput').value.trim();
             const isRecap = document.getElementById('recapStyleCheck').checked;
@@ -572,6 +477,7 @@ Rules:
                     if (err.message === 'CombineCancelledException') throw err;
                     if (err.message === 'KEY_RATE_LIMITED') continue;
                     attempts++;
+                    log(`Error (အပိုင်း ${partIndex + 1}): ${err.message} - ပြန်ကြိုးစားနေသည် (${attempts}/5)`, 'error');
                     await sleep(2500);
                 }
             }
@@ -582,11 +488,9 @@ Rules:
             const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
             document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
         }
-
         async function startTranslation() {
             const text = document.getElementById('sourceText').value.trim();
             if (!text) return alert('မူရင်း Script စာသား အရင်ထည့်ပါ။');
-            if (getApiKeys().length === 0) return switchTab('settings');
 
             Control.paused = false;
             Control.stopped = false;
@@ -724,19 +628,10 @@ Rules:
             URL.revokeObjectURL(url);
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedProvider = localStorage.getItem('nara_recap_provider') || 'gemini';
-            document.getElementById('providerSelect').value = savedProvider;
-            updateModelOptions();
-            const savedModel = localStorage.getItem('nara_recap_model');
-            if (savedModel) document.getElementById('modelSelect').value = savedModel;
-            document.getElementById('apiKeysInput').value = localStorage.getItem('nara_recap_keys') || '';
-            updateKeyBadge();
-
-            const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
-            if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);
-        });
+        const savedModel = localStorage.getItem('nara_recap_model');
+        if (savedModel) document.getElementById('modelSelect').value = savedModel;
+        const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
+        if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);
     </script>
 </body>
 </html>

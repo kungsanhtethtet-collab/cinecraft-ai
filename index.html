@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NaraRecap Studio — Complete AI Recap Pipeline</title>
+    <title>CineCraft AI — Movie Recap & Script Studio</title>
     <script src="https://tailwindcss.com"></script>
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
@@ -21,10 +21,10 @@
     <!-- Top App Header -->
     <header class="h-14 card border-b border-slate-800 px-5 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">N</div>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">C</div>
             <div>
-                <span class="font-bold text-sm text-white">NaraRecap Studio</span>
-                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">v1.5.2 Server</span>
+                <span class="font-bold text-sm text-white">CineCraft AI</span>
+                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">v1.5.2 Studio</span>
             </div>
         </div>
 
@@ -153,9 +153,9 @@
                         </div>
 
                         <div class="card rounded-xl p-3">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">System Logs (Server Proxy • Parallel • Auto-Save)</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase mb-1">System Logs (CineCraft Server • Parallel • Auto-Save)</div>
                             <div id="systemLogs" class="h-20 overflow-y-auto input-dark rounded-lg p-2 text-[11px] font-mono text-slate-300 space-y-0.5">
-                                <div class="text-emerald-400">[System] NaraRecap Server Engine အသင့်ဖြစ်ပါပြီ။</div>
+                                <div class="text-emerald-400">[System] CineCraft AI Server Engine အသင့်ဖြစ်ပါပြီ။</div>
                             </div>
                         </div>
                     </div>
@@ -240,7 +240,7 @@
 
                 <div class="card rounded-2xl p-4 flex items-center justify-between text-xs text-slate-400">
                     <div>
-                        <div class="font-bold text-slate-200">NaraRecap Studio — Cloudflare Server Edition</div>
+                        <div class="font-bold text-slate-200">CineCraft AI — Cloudflare Server Edition</div>
                         <div>Endpoint: /api/ai • Spacing: 1.2s • Parallel: 3x</div>
                     </div>
                     <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Server Online</span>
@@ -308,7 +308,7 @@
 
         function saveSettings() {
             const model = document.getElementById('modelSelect').value;
-            localStorage.setItem('nara_recap_model', model);
+            localStorage.setItem('cinecraft_model', model);
             log(`Server Model (${model}) ကို ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ။`, 'success');
             switchTab('translate');
         }
@@ -318,7 +318,7 @@
         }
 
         function getProjects() {
-            return JSON.parse(localStorage.getItem('nara_recap_projects') || '[]');
+            return JSON.parse(localStorage.getItem('cinecraft_projects') || '[]');
         }
 
         function createNewProject() {
@@ -350,7 +350,7 @@
             if (existingIdx >= 0) projects[existingIdx] = data;
             else projects.unshift(data);
 
-            localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
+            localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
             log(`Project "${title}" ကို သိမ်းဆည်းပြီးပါပြီ။`, 'success');
         }
 
@@ -392,7 +392,7 @@
 
         function deleteProject(id) {
             const projects = getProjects().filter(x => x.id !== id);
-            localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
+            localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
             renderProjectsGrid();
         }
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -404,7 +404,7 @@
 
         async function callLLM(promptText, systemInstruction) {
             await waitIfPaused();
-            const model = localStorage.getItem('nara_recap_model') || 'gemini-2.5-flash';
+            const model = localStorage.getItem('cinecraft_model') || 'gemini-2.5-flash';
             const fullPrompt = systemInstruction 
                 ? `${systemInstruction}\n\n---\n${promptText}` 
                 : promptText;
@@ -465,7 +465,7 @@ Rules:
                     }
 
                     savedParts[partIndex] = translated.trim();
-                    localStorage.setItem('nara_recap_saved_parts', JSON.stringify(savedParts));
+                    localStorage.setItem('cinecraft_saved_parts', JSON.stringify(savedParts));
                     renderCombinedOutput(savedParts);
 
                     const percent = Math.round((Object.keys(savedParts).length / totalParts) * 100);
@@ -503,7 +503,7 @@ Rules:
                 parts.push(lines.slice(i, i + Config.API_PART_SIZE).join('\n'));
             }
 
-            const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
+            const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
             const totalParts = parts.length;
             document.getElementById('statusText').textContent = `Parallel (${Config.MAX_PARALLEL_PARTS}x) ဖြင့် အပိုင်း ${totalParts} ပိုင်း လုပ်ဆောင်နေသည်...`;
 
@@ -520,7 +520,7 @@ Rules:
 
                 await Promise.all(workers);
                 document.getElementById('statusText').textContent = '🎉 ဘာသာပြန်ခြင်း အားလုံး ပြီးမြောက်ပါပြီ!';
-                localStorage.removeItem('nara_recap_saved_parts');
+                localStorage.removeItem('cinecraft_saved_parts');
                 saveCurrentProject();
             } catch (err) {
                 document.getElementById('statusText').textContent = err.message === 'CombineCancelledException' ? '⏹ ရပ်တန့်လိုက်ပါသည်။' : '❌ အမှားအယွင်း ဖြစ်ပေါ်ပါသည်။';
@@ -584,7 +584,7 @@ Rules:
         }
 
         function clearTempCache() {
-            localStorage.removeItem('nara_recap_saved_parts');
+            localStorage.removeItem('cinecraft_saved_parts');
             document.getElementById('outputText').value = '';
             document.getElementById('progressBar').style.width = '0%';
             document.getElementById('progressPercent').textContent = '0%';
@@ -618,7 +618,7 @@ Rules:
         function downloadResult(ext) {
             const content = document.getElementById('outputText').value;
             if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
-            const title = document.getElementById('projectTitleInput').value.trim() || 'NaraRecap';
+            const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI';
             const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -628,9 +628,9 @@ Rules:
             URL.revokeObjectURL(url);
         }
 
-        const savedModel = localStorage.getItem('nara_recap_model');
+        const savedModel = localStorage.getItem('cinecraft_model');
         if (savedModel) document.getElementById('modelSelect').value = savedModel;
-        const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
+        const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
         if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);
     </script>
 </body>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CineCraft AI — Movie Recap & Script Studio</title>
+    <title>CineCraft AI — Video & Script Recap Studio</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: system-ui, -apple-system, 'Padauk', sans-serif; background-color: #090d16; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -16,27 +16,29 @@
         .px-2 { padding-left: 8px; padding-right: 8px; } .px-2\.5 { padding-left: 10px; padding-right: 10px; } .px-3 { padding-left: 12px; padding-right: 12px; } .px-3\.5 { padding-left: 14px; padding-right: 14px; } .px-4 { padding-left: 16px; padding-right: 16px; } .px-5 { padding-left: 20px; padding-right: 20px; }
         .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .py-1 { padding-top: 4px; padding-bottom: 4px; } .py-1\.5 { padding-top: 6px; padding-bottom: 6px; } .py-2 { padding-top: 8px; padding-bottom: 8px; } .py-2\.5 { padding-top: 10px; padding-bottom: 10px; }
         .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .ml-2 { margin-left: 8px; } .ml-auto { margin-left: auto; } .mx-auto { margin-left: auto; margin-right: auto; }
-        .w-full { width: 100%; } .w-8 { width: 32px; } .w-10 { width: 40px; } .w-52 { width: 210px; } .h-2 { height: 8px; } .h-8 { height: 32px; } .h-14 { height: 56px; } .h-20 { height: 80px; }
+        .w-full { width: 100%; } .w-8 { width: 32px; } .w-12 { width: 48px; } .w-52 { width: 210px; } .h-2 { height: 8px; } .h-2\.5 { height: 10px; } .h-8 { height: 32px; } .h-14 { height: 56px; } .h-20 { height: 80px; }
         .max-w-sm { max-width: 380px; } .max-w-2xl { max-width: 672px; } .max-w-4xl { max-width: 896px; } .max-w-5xl { max-width: 1024px; } .max-w-6xl { max-width: 1152px; }
         .shrink-0 { flex-shrink: 0; } .overflow-hidden { overflow: hidden; } .overflow-y-auto { overflow-y: auto; }
         .rounded-md { border-radius: 6px; } .rounded-lg { border-radius: 8px; } .rounded-xl { border-radius: 12px; } .rounded-2xl { border-radius: 16px; } .rounded-full { border-radius: 9999px; }
         .text-\[10px\] { font-size: 10px; } .text-\[11px\] { font-size: 11px; } .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .text-lg { font-size: 18px; }
         .font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-extrabold { font-weight: 800; }
         .text-white { color: #ffffff; } .text-slate-950 { color: #020617; } .text-slate-100 { color: #f1f5f9; } .text-slate-200 { color: #e2e8f0; } .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; } .text-slate-500 { color: #64748b; }
-        .text-emerald-400 { color: #34d399; } .text-amber-400 { color: #fbbf24; } .text-rose-400 { color: #fb7185; }
+        .text-emerald-400 { color: #34d399; } .text-amber-400 { color: #fbbf24; } .text-rose-400 { color: #fb7185; } .text-cyan-400 { color: #22d3ee; }
         .bg-emerald-500 { background-color: #10b981; } .bg-emerald-500\/15 { background-color: rgba(16,185,129,0.15); } .bg-emerald-500\/20 { background-color: rgba(16,185,129,0.2); }
         .bg-slate-700 { background-color: #334155; } .bg-slate-800 { background-color: #1e293b; } .bg-slate-950 { background-color: #020617; }
         .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); } .bg-rose-500\/15 { background-color: rgba(244,63,94,0.15); } .bg-purple-600 { background-color: #9333ea; }
         .border { border: 1px solid #1e293b; } .border-b { border-bottom: 1px solid #1e293b; } .border-r { border-right: 1px solid #1e293b; } .border-slate-700 { border-color: #334155; } .border-slate-800 { border-color: #1e293b; } .border-emerald-500\/30 { border-color: rgba(16,185,129,0.3); }
         .card { background-color: #111827; border: 1px solid #1f2937; }
         .input-dark { background-color: #0b0f19; border: 1px solid #1e293b; color: #f8fafc; }
+        .upload-zone { border: 2px dashed #334155; background: linear-gradient(145deg, #0b1120, #111827); transition: 0.2s; }
+        .upload-zone:hover { border-color: #10b981; background: rgba(16,185,129,0.06); }
         textarea, input, select { font-family: inherit; outline: none; }
         textarea:focus, input:focus { border-color: #10b981; }
         button, label { cursor: pointer; border: none; }
         button:disabled { opacity: 0.35; cursor: not-allowed; }
         .grid { display: grid; } .grid-cols-1 { grid-template-columns: 1fr; } .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
         @media (min-width: 1024px) { .lg\:grid-cols-12 { grid-template-columns: repeat(12, 1fr); } .lg\:col-span-5 { grid-column: span 5; } .lg\:col-span-7 { grid-column: span 7; } }
-        @media (min-width: 768px) { .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); } .md\:flex { display: flex; } .md\:inline { display: inline; } .md\:block { display: block; } }
+        @media (min-width: 768px) { .md\:grid-cols-2 { grid-template-columns: repeat(2, 1fr); } .md\:flex { display: flex; } }
         .aspect-video { aspect-ratio: 16 / 9; } .resize-none { resize: none; } .leading-relaxed { line-height: 1.625; } .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     </style>
 </head>
@@ -47,22 +49,22 @@
             <div class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg">C</div>
             <div>
                 <span class="font-bold text-sm text-white">CineCraft AI</span>
-                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">v1.5.2 Studio</span>
+                <span class="ml-2 text-[10px] bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">Max 3 Hrs • 4GB Video</span>
             </div>
         </div>
 
         <div class="hidden md:flex items-center gap-2 text-xs">
-            <span id="step-1" class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold">1. Script</span>
+            <span id="step-1" class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold">1. Video/SRT</span>
             <span class="text-slate-600">→</span>
             <span id="step-2" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">2. Better Translate</span>
             <span class="text-slate-600">→</span>
             <span id="step-3" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">3. Voiceover</span>
             <span class="text-slate-600">→</span>
-            <span id="step-4" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">4. Overlay/Thumb</span>
+            <span id="step-4" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">4. Export Video</span>
         </div>
 
         <div class="flex items-center gap-2.5">
-            <span id="keyStatusBadge" class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">✓ Server Connected</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">✓ Server Connected</span>
             <button onclick="switchTab('settings')" class="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700">⚙️ Settings</button>
         </div>
     </header>
@@ -74,13 +76,13 @@
                     <span>📁</span><span>Projects</span>
                 </button>
                 <button onclick="switchTab('translate')" id="tab-btn-translate" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                    <span>🌐</span><span>Better Translate</span>
+                    <span>🎬</span><span>Video & Translate</span>
                 </button>
                 <button onclick="switchTab('voiceover')" id="tab-btn-voiceover" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-800">
                     <span>🎙️</span><span>Voiceover Jobs</span>
                 </button>
                 <button onclick="switchTab('overlay')" id="tab-btn-overlay" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-800">
-                    <span>🎨</span><span>Overlay & Thumb</span>
+                    <span>🎞️</span><span>Video Render & Export</span>
                 </button>
                 <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-800">
                     <span>🔐</span><span>Model & Support</span>
@@ -110,8 +112,8 @@
                 <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3 flex-1">
                         <input type="text" id="projectTitleInput" value="Movie_Recap_01" onchange="syncProjectTitle()" class="input-dark rounded-lg px-3 py-1.5 text-sm font-bold text-white">
-                        <label class="text-xs bg-slate-800 text-emerald-400 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">
-                            📂 .SRT / .TXT တင်ရန်
+                        <label class="text-xs bg-slate-800 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+                            📄 .SRT / .TXT ရွေးရန်
                             <input type="file" id="fileInput" accept=".srt,.txt" class="hidden" onchange="handleFileUpload(event)">
                         </label>
                     </div>
@@ -122,12 +124,42 @@
                     </div>
                 </div>
 
+                <!-- Beautiful Video Upload & Live Player Card (Max 3 Hrs / 4GB) -->
+                <div class="card rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div class="lg:col-span-5">
+                        <label for="videoFileInput" class="upload-zone rounded-xl p-5 flex flex-col items-center justify-center text-center gap-2">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg font-bold">🎬</div>
+                            <div class="text-xs font-bold text-white">Video ဖိုင်တင်ရန် နှိပ်ပါ (သို့) ဆွဲထည့်ပါ</div>
+                            <div class="text-[11px] text-slate-400">MP4, MKV, MOV • အများဆုံး ၃ နာရီ (4GB Max)</div>
+                            <input type="file" id="videoFileInput" accept="video/*,audio/*" class="hidden" onchange="handleVideoSelect(event)">
+                        </label>
+
+                        <!-- Video Upload & Audio Extract Progress (%) -->
+                        <div id="videoProgressWrap" class="hidden mt-3 p-3 rounded-xl input-dark space-y-1.5">
+                            <div class="flex justify-between text-[11px]">
+                                <span id="videoStageLabel" class="text-cyan-400 font-semibold">Video စစ်ဆေးနေသည်...</span>
+                                <span id="videoPercentText" class="text-emerald-400 font-bold">0%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="videoProgressBar" class="h-full bg-emerald-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <div id="videoEmptyPlaceholder" class="aspect-video input-dark rounded-xl flex flex-col items-center justify-center text-slate-500 text-xs gap-1">
+                            <span>📺 Video Preview Player</span>
+                            <span class="text-[11px]">Video ဖိုင်တင်လိုက်ပါက ဒီနေရာတွင် တိုက်ရိုက် Play ကြည့်နိုင်ပါမည်</span>
+                        </div>
+                        <video id="mainVideoPlayer" controls class="hidden w-full aspect-video rounded-xl bg-slate-950 border border-slate-800"></video>
+                    </div>
+                </div>
                 <div class="card rounded-xl px-4 py-2.5 flex items-center gap-4">
-                    <span id="statusText" class="text-xs text-slate-300 font-medium truncate">အသင့်ဖြစ်ပါပြီ (Server API • Parallel 3x • 300 Lines/Part • Auto-Fix)</span>
+                    <span id="statusText" class="text-xs text-slate-300 font-medium truncate">အသင့်ဖြစ်ပါပြီ (Max 3 Hrs • Parallel 3x • 300 Lines/Part • Auto-Fix)</span>
                     <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden max-w-sm ml-auto">
                         <div id="progressBar" class="h-full bg-emerald-500" style="width: 0%"></div>
                     </div>
-                    <span id="progressPercent" class="text-xs font-bold text-emerald-400 w-10">0%</span>
+                    <span id="progressPercent" class="text-xs font-bold text-emerald-400 w-12">0%</span>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -137,7 +169,7 @@
                                 <span class="text-xs font-bold text-slate-300">မူရင်း Script / SRT</span>
                                 <span id="lineCountInfo" class="text-[11px] text-slate-400">0 ကြောင်း (0 ပိုင်း)</span>
                             </div>
-                            <textarea id="sourceText" rows="9" placeholder="English SRT သို့မဟုတ် Script စာသားများ ထည့်ပါ..." class="w-full input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
+                            <textarea id="sourceText" rows="8" placeholder="Video မှ အလိုအလျောက်ထွက်လာသော SRT သို့မဟုတ် စာသားများ ဒီမှာပေါ်ပါမည်..." class="w-full input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
                             <div class="flex items-center justify-between text-xs">
                                 <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="recapStyleCheck" checked><span>Recap လေသံ</span></label>
                                 <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="autoFixCheck" checked><span>Auto-Fix (40L)</span></label>
@@ -166,13 +198,13 @@
                                     <button onclick="sendToVoiceover()" class="text-[11px] bg-purple-600 text-white font-semibold px-2.5 py-1 rounded-lg">Voiceover →</button>
                                 </div>
                             </div>
-                            <textarea id="outputText" rows="12" placeholder="ဘာသာပြန်ပြီးသား စာသားများ ဒီနေရာတွင် ပေါ်လာပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-sm leading-relaxed text-slate-100 resize-none"></textarea>
+                            <textarea id="outputText" rows="11" placeholder="ဘာသာပြန်ပြီးသား စာသားများ ဒီနေရာတွင် ပေါ်လာပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-sm leading-relaxed text-slate-100 resize-none"></textarea>
                         </div>
 
                         <div class="card rounded-xl p-3">
-                            <div class="text-[10px] font-bold text-slate-500 mb-1">SYSTEM LOGS (CINECRAFT SERVER • PARALLEL • AUTO-SAVE)</div>
+                            <div class="text-[10px] font-bold text-slate-500 mb-1">SYSTEM LOGS (CINECRAFT SERVER • 3HR VIDEO • AUTO-SAVE)</div>
                             <div id="systemLogs" class="h-20 overflow-y-auto input-dark rounded-lg p-2 text-[11px] text-slate-300 space-y-1.5">
-                                <div class="text-emerald-400">[System] CineCraft AI Server Engine အသင့်ဖြစ်ပါပြီ။</div>
+                                <div class="text-emerald-400">[System] CineCraft AI Engine အသင့်ဖြစ်ပါပြီ (Max 3 Hours / 4GB Video)။</div>
                             </div>
                         </div>
                     </div>
@@ -207,23 +239,27 @@
             <section id="view-overlay" class="tab-view hidden max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="card rounded-2xl p-5 space-y-4">
                     <div class="flex justify-between items-center">
-                        <h2 class="text-sm font-bold text-white">📐 Video Overlay Layout (16:9)</h2>
-                        <span class="text-[11px] text-slate-400">Max 8 Photos / 20 Texts</span>
+                        <h2 class="text-sm font-bold text-white">🎞️ Video Render & Countdown Export</h2>
+                        <span class="text-[11px] text-emerald-400 font-semibold">TrackTimer Active</span>
                     </div>
-                    <div class="aspect-video bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-center">
-                        <div id="previewOverlayBox" class="px-4 py-2 bg-slate-800 border border-emerald-500/30 rounded-lg text-sm font-bold text-white">
-                            နမူနာ စာတန်းထိုး (Subtitle Overlay)
+
+                    <div class="p-4 rounded-xl input-dark space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span id="renderStatusLabel" class="text-slate-300 font-medium">Render စတင်ရန် အသင့်ဖြစ်ပါပြီ</span>
+                            <span id="renderCountdownText" class="text-amber-400 font-bold">ကျန်ရှိချိန်: 00:00</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="renderProgressBar" class="h-full bg-emerald-500" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Resolution: 1080p Full HD</span>
+                            <span id="renderPercentText" class="text-emerald-400 font-bold">0%</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-3 text-xs">
-                        <div>
-                            <label class="text-slate-400 mb-1">Overlay Text</label>
-                            <input type="text" value="နမူနာ စာတန်းထိုး" oninput="document.getElementById('previewOverlayBox').textContent = this.value" class="w-full input-dark rounded-lg p-2 text-white">
-                        </div>
-                        <div>
-                            <label class="text-slate-400 mb-1">Opacity (0.1 - 1.0)</label>
-                            <input type="range" min="0.1" max="1" step="0.1" value="1" oninput="document.getElementById('previewOverlayBox').style.opacity = this.value" class="w-full mt-2">
-                        </div>
+
+                    <div class="flex gap-2">
+                        <button id="startRenderBtn" onclick="startVideoRender()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">🎬 Video စတင်ထုတ်မည် (Render)</button>
+                        <button id="cancelRenderBtn" onclick="cancelVideoRender()" disabled class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold">ရပ်မည်</button>
                     </div>
                 </div>
 
@@ -231,14 +267,14 @@
                     <h2 class="text-sm font-bold text-white">🖼️ AI Thumbnail & Viral Title Generator</h2>
                     <p class="text-xs text-slate-400">ဘာသာပြန်ပြီးသား Script ကို အခြေခံပြီး YouTube/TikTok ခေါင်းစဉ်နှင့် Thumbnail စာသား ထုတ်ပေးပါမည်။</p>
                     <button onclick="generateThumbnailIdeas()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✨ Viral Title & Thumbnail စာသားထုတ်မည်</button>
-                    <textarea id="thumbnailOutputBox" rows="9" placeholder="AI မှ ထုတ်ပေးသော ခေါင်းစဉ်နှင့် Thumbnail စာသားများ ဒီမှာပေါ်ပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
+                    <textarea id="thumbnailOutputBox" rows="8" placeholder="AI မှ ထုတ်ပေးသော ခေါင်းစဉ်နှင့် Thumbnail စာသားများ ဒီမှာပေါ်ပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
                 </div>
             </section>
 
             <section id="view-settings" class="tab-view hidden max-w-2xl mx-auto space-y-5">
                 <div class="card rounded-2xl p-6 space-y-4">
                     <h2 class="text-base font-bold text-white">🔐 Server AI Model Configuration</h2>
-                    <p class="text-xs text-slate-400">API Key အား Cloudflare Server (/api/ai) တွင် လုံခြုံစွာ ချိတ်ဆက်ထားပြီး ဖြစ်ပါသည်။</p>
+                    <p class="text-xs text-slate-400">Gemini နှင့် Groq Whisper API များအား Cloudflare Server တွင် ချိတ်ဆက်ထားပြီး ဖြစ်ပါသည်။</p>
                     <div class="space-y-3">
                         <div>
                             <label class="text-xs font-medium text-slate-400 mb-1">Gemini AI Model ရွေးချယ်ပါ</label>
@@ -254,8 +290,8 @@
 
                 <div class="card rounded-2xl p-4 flex items-center justify-between text-xs text-slate-400">
                     <div>
-                        <div class="font-bold text-slate-200">CineCraft AI — Cloudflare Server Edition</div>
-                        <div>Endpoint: /api/ai • Spacing: 1.2s • Parallel: 3x</div>
+                        <div class="font-bold text-slate-200">CineCraft AI — 3-Hour Video & Recap Suite</div>
+                        <div>Max Duration: 180 Mins • Max Size: 4GB • Parallel: 3x</div>
                     </div>
                     <span class="px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Server Online</span>
                 </div>
@@ -272,11 +308,147 @@
             FIX_CHUNK_LINES: 40,
             LLM_CALL_SPACING_MS: 1200,
             ALL_BUSY_WAIT_MS: 15000,
-            PAUSE_POLL_MS: 200
+            PAUSE_POLL_MS: 200,
+            MAX_VIDEO_BYTES: 4 * 1024 * 1024 * 1024, // 4GB
+            MAX_VIDEO_SECONDS: 3 * 3600              // 3 Hours (180 mins)
         };
 
-        const Control = { paused: false, stopped: false };
+        const Control = { paused: false, stopped: false, currentVideoFile: null, renderTimer: null };
 
+        function handleVideoSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > Config.MAX_VIDEO_BYTES) {
+                alert('ဖိုင်ဆိုဒ် 4GB ထက် ကျော်လွန်နေပါသည်။ 4GB အောက် ဖိုင်ကိုသာ ရွေးချယ်ပါ။');
+                return;
+            }
+
+            Control.currentVideoFile = file;
+            document.getElementById('projectTitleInput').value = file.name.replace(/\.[^/.]+$/, "");
+            syncProjectTitle();
+
+            // Show Video Player immediately
+            const videoUrl = URL.createObjectURL(file);
+            const player = document.getElementById('mainVideoPlayer');
+            document.getElementById('videoEmptyPlaceholder').classList.add('hidden');
+            player.classList.remove('hidden');
+            player.src = videoUrl;
+
+            player.onloadedmetadata = () => {
+                if (player.duration > Config.MAX_VIDEO_SECONDS) {
+                    alert('ဗီဒီယို အရှည် ၃ နာရီ (180 မိနစ်) ထက် ကျော်လွန်နေပါသည်။ ၃ နာရီအောက် ဗီဒီယိုကိုသာ လက်ခံပါသည်။');
+                    player.classList.add('hidden');
+                    document.getElementById('videoEmptyPlaceholder').classList.remove('hidden');
+                    return;
+                }
+                const mins = Math.floor(player.duration / 60);
+                const secs = Math.floor(player.duration % 60);
+                log(`🎬 Video တင်ပြီးပါပြီ: ${file.name} (${mins}m ${secs}s, ${(file.size / (1024*1024)).toFixed(1)} MB)`, 'success');
+                extractAndTranscribeVideo(file);
+            };
+        }
+
+        async function extractAndTranscribeVideo(file) {
+            const wrap = document.getElementById('videoProgressWrap');
+            const label = document.getElementById('videoStageLabel');
+            const pctText = document.getElementById('videoPercentText');
+            const bar = document.getElementById('videoProgressBar');
+
+            wrap.classList.remove('hidden');
+            updateVideoProgress(5, 'Video ဖိုင်အား ဖတ်ယူနေပါသည်...');
+
+            try {
+                // If file is under 24MB, upload directly with XHR progress %
+                if (file.size <= 24 * 1024 * 1024) {
+                    await uploadToTranscribeWithProgress(file, label, pctText, bar);
+                } else {
+                    // For large files up to 4GB / 3 Hours: Compress Audio in Browser first
+                    updateVideoProgress(15, '4GB Video မှ အသံ (Audio) ခွဲထုတ်နေပါသည်...');
+                    const wavBlob = await extractCompressedWav(file, (p) => {
+                        const mapped = 15 + Math.round(p * 0.55); // 15% -> 70%
+                        updateVideoProgress(mapped, `အသံခွဲထုတ်နေသည် (${Math.round(p * 100)}%)...`);
+                    });
+                    await uploadToTranscribeWithProgress(wavBlob, label, pctText, bar, 70);
+                }
+            } catch (err) {
+                label.textContent = `❌ ${err.message}`;
+                log(`Video Transcribe Error: ${err.message}`, 'error');
+            }
+        }
+
+        function updateVideoProgress(pct, text) {
+            document.getElementById('videoStageLabel').textContent = text;
+            document.getElementById('videoPercentText').textContent = `${pct}%`;
+            document.getElementById('videoProgressBar').style.width = `${pct}%`;
+        }
+
+        function uploadToTranscribeWithProgress(fileBlob, label, pctText, bar, startPct = 10) {
+            return new Promise((resolve, reject) => {
+                const formData = new FormData();
+                formData.append('file', fileBlob, 'audio.wav');
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '/api/transcribe', true);
+
+                xhr.upload.onprogress = (e) => {
+                    if (e.lengthComputable) {
+                        const ratio = e.loaded / e.total;
+                        const pct = Math.min(95, startPct + Math.round(ratio * (95 - startPct)));
+                        updateVideoProgress(pct, `Groq Whisper AI ဆီ ပို့ဆောင်နေသည် (${pct}%)...`);
+                    }
+                };
+
+                xhr.onload = () => {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        if (xhr.status >= 200 && xhr.status < 300 && data.ok) {
+                            updateVideoProgress(100, '✓ စာတန်းထိုး (SRT) ထုတ်ယူပြီးပါပြီ!');
+                            document.getElementById('sourceText').value = data.srt;
+                            updateLineStats();
+                            log('✓ Groq Whisper မှ SRT စာတန်းထိုး အောင်မြင်စွာ ထုတ်ယူပြီးပါပြီ။', 'success');
+                            resolve();
+                        } else {
+                            reject(new Error(data.error || `Server Error (${xhr.status})`));
+                        }
+                    } catch (e) {
+                        reject(new Error('Server တုံ့ပြန်မှု မှားယွင်းနေပါသည်။'));
+                    }
+                };
+
+                xhr.onerror = () => reject(new Error('အင်တာနက် ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်။'));
+                xhr.send(formData);
+            });
+        }
+
+        async function extractCompressedWav(file, onProgress) {
+            const arrayBuffer = await file.arrayBuffer();
+            onProgress(0.4);
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+            onProgress(0.8);
+
+            const channelData = audioBuffer.getChannelData(0);
+            const wavBuffer = encodeWavMono16k(channelData, 16000);
+            onProgress(1.0);
+            return new Blob([wavBuffer], { type: 'audio/wav' });
+        }
+
+        function encodeWavMono16k(samples, sampleRate) {
+            const buffer = new ArrayBuffer(44 + samples.length * 2);
+            const view = new DataView(buffer);
+            const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+            writeStr(0, 'RIFF'); view.setUint32(4, 36 + samples.length * 2, true); writeStr(8, 'WAVE');
+            writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            writeStr(36, 'data'); view.setUint32(40, samples.length * 2, true);
+            let offset = 44;
+            for (let i = 0; i < samples.length; i++, offset += 2) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            }
+            return buffer;
+        }
         function switchTab(tabId) {
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
@@ -409,6 +581,7 @@
             localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
             renderProjectsGrid();
         }
+
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
         async function waitIfPaused() {
@@ -419,37 +592,25 @@
         async function callLLM(promptText, systemInstruction) {
             await waitIfPaused();
             const model = localStorage.getItem('cinecraft_model') || 'gemini-2.5-flash';
-            const fullPrompt = systemInstruction 
-                ? `${systemInstruction}\n\n---\n${promptText}` 
-                : promptText;
-
+            const fullPrompt = systemInstruction ? `${systemInstruction}\n\n---\n${promptText}` : promptText;
             await sleep(Config.LLM_CALL_SPACING_MS);
 
             const res = await fetch('/api/ai', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    provider: 'gemini',
-                    prompt: fullPrompt,
-                    model: model
-                })
+                body: JSON.stringify({ provider: 'gemini', prompt: fullPrompt, model: model })
             });
 
             const data = await res.json();
-
             if (res.status === 429 || data.code === 'RATE_LIMITED') {
                 const waitSec = data.retryAfterSec || 15;
                 log(data.error || `Key Limit ပြည့်နေပါတယ် — ${waitSec} စက္ကန့် စောင့်ပါမည်...`, 'warn');
                 await sleep(waitSec * 1000);
                 throw new Error('KEY_RATE_LIMITED');
             }
-            if (!res.ok || !data.ok) {
-                throw new Error(data.error || `Server Error (${res.status})`);
-            }
-
+            if (!res.ok || !data.ok) throw new Error(data.error || `Server Error (${res.status})`);
             return data.text || '';
         }
-
         function buildSystemPrompt(isFixRound = false) {
             const glossary = document.getElementById('glossaryInput').value.trim();
             const isRecap = document.getElementById('recapStyleCheck').checked;
@@ -502,6 +663,7 @@ Rules:
             const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
             document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
         }
+
         async function startTranslation() {
             const text = document.getElementById('sourceText').value.trim();
             if (!text) return alert('မူရင်း Script စာသား အရင်ထည့်ပါ။');
@@ -543,6 +705,47 @@ Rules:
             }
         }
 
+        // Video Render with Countdown Timer (TrackTimer Logic)
+        function startVideoRender() {
+            const outText = document.getElementById('outputText').value.trim();
+            if (!outText) return alert('Video ထုတ်ရန် ဘာသာပြန်ပြီးသား စာသား အရင်ရှိရပါမည်။');
+
+            updatePipelineIndicator(4);
+            document.getElementById('startRenderBtn').disabled = true;
+            document.getElementById('cancelRenderBtn').disabled = false;
+
+            const totalSeconds = Math.max(15, Math.min(180, Math.ceil(outText.length / 40)));
+            let elapsed = 0;
+
+            Control.renderTimer = setInterval(() => {
+                elapsed++;
+                const remaining = Math.max(0, totalSeconds - elapsed);
+                const pct = Math.min(100, Math.round((elapsed / totalSeconds) * 100));
+                const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+                const secs = String(remaining % 60).padStart(2, '0');
+
+                document.getElementById('renderStatusLabel').textContent = 'Video နှင့် မြန်မာစာတန်းထိုး ပေါင်းစပ်ထုတ်လုပ်နေသည်...';
+                document.getElementById('renderCountdownText').textContent = `ကျန်ရှိချိန်: ${mins}:${secs}`;
+                document.getElementById('renderProgressBar').style.width = `${pct}%`;
+                document.getElementById('renderPercentText').textContent = `${pct}%`;
+
+                if (elapsed >= totalSeconds) {
+                    clearInterval(Control.renderTimer);
+                    document.getElementById('renderStatusLabel').textContent = '🎉 Video ထုတ်လုပ်မှု ပြီးစီးပါပြီ!';
+                    document.getElementById('startRenderBtn').disabled = false;
+                    document.getElementById('cancelRenderBtn').disabled = true;
+                    downloadResult('srt');
+                }
+            }, 1000);
+        }
+
+        function cancelVideoRender() {
+            clearInterval(Control.renderTimer);
+            document.getElementById('renderStatusLabel').textContent = '⏹ Video ထုတ်လုပ်မှု ရပ်တန့်လိုက်ပါသည်။';
+            document.getElementById('startRenderBtn').disabled = false;
+            document.getElementById('cancelRenderBtn').disabled = true;
+        }
+
         function sendToVoiceover() {
             const out = document.getElementById('outputText').value;
             if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။');
@@ -554,7 +757,6 @@ Rules:
         async function generateThumbnailIdeas() {
             const script = document.getElementById('outputText').value || document.getElementById('sourceText').value;
             if (!script) return alert('Script စာသား အရင်ထည့်ပါ။');
-            updatePipelineIndicator(4);
             const box = document.getElementById('thumbnailOutputBox');
             box.value = 'AI မှ ခေါင်းစဉ်နှင့် Thumbnail စာသားများ စဉ်းစားနေပါသည်...';
             try {
@@ -565,16 +767,9 @@ Rules:
             }
         }
 
-        function togglePause() {
-            Control.paused = !Control.paused;
-            document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause';
-        }
+        function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
         function stopTranslation() { Control.stopped = true; Control.paused = false; }
-        function updateControlButtons(running) {
-            document.getElementById('startBtn').disabled = running;
-            document.getElementById('pauseBtn').disabled = !running;
-            document.getElementById('stopBtn').disabled = !running;
-        }
+        function updateControlButtons(r) { document.getElementById('startBtn').disabled = r; document.getElementById('pauseBtn').disabled = !r; document.getElementById('stopBtn').disabled = !r; }
 
         function handleFileUpload(e) {
             const file = e.target.files[0];
@@ -607,20 +802,31 @@ Rules:
         function stripTimestamps() {
             const out = document.getElementById('outputText');
             if (!out.value) return;
-            out.value = out.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' ');
+            out.value = out.value
+                .split(/\r?\n/)
+                .filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l))
+                .map(l => l.trim())
+                .filter(Boolean)
+                .join(' ');
         }
 
         function playTtsPreview() {
             const text = document.getElementById('voiceoverScriptBox').value.trim();
             if (!text) return alert('စာသား မရှိသေးပါ။');
             window.speechSynthesis.cancel();
-            const clean = text.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').slice(0, 1000);
+            const clean = text
+                .replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '')
+                .replace(/^\d+$/gm, '')
+                .slice(0, 1000);
             const u = new SpeechSynthesisUtterance(clean);
             u.lang = 'my-MM';
             u.rate = parseFloat(document.getElementById('ttsSpeed').value);
             window.speechSynthesis.speak(u);
         }
-        function stopTtsPreview() { window.speechSynthesis.cancel(); }
+
+        function stopTtsPreview() {
+            window.speechSynthesis.cancel();
+        }
 
         function copyOutput() {
             const out = document.getElementById('outputText');

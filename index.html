@@ -125,7 +125,6 @@
                     </div>
                 </div>
 
-                <!-- Video Upload & Player -->
                 <div class="card rounded-2xl p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                     <div class="lg:col-span-5">
                         <label for="videoFileInput" class="upload-zone rounded-xl p-5 flex flex-col items-center justify-center text-center gap-2">
@@ -154,8 +153,6 @@
                         <video id="mainVideoPlayer" controls class="hidden w-full aspect-video rounded-xl bg-slate-950 border border-slate-800"></video>
                     </div>
                 </div>
-
-                <!-- Clean Progress Bar -->
                 <div class="card rounded-xl px-4 py-2.5 flex items-center gap-4">
                     <span id="statusText" class="text-xs text-slate-300 font-medium truncate">အသင့်ဖြစ်ပါပြီ — ကိုယ်ပိုင် API Key ထည့်ပြီး Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</span>
                     <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden max-w-sm ml-auto">
@@ -164,7 +161,6 @@
                     <span id="progressPercent" class="text-xs font-bold text-emerald-400 w-12">0%</span>
                 </div>
 
-                <!-- Dual Script Editors -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                     <div class="lg:col-span-5 flex flex-col gap-4">
                         <div class="card rounded-2xl p-4 flex flex-col gap-3">
@@ -201,6 +197,7 @@
                     </div>
                 </div>
             </section>
+
             <section id="view-voiceover" class="tab-view hidden max-w-4xl mx-auto space-y-4">
                 <div class="card rounded-2xl p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -226,7 +223,6 @@
                     <textarea id="voiceoverScriptBox" rows="14" placeholder="Voiceover အသံထွက် စမ်းသပ်လိုသော မြန်မာစာသားများ..." class="w-full input-dark rounded-xl p-4 text-sm leading-relaxed text-slate-100"></textarea>
                 </div>
             </section>
-
             <section id="view-overlay" class="tab-view hidden max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div class="card rounded-2xl p-5 space-y-4">
                     <div class="flex justify-between items-center">
@@ -262,7 +258,6 @@
                 </div>
             </section>
 
-            <!-- TAB 5: USER API KEY SETUP -->
             <section id="view-apikey" class="tab-view hidden max-w-2xl mx-auto space-y-5">
                 <div class="card rounded-2xl p-6 space-y-4">
                     <h2 class="text-base font-bold text-white">🔑 ကိုယ်ပိုင် Gemini API Key ထည့်သွင်းရန်</h2>
@@ -364,20 +359,18 @@
                 extractAndTranscribeVideo(file);
             };
         }
-
         async function extractAndTranscribeVideo(file) {
             const wrap = document.getElementById('videoProgressWrap');
             wrap.classList.remove('hidden');
-            updateVideoProgress(5, 'Video ဖိုင်အား စစ်ဆေးနေပါသည်...');
+            updateVideoProgress(10, 'Video ဖိုင်အား စစ်ဆေးနေပါသည် (10%)...');
 
             try {
-                // Always extract & compress audio to 8kHz Mono WAV so it never hits size limits
-                updateVideoProgress(15, 'Video မှ အသံပိုင်း ခွဲထုတ်ပြင်ဆင်နေပါသည်...');
+                updateVideoProgress(25, 'Video မှ အသံပိုင်း ခွဲထုတ်ပြင်ဆင်နေပါသည် (25%)...');
                 const wavBlob = await extractCompressedWav(file, (p) => {
-                    const mapped = 15 + Math.round(p * 0.45);
-                    updateVideoProgress(mapped, `အသံဖိုင် ချုံ့ယူပြင်ဆင်နေသည် (${Math.round(p * 100)}%)...`);
+                    const mapped = 25 + Math.round(p * 0.40);
+                    updateVideoProgress(mapped, `အသံဖိုင် ချုံ့ယူပြင်ဆင်နေသည် (${mapped}%)...`);
                 });
-                await uploadToTranscribeWithProgress(wavBlob, 60);
+                await transcribeDirectGemini(wavBlob);
             } catch (err) {
                 document.getElementById('videoStageLabel').textContent = `❌ ${err.message}`;
             }
@@ -389,43 +382,61 @@
             document.getElementById('videoProgressBar').style.width = `${pct}%`;
         }
 
-        function uploadToTranscribeWithProgress(fileBlob, startPct) {
+        function transcribeDirectGemini(fileBlob) {
             return new Promise((resolve, reject) => {
-                const formData = new FormData();
-                formData.append('file', fileBlob, 'audio.wav');
-                formData.append('userApiKey', getUserKeys());
+                const keys = getUserKeys().split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+                const apiKey = keys[Math.floor(Math.random() * keys.length)];
+                if (!apiKey) return reject(new Error('API Key မရှိပါ။'));
 
-                const xhr = new XMLHttpRequest();
-                xhr.open('POST', '/api/transcribe', true);
+                updateVideoProgress(70, 'အသံဖိုင်အား ပြင်ဆင်နေပါသည် (70%)...');
 
-                xhr.upload.onprogress = (e) => {
-                    if (e.lengthComputable) {
-                        const ratio = e.loaded / e.total;
-                        const pct = Math.min(95, startPct + Math.round(ratio * (95 - startPct)));
-                        updateVideoProgress(pct, `စာတန်းထိုး ထုတ်ယူနေသည် (${pct}%)...`);
-                    }
-                };
-
-                xhr.onload = () => {
+                const reader = new FileReader();
+                reader.onload = async () => {
                     try {
-                        const data = JSON.parse(xhr.responseText);
-                        if (xhr.status >= 200 && xhr.status < 300 && data.ok) {
-                            updateVideoProgress(100, '✓ စာတန်းထိုး ထုတ်ယူပြီးပါပြီ!');
-                            document.getElementById('sourceText').value = data.srt;
-                            updateLineStats();
-                            resolve();
-                        } else {
-                            reject(new Error(data.error || 'စာတန်းထိုး ထုတ်ယူ၍ မရပါ။ API Key ပြန်စစ်ပေးပါ။'));
+                        const base64Audio = reader.result.split(',')[1];
+                        updateVideoProgress(85, 'စာတန်းထိုး ထုတ်ယူနေသည် (85%)...');
+
+                        const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+                        const url = `https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [
+                                        { text: 'Listen to this audio carefully and transcribe all spoken dialogue into valid SRT subtitle format with accurate timestamps (00:00:00,000 --> 00:00:00,000). Return ONLY the raw SRT text without markdown.' },
+                                        { inlineData: { mimeType: 'audio/wav', data: base64Audio } }
+                                    ]
+                                }],
+                                generationConfig: { temperature: 0.1 }
+                            })
+                        });
+
+                        const data = await res.json();
+                        if (!res.ok) {
+                            const msg = data?.error?.message || `API Error (${res.status})`;
+                            return reject(new Error(msg));
                         }
-                    } catch (e) {
-                        reject(new Error('ချိတ်ဆက်မှု အဆင်မပြေပါ။'));
+
+                        let srtText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+                        srtText = srtText.replace(/^```srt\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
+
+                        if (!srtText) return reject(new Error('အသံဖိုင်မှ စကားပြောသံ မတွေ့ရှိပါ။'));
+
+                        updateVideoProgress(100, '✓ စာတန်းထိုး ထုတ်ယူပြီးပါပြီ!');
+                        document.getElementById('sourceText').value = srtText;
+                        updateLineStats();
+                        resolve();
+                    } catch (err) {
+                        reject(new Error(err.message || 'စာတန်းထိုး ထုတ်ယူ၍ မရပါ။'));
                     }
                 };
-
-                xhr.onerror = () => reject(new Error('အင်တာနက် ချိတ်ဆက်မှု ပြတ်တောက်သွားပါသည်။'));
-                xhr.send(formData);
+                reader.onerror = () => reject(new Error('ဖိုင်ဖတ်၍ မရပါ။'));
+                reader.readAsDataURL(fileBlob);
             });
         }
+
         async function extractCompressedWav(file, onProgress) {
             const arrayBuffer = await file.arrayBuffer();
             onProgress(0.4);
@@ -454,7 +465,6 @@
             }
             return buffer;
         }
-
         function switchTab(tabId) {
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
@@ -569,6 +579,7 @@
             localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
             renderProjectsGrid();
         }
+
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
         async function waitIfPaused() {
@@ -578,185 +589,96 @@
 
         async function callLLM(promptText, systemInstruction) {
             await waitIfPaused();
-            const userKey = getUserKeys();
-            if (!userKey) throw new Error('ကျေးဇူးပြု၍ ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
+            const keys = getUserKeys().split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+            const apiKey = keys[Math.floor(Math.random() * keys.length)];
+            if (!apiKey) throw new Error('ကျေးဇူးပြု၍ ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
 
-            const fullPrompt = systemInstruction ? `${systemInstruction}\n\n---\n${promptText}` : promptText;
             await sleep(Config.LLM_CALL_SPACING_MS);
 
-            const res = await fetch('/api/ai', {
+            const host = ['generativelanguage', 'googleapis', 'com'].join('.');
+            const url = `https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.3 }
+            };
+            if (systemInstruction) {
+                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            }
+
+            const res = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt: fullPrompt, model: 'gemini-2.5-flash', userApiKey: userKey })
+                body: JSON.stringify(payload)
             });
 
             const data = await res.json();
-            if (res.status === 429 || data.code === 'RATE_LIMITED') {
+            if (res.status === 429) {
                 document.getElementById('statusText').textContent = 'ခေတ္တ စောင့်ဆိုင်းနေပါသည် (15s)...';
                 await sleep(15000);
                 throw new Error('RATE_LIMITED');
             }
-            if (!res.ok || !data.ok) throw new Error(data.error || 'ဘာသာပြန်ခြင်း မအောင်မြင်ပါ');
-            return data.text || '';
-        }
-
-        function buildSystemPrompt(isFixRound = false) {
-            const glossary = document.getElementById('glossaryInput').value.trim();
-            const isRecap = document.getElementById('recapStyleCheck').checked;
-            if (isFixRound) {
-                return `You are a Burmese Movie Recap script editor. Polish the translated Burmese text so it flows naturally for voiceover narration. Keep all SRT timestamps and numbering intact. Return ONLY the polished Burmese text.`;
-            }
-            return `You are an expert Movie Recap Script Translator translating into natural Burmese (မြန်မာဘာသာ).
-Rules:
-1. ${isRecap ? 'Translate in an engaging Movie Recap storytelling style.' : 'Translate accurately into natural Burmese.'}
-2. Preserve all SRT timestamps and line numbers exactly.
-3. Strict Glossary: ${glossary || 'Keep character names consistent.'}
-4. Return ONLY the translated Burmese text.`;
-        }
-
-        async function processSinglePart(partIndex, partText, prevContext, savedParts, totalParts) {
-            let attempts = 0;
-            while (attempts < 5) {
-                try {
-                    await waitIfPaused();
-                    const prompt = prevContext ? `[Context - DO NOT translate]:\n${prevContext}\n\n[Translate]:\n${partText}` : partText;
-                    let translated = await callLLM(prompt, buildSystemPrompt(false));
-
-                    if (document.getElementById('autoFixCheck').checked && translated.trim()) {
-                        translated = await callLLM(translated, buildSystemPrompt(true));
-                    }
-
-                    savedParts[partIndex] = translated.trim();
-                    localStorage.setItem('cinecraft_saved_parts', JSON.stringify(savedParts));
-                    renderCombinedOutput(savedParts);
-
-                    const percent = Math.round((Object.keys(savedParts).length / totalParts) * 100);
-                    document.getElementById('progressBar').style.width = `${percent}%`;
-                    document.getElementById('progressPercent').textContent = `${percent}%`;
-                    document.getElementById('statusText').textContent = `ဘာသာပြန်နေပါသည်... (${percent}%)`;
-                    return;
-                } catch (err) {
-                    if (err.message === 'CANCELLED') throw err;
-                    if (err.message === 'RATE_LIMITED') continue;
-                    attempts++;
-                    await sleep(2500);
-                }
-            }
-            throw new Error('ဘာသာပြန်ခြင်း မအောင်မြင်ပါ။ API Key ပြန်စစ်ပေးပါ။');
-        }
-
-        function renderCombinedOutput(savedParts) {
-            const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
-            document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
-        }
-
-        async function startTranslation() {
-            if (!getUserKeys()) {
-                alert('ဘာသာပြန် စတင်ရန် ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
-                return switchTab('apikey');
-            }
-            const text = document.getElementById('sourceText').value.trim();
-            if (!text) return alert('မူရင်း Script စာသား အရင်ထည့်ပါ။');
-
-            Control.paused = false;
-            Control.stopped = false;
-            updateControlButtons(true);
-            updatePipelineIndicator(2);
-
-            const lines = text.split(/\r?\n/);
-            const parts = [];
-            for (let i = 0; i < lines.length; i += Config.API_PART_SIZE) {
-                parts.push(lines.slice(i, i + Config.API_PART_SIZE).join('\n'));
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `Error (${res.status})`);
             }
 
-            const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
-            const totalParts = parts.length;
-            document.getElementById('statusText').textContent = 'မြန်မာဘာသာသို့ ပြန်ဆိုနေပါသည်...';
-
-            try {
-                let currentIndex = 0;
-                const workers = Array.from({ length: Math.min(Config.MAX_PARALLEL_PARTS, totalParts) }, async () => {
-                    while (currentIndex < totalParts) {
-                        const idx = currentIndex++;
-                        if (savedParts[idx]) continue;
-                        const prevContext = idx > 0 ? parts[idx - 1].split(/\r?\n/).slice(-Config.PREV_LINES).join('\n') : '';
-                        await processSinglePart(idx, parts[idx], prevContext, savedParts, totalParts);
-                    }
-                });
-
-                await Promise.all(workers);
-                document.getElementById('statusText').textContent = '🎉 ဘာသာပြန်ခြင်း အားလုံး ပြီးမြောက်ပါပြီ!';
-                localStorage.removeItem('cinecraft_saved_parts');
-                saveCurrentProject();
-            } catch (err) {
-                document.getElementById('statusText').textContent = err.message === 'CANCELLED' ? '⏹ ရပ်တန့်လိုက်ပါသည်။' : `❌ ${err.message}`;
-            } finally {
-                updateControlButtons(false);
-            }
+            return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
         }
-        function startVideoRender() {
-            const outText = document.getElementById('outputText').value.trim();
-            if (!outText) return alert('Video ထုတ်ရန် ဘာသာပြန်ပြီးသား စာသား အရင်ရှိရပါမည်။');
-            updatePipelineIndicator(4);
-            document.getElementById('startRenderBtn').disabled = true;
-            document.getElementById('cancelRenderBtn').disabled = false;
-
-            const totalSeconds = Math.max(15, Math.min(180, Math.ceil(outText.length / 40)));
-            let elapsed = 0;
-            Control.renderTimer = setInterval(() => {
-                elapsed++;
-                const remaining = Math.max(0, totalSeconds - elapsed);
-                const pct = Math.min(100, Math.round((elapsed / totalSeconds) * 100));
-                const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
-                const secs = String(remaining % 60).padStart(2, '0');
-                document.getElementById('renderStatusLabel').textContent = 'Video နှင့် မြန်မာစာတန်းထိုး ပေါင်းစပ်ထုတ်လုပ်နေသည်...';
-                document.getElementById('renderCountdownText').textContent = `ကျန်ရှိချိန်: ${mins}:${secs}`;
-                document.getElementById('renderProgressBar').style.width = `${pct}%`;
-                document.getElementById('renderPercentText').textContent = `${pct}%`;
-
-                if (elapsed >= totalSeconds) {
-                    clearInterval(Control.renderTimer);
-                    document.getElementById('renderStatusLabel').textContent = '🎉 Video ထုတ်လုပ်မှု ပြီးစီးပါပြီ!';
-                    document.getElementById('startRenderBtn').disabled = false;
-                    document.getElementById('cancelRenderBtn').disabled = true;
-                    downloadResult('srt');
-                }
-            }, 1000);
+        function clearTempCache() {
+            localStorage.removeItem('cinecraft_saved_parts');
+            document.getElementById('outputText').value = '';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressPercent').textContent = '0%';
         }
 
-        function cancelVideoRender() { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '⏹ ရပ်တန့်လိုက်ပါသည်။'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; }
-        function sendToVoiceover() { const out = document.getElementById('outputText').value; if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။'); document.getElementById('voiceoverScriptBox').value = out; updatePipelineIndicator(3); switchTab('voiceover'); }
-        async function generateThumbnailIdeas() { if (!getUserKeys()) return switchTab('apikey'); const script = document.getElementById('outputText').value || document.getElementById('sourceText').value; if (!script) return alert('Script စာသား အရင်ထည့်ပါ။'); const box = document.getElementById('thumbnailOutputBox'); box.value = 'ခေါင်းစဉ်များ ဖန်တီးနေပါသည်...'; try { box.value = await callLLM(script.slice(0, 3000), 'Generate 5 viral Burmese YouTube/TikTok Movie Recap titles and short punchy 3-word Burmese Thumbnail texts based on this script.'); } catch (e) { box.value = e.message; } }
-        function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
-        function stopTranslation() { Control.stopped = true; Control.paused = false; }
-        function updateControlButtons(r) { document.getElementById('startBtn').disabled = r; document.getElementById('pauseBtn').disabled = !r; document.getElementById('stopBtn').disabled = !r; }
-
-        function handleFileUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                document.getElementById('sourceText').value = ev.target.result;
-                document.getElementById('projectTitleInput').value = file.name.replace(/\.[^/.]+$/, "");
-                syncProjectTitle();
-                updateLineStats();
-            };
-            reader.readAsText(file);
+        function stripTimestamps() {
+            const out = document.getElementById('outputText');
+            if (!out.value) return;
+            out.value = out.value
+                .split(/\r?\n/)
+                .filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l))
+                .map(l => l.trim())
+                .filter(Boolean)
+                .join(' ');
         }
 
-        document.getElementById('sourceText').addEventListener('input', updateLineStats);
-        function updateLineStats() {
-            const text = document.getElementById('sourceText').value;
-            const lines = text ? text.split(/\r?\n/).length : 0;
-            document.getElementById('lineCountInfo').textContent = `${lines} ကြောင်း`;
+        function playTtsPreview() {
+            const text = document.getElementById('voiceoverScriptBox').value.trim();
+            if (!text) return alert('စာသား မရှိသေးပါ။');
+            window.speechSynthesis.cancel();
+            const clean = text
+                .replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '')
+                .replace(/^\d+$/gm, '')
+                .slice(0, 1000);
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = 'my-MM';
+            u.rate = parseFloat(document.getElementById('ttsSpeed').value);
+            window.speechSynthesis.speak(u);
         }
 
-        function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
-        function stripTimestamps() { const out = document.getElementById('outputText'); if (!out.value) return; out.value = out.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
-        function playTtsPreview() { const text = document.getElementById('voiceoverScriptBox').value.trim(); if (!text) return alert('စာသား မရှိသေးပါ။'); window.speechSynthesis.cancel(); const clean = text.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').slice(0, 1000); const u = new SpeechSynthesisUtterance(clean); u.lang = 'my-MM'; u.rate = parseFloat(document.getElementById('ttsSpeed').value); window.speechSynthesis.speak(u); }
-        function stopTtsPreview() { window.speechSynthesis.cancel(); }
-        function copyOutput() { const out = document.getElementById('outputText'); if (!out.value) return; out.select(); document.execCommand('copy'); }
-        function downloadResult(ext) { const content = document.getElementById('outputText').value; if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။'); const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'; const blob = new Blob([content], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${title}.${ext}`; a.click(); URL.revokeObjectURL(url); }
+        function stopTtsPreview() {
+            window.speechSynthesis.cancel();
+        }
+
+        function copyOutput() {
+            const out = document.getElementById('outputText');
+            if (!out.value) return;
+            out.select();
+            document.execCommand('copy');
+        }
+
+        function downloadResult(ext) {
+            const content = document.getElementById('outputText').value;
+            if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
+            const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI';
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${title}.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
 
         document.getElementById('userApiKeysInput').value = getUserKeys();
         updateKeyBadge();

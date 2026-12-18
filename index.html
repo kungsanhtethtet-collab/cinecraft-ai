@@ -374,7 +374,7 @@
   let currentPercent = 0;
 
   const VALID_VIP_KEYS = ["CINECRAFT-VIP-2026", "VIP-PRO-8888", "BETTER-VIP-9999"];
-  const FREE_DAILY_LIMIT_SEC = 7200; // ၂ နာရီ (7200 စက္ကန့်)
+  const FREE_DAILY_LIMIT_SEC = 7200;
 
   function isVipUser() {
     const user = localStorage.getItem('cc_user');
@@ -724,12 +724,10 @@
       if (res.ok && parsed.result) return parsed.result;
     } catch (e) {}
 
-    const gProtocol = "https://";
-    const gDomain = "https://googleapis.com";
-    const gEndpoint = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
-    const fullGeminiUrl = gProtocol + gDomain + gEndpoint + encodeURIComponent(apiKey);
+    const geminiUrl = new URL("https://googleapis.com");
+    geminiUrl.searchParams.set("key", apiKey.trim());
 
-    const directRes = await fetch(fullGeminiUrl, {
+    const directRes = await fetch(geminiUrl.toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -759,10 +757,11 @@
     } catch (e) {}
 
     const voiceName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-    const tProtocol = "https://";
-    const tDomain = "https://travisvn.com";
-    const tQuery = "/api/tts?text=" + encodeURIComponent(text) + "&voice=" + voiceName + "&rate=" + encodeURIComponent(rate);
-    return new Audio(tProtocol + tDomain + tQuery);
+    const ttsUrl = new URL("https://travisvn.com");
+    ttsUrl.searchParams.set("text", text);
+    ttsUrl.searchParams.set("voice", voiceName);
+    ttsUrl.searchParams.set("rate", rate);
+    return new Audio(ttsUrl.toString());
   }
 
   async function generateRecap() {

@@ -267,13 +267,13 @@
                 <div class="card rounded-2xl p-6 space-y-4">
                     <h2 class="text-base font-bold text-white">🔑 ကိုယ်ပိုင် Gemini API Key ထည့်သွင်းရန်</h2>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        အခမဲ့ အသုံးပြုနိုင်ရန် Google AI Studio မှ ကိုယ်ပိုင် Gemini API Key တစ်ခု (သို့မဟုတ် အများကြီး) ထုတ်ယူပြီး အောက်ပါအကွက်ထဲတွင် ထည့်သွင်းသိမ်းဆည်းပါ။ (သင့် Key များကို သင့်ဖုန်း/ကွန်ပျူတာ Browser ထဲတွင်သာ သိမ်းဆည်းပေးပါသည်။)
+                        အခမဲ့ အသုံးပြုနိုင်ရန် Google AI Studio မှ ကိုယ်ပိုင် Gemini API Key (<b>AIzaSy...</b> ဖြင့် စသော Key) တစ်ခု (သို့မဟုတ် အများကြီး) ထုတ်ယူပြီး အောက်ပါအကွက်ထဲတွင် ထည့်သွင်းသိမ်းဆည်းပါ။
                     </p>
 
                     <div class="p-3.5 rounded-xl input-dark space-y-1.5 text-xs text-slate-300">
                         <div class="font-bold text-emerald-400">📌 API Key အခမဲ့ ယူနည်း အဆင့်ဆင့်-</div>
-                        <div>၁။ Google တွင် <b>https://google.com</b> ဟု ရှာပြီး Gmail ဖြင့် ဝင်ပါ။</div>
-                        <div>၂။ <b>Create API Key</b> ကို နှိပ်ပြီး ရလာသော Key ကို Copy ကူးပါ။</div>
+                        <div>၁။ Google တွင် <b>Google AI Studio</b> ဟု ရှာပြီး Gmail ဖြင့် ဝင်ပါ။</div>
+                        <div>၂။ <b>Get API key -> Create API key</b> ကို နှိပ်ပြီး <b>AIzaSy...</b> Key ကို Copy ကူးပါ။</div>
                         <div>၃။ အောက်ပါ အကွက်ထဲတွင် Paste ချပြီး <b>သိမ်းဆည်းမည်</b> ကို နှိပ်ပါ။</div>
                     </div>
 
@@ -371,16 +371,13 @@
             updateVideoProgress(5, 'Video ဖိုင်အား စစ်ဆေးနေပါသည်...');
 
             try {
-                if (file.size <= 24 * 1024 * 1024) {
-                    await uploadToTranscribeWithProgress(file, 10);
-                } else {
-                    updateVideoProgress(15, 'Video မှ အသံဖိုင် ပြင်ဆင်နေပါသည်...');
-                    const wavBlob = await extractCompressedWav(file, (p) => {
-                        const mapped = 15 + Math.round(p * 0.55);
-                        updateVideoProgress(mapped, `အသံဖိုင် ပြင်ဆင်နေသည် (${Math.round(p * 100)}%)...`);
-                    });
-                    await uploadToTranscribeWithProgress(wavBlob, 70);
-                }
+                // Always extract & compress audio to 8kHz Mono WAV so it never hits size limits
+                updateVideoProgress(15, 'Video မှ အသံပိုင်း ခွဲထုတ်ပြင်ဆင်နေပါသည်...');
+                const wavBlob = await extractCompressedWav(file, (p) => {
+                    const mapped = 15 + Math.round(p * 0.45);
+                    updateVideoProgress(mapped, `အသံဖိုင် ချုံ့ယူပြင်ဆင်နေသည် (${Math.round(p * 100)}%)...`);
+                });
+                await uploadToTranscribeWithProgress(wavBlob, 60);
             } catch (err) {
                 document.getElementById('videoStageLabel').textContent = `❌ ${err.message}`;
             }
@@ -418,7 +415,7 @@
                             updateLineStats();
                             resolve();
                         } else {
-                            reject(new Error(data.error || 'စာတန်းထိုး ထုတ်ယူ၍ မရပါ။'));
+                            reject(new Error(data.error || 'စာတန်းထိုး ထုတ်ယူ၍ မရပါ။ API Key ပြန်စစ်ပေးပါ။'));
                         }
                     } catch (e) {
                         reject(new Error('ချိတ်ဆက်မှု အဆင်မပြေပါ။'));
@@ -432,16 +429,17 @@
         async function extractCompressedWav(file, onProgress) {
             const arrayBuffer = await file.arrayBuffer();
             onProgress(0.4);
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            const targetRate = 8000;
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: targetRate });
             const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
             onProgress(0.8);
             const channelData = audioBuffer.getChannelData(0);
-            const wavBuffer = encodeWavMono16k(channelData, 16000);
+            const wavBuffer = encodeWavMono(channelData, audioBuffer.sampleRate);
             onProgress(1.0);
             return new Blob([wavBuffer], { type: 'audio/wav' });
         }
 
-        function encodeWavMono16k(samples, sampleRate) {
+        function encodeWavMono(samples, sampleRate) {
             const buffer = new ArrayBuffer(44 + samples.length * 2);
             const view = new DataView(buffer);
             const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
@@ -696,7 +694,6 @@ Rules:
                 updateControlButtons(false);
             }
         }
-
         function startVideoRender() {
             const outText = document.getElementById('outputText').value.trim();
             if (!outText) return alert('Video ထုတ်ရန် ဘာသာပြန်ပြီးသား စာသား အရင်ရှိရပါမည်။');
@@ -733,6 +730,7 @@ Rules:
         function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
         function stopTranslation() { Control.stopped = true; Control.paused = false; }
         function updateControlButtons(r) { document.getElementById('startBtn').disabled = r; document.getElementById('pauseBtn').disabled = !r; document.getElementById('stopBtn').disabled = !r; }
+
         function handleFileUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -753,61 +751,12 @@ Rules:
             document.getElementById('lineCountInfo').textContent = `${lines} ကြောင်း`;
         }
 
-        function clearTempCache() {
-            localStorage.removeItem('cinecraft_saved_parts');
-            document.getElementById('outputText').value = '';
-            document.getElementById('progressBar').style.width = '0%';
-            document.getElementById('progressPercent').textContent = '0%';
-        }
-
-        function stripTimestamps() {
-            const out = document.getElementById('outputText');
-            if (!out.value) return;
-            out.value = out.value
-                .split(/\r?\n/)
-                .filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l))
-                .map(l => l.trim())
-                .filter(Boolean)
-                .join(' ');
-        }
-
-        function playTtsPreview() {
-            const text = document.getElementById('voiceoverScriptBox').value.trim();
-            if (!text) return alert('စာသား မရှိသေးပါ။');
-            window.speechSynthesis.cancel();
-            const clean = text
-                .replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '')
-                .replace(/^\d+$/gm, '')
-                .slice(0, 1000);
-            const u = new SpeechSynthesisUtterance(clean);
-            u.lang = 'my-MM';
-            u.rate = parseFloat(document.getElementById('ttsSpeed').value);
-            window.speechSynthesis.speak(u);
-        }
-
-        function stopTtsPreview() {
-            window.speechSynthesis.cancel();
-        }
-
-        function copyOutput() {
-            const out = document.getElementById('outputText');
-            if (!out.value) return;
-            out.select();
-            document.execCommand('copy');
-        }
-
-        function downloadResult(ext) {
-            const content = document.getElementById('outputText').value;
-            if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
-            const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI';
-            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${title}.${ext}`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
+        function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
+        function stripTimestamps() { const out = document.getElementById('outputText'); if (!out.value) return; out.value = out.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
+        function playTtsPreview() { const text = document.getElementById('voiceoverScriptBox').value.trim(); if (!text) return alert('စာသား မရှိသေးပါ။'); window.speechSynthesis.cancel(); const clean = text.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').slice(0, 1000); const u = new SpeechSynthesisUtterance(clean); u.lang = 'my-MM'; u.rate = parseFloat(document.getElementById('ttsSpeed').value); window.speechSynthesis.speak(u); }
+        function stopTtsPreview() { window.speechSynthesis.cancel(); }
+        function copyOutput() { const out = document.getElementById('outputText'); if (!out.value) return; out.select(); document.execCommand('copy'); }
+        function downloadResult(ext) { const content = document.getElementById('outputText').value; if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။'); const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'; const blob = new Blob([content], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${title}.${ext}`; a.click(); URL.revokeObjectURL(url); }
 
         document.getElementById('userApiKeysInput').value = getUserKeys();
         updateKeyBadge();

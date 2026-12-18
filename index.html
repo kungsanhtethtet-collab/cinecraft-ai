@@ -52,8 +52,7 @@
   </style>
 </head>
 <body>
-<div class="container">
-  <!-- Login -->
+<div class="container">  <!-- Login -->
   <div id="loginBox" class="card" style="max-width: 400px; margin: 40px auto;">
     <h2>🎬 CineCraft AI</h2>
     <input id="emailInput" type="email" placeholder="Gmail လိပ်စာ" class="input-box" style="margin-bottom: 10px;" />
@@ -386,7 +385,6 @@
     document.getElementById('cropBox').classList.add('hidden');
   }
 
-  // Video ထောင့် ၄ ထောင့်မှ ဆွဲ Crop လုပ်နိုင်သည့် စနစ် (Mouse + Touch Support)
   function initCornerCropper() {
     const box = document.getElementById('cropBox');
     const wrap = document.getElementById('playerContainer');
@@ -464,7 +462,6 @@
     });
   }
 
-  // Video ထည့်လိုက်တာနဲ့ Auto Transcript + Translate + AI Voice တန်းစတင်ခြင်း
   function handleFile(e) {
     selectedFile = e.target.files[0];
     if (!selectedFile) return;
@@ -478,7 +475,7 @@
       document.getElementById('blurControls').classList.remove('hidden');
       document.getElementById('fileNameDisplay').innerText = `🎬 ${selectedFile.name} — Auto ဘာသာပြန်နှင့် AI အသံ စတင်နေပါသည်...`;
       v.onloadedmetadata = () => {
-        generateRecap(true); // ဖိုင်တင်ပြီးတာနဲ့ အလိုအလျောက် စတင်ပြီး AI အသံ တန်းပြောပြမည်
+        generateRecap(true);
       };
     }
   }
@@ -518,7 +515,7 @@
   }
 
   async function callGeminiRecapAPI(apiKey, payload) {
-    const prompt = `ပူးတွဲပါ အသံဖိုင် (သို့မဟုတ် Subtitle) ကို နားထောင်ဖတ်ရှုပြီး ဆွဲဆောင်မှုရှိသော မြန်မာ Movie Recap Script ကို JSON Array [{"start": 0, "end": 12, "rate": "+10%", "text": "မြန်မာလို ပြောမည့်စာသား"}] ပုံစံအတိုင်းသာ တိတိကျကျ ပြန်ပေးပါ။`;
+    const prompt = `ပူးတွဲပါ အသံဖိုင် (သို့မဟုတ် Subtitle) ကို နားထောင်ဖတ်ရှုပြီး ဆွဲဆောင်မှုရှိသော မြန်မာ Movie Recap Script ကို JSON Array [{"start": 0, "end": 12, "rate": "+10%", "text": "မြန်မာလို ပြောမည့်စာသား"}] ပုံစံအတိုင်းသာ တိတိကျကျ ပြန်ပေးပါ။ စာကြောင်းတစ်ကြောင်းလျှင် စာလုံးရေ ၁၂၀ ထက် မကျော်စေဘဲ အပိုင်းလေးများ ခွဲရေးပေးပါ။`;
     let parts = [{ text: prompt }];
     if (payload.fileData) parts.push({ inline_data: { mime_type: payload.mimeType, data: payload.fileData } });
     if (payload.text) parts.push({ text: payload.text });
@@ -532,19 +529,64 @@
     throw new Error("Gemini API Key စစ်ဆေးပါ။");
   }
 
-  // TTS အသံကို ArrayBuffer ရော Blob ပါ ယူပြီး Video Export တွင် 100% အသံထွက်စေရန် ပြင်ဆင်ခြင်း
   async function fetchMyanmarTTSBuffer(text, voice, rate) {
-    const vName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-    const url = `https://${["tts","travisvn","com"].join(".")}/api/tts?text=${encodeURIComponent(text)}&voice=${vName}&rate=${encodeURIComponent(rate)}`;
-    const res = await fetch(url);
-    const arrayBuf = await res.arrayBuffer();
-
     if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const decodedBuffer = await sharedAudioCtx.decodeAudioData(arrayBuf.slice(0));
+    if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
 
-    const bUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp3' }));
+    const vName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
+    const cleanText = (text || "").replace(/["'#*]/g, '').trim();
+    const parts = cleanText.match(/.{1,140}(\s|။|$)/g) || [cleanText];
+    const buffers = [];
+
+    for (const p of parts) {
+      if (!p.trim()) continue;
+      try {
+        const url = `https://${["tts","travisvn","com"].join(".")}/api/tts?text=${encodeURIComponent(p.trim())}&voice=${vName}&rate=${encodeURIComponent(rate)}`;
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const arrayBuf = await res.arrayBuffer();
+        if (arrayBuf.byteLength < 200) continue;
+        const decoded = await sharedAudioCtx.decodeAudioData(arrayBuf.slice(0));
+        buffers.push(decoded);
+      } catch (e) {}
+    }
+
+    let finalBuffer;
+    if (buffers.length === 0) {
+      finalBuffer = sharedAudioCtx.createBuffer(1, sharedAudioCtx.sampleRate, sharedAudioCtx.sampleRate);
+    } else if (buffers.length === 1) {
+      finalBuffer = buffers[0];
+    } else {
+      const totalLen = buffers.reduce((sum, b) => sum + b.length, 0);
+      finalBuffer = sharedAudioCtx.createBuffer(1, totalLen, buffers[0].sampleRate);
+      const out = finalBuffer.getChannelData(0);
+      let offset = 0;
+      for (const b of buffers) {
+        out.set(b.getChannelData(0), offset);
+        offset += b.length;
+      }
+    }
+
+    const wavBlob = audioBufferToWav(finalBuffer);
+    const bUrl = URL.createObjectURL(wavBlob);
     activeObjectUrls.push(bUrl);
-    return { audioEl: new Audio(bUrl), audioBuffer: decodedBuffer };
+    return { audioEl: new Audio(bUrl), audioBuffer: finalBuffer };
+  }
+
+  function audioBufferToWav(buffer) {
+    const samples = buffer.getChannelData(0), dataLen = samples.length * 2;
+    const view = new DataView(new ArrayBuffer(44 + dataLen));
+    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataLen, true); writeStr(8, 'WAVE');
+    writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true); view.setUint32(24, buffer.sampleRate, true); view.setUint32(28, buffer.sampleRate * 2, true);
+    view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, 'data');
+    view.setUint32(40, dataLen, true);
+    for (let i = 0, offset = 44; i < samples.length; i++, offset += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([view], { type: 'audio/wav' });
   }
 
   function clearOldAudioMemory() {
@@ -650,7 +692,6 @@
     lines.forEach((l, i) => ctx.fillText(l, w / 2, by + fs + i * lh + 2));
   }
 
-  // မြန်မာ AI အသံအားလုံးကို အသံဖိုင်တစ်ခုတည်းအဖြစ် ကြိုတင်ပေါင်းစပ်ခြင်း (အသံ 100% ပါဝင်စေရန်)
   async function createPreMixedAudioBuffer(totalDurationSec, speedMultiplier) {
     const sampleRate = 44100;
     const outDuration = Math.max(1, totalDurationSec / speedMultiplier);
@@ -666,7 +707,6 @@
     return await offline.startRendering();
   }
 
-  // Chrome Tab Background ထားလည်း မရပ်ဘဲ 4x အမြန်ဆုံး Video ထုတ်ပေးသည့် စနစ်
   async function exportFinalVideo() {
     const v = document.getElementById('videoPlayer');
     if (!v.src || !audioBuffers.length) return alert("အရင်ဆုံး Auto Transcript & Voice ဖန်တီးပါ။");
@@ -677,11 +717,10 @@
     v.pause();
     previewAudioEls.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
 
-    const exportSpeed = 4.0; // 4x အမြန်နှုန်း
+    const exportSpeed = 4.0;
     const totalDur = v.duration || 10;
     startRemainingCountdown(Math.max(2, Math.ceil(totalDur / exportSpeed)), 0);
 
-    // 1. အသံလမ်းကြောင်းကို 100% ကြိုတင်ပေါင်းစပ်ခြင်း (Background ထားလည်း အသံမပြတ်စေရန်)
     if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
     const mixedAudioBuffer = await createPreMixedAudioBuffer(totalDur, exportSpeed);
@@ -691,7 +730,6 @@
     mixedSource.buffer = mixedAudioBuffer;
     mixedSource.connect(dest);
 
-    // 2. Crop ဧရိယာ တွက်ချက်ခြင်း
     const rw = v.videoWidth || 1280, rh = v.videoHeight || 720;
     const vr = v.getBoundingClientRect();
     const wrapRect = document.getElementById('playerContainer').getBoundingClientRect();
@@ -732,7 +770,6 @@
     const blurBox = document.getElementById('blurBox'), blurOn = !blurBox.classList.contains('hidden');
     const burnSub = document.getElementById('burnSubSelect').value === 'yes';
 
-    // Chrome Tab Background ထားလည်း မရပ်စေရန် Audio Clock ဖြင့် ထိန်းချုပ်ခြင်း
     const bgWorkerCode = `setInterval(() => postMessage('tick'), 40);`;
     const bgWorker = new Worker(URL.createObjectURL(new Blob([bgWorkerCode], { type: 'application/javascript' })));
 

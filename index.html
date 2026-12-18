@@ -257,295 +257,486 @@
         </main>
     </div>
 
-    <script src="app.js"></script>
+    <script>
+        const Config = {
+            API_PART_SIZE: 300,
+            MAX_PARALLEL_PARTS: 3,
+            PREV_LINES: 5,
+            FIX_CHUNK_LINES: 40,
+            LLM_CALL_SPACING_MS: 1200,
+            ALL_BUSY_WAIT_MS: 15000,
+            PAUSE_POLL_MS: 200
+        };
+
+        const Control = { paused: false, stopped: false, currentKeyIndex: 0 };
+
+        const KeyHealth = {
+            cooldowns: {},
+            markLimited(key, sec = 45) { this.cooldowns[key] = Date.now() + (sec * 1000); },
+            isReady(key) { return Date.now() > (this.cooldowns[key] || 0); }
+        };
+
+        const MODELS = {
+            gemini: [
+                { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (အမြန်ဆုံး / အကြံပြု)' },
+                { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro (အရည်အသွေးအမြင့်ဆုံး)' },
+                { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Backup)' }
+            ],
+            openrouter: [
+                { id: 'google/gemini-2.5-flash', name: 'Google: Gemini 2.5 Flash' },
+                { id: 'deepseek/deepseek-chat-v3-0324', name: 'DeepSeek V3 (ဘာသာပြန် အလွန်ကောင်း)' },
+                { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet' },
+                { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'Llama 3.3 70B (Free)' }
+            ]
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/60 transition';
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition';
+            }
+
+            if (tabId === 'projects') renderProjectsGrid();
+            if (tabId === 'voiceover') {
+                const out = document.getElementById('outputText').value;
+                if (out && !document.getElementById('voiceoverScriptBox').value) {
+                    document.getElementById('voiceoverScriptBox').value = out;
+                }
+            }
+        }
+
+        function updatePipelineIndicator(step) {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById(`step-${i}`);
+                if (i <= step) {
+                    el.className = 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold';
+                } else {
+                    el.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
+                }
+            }
+        }
+
+        function log(msg, type = 'info') {
+            const box = document.getElementById('systemLogs');
+            const time = new Date().toLocaleTimeString('en-US', { hour12: false });
+            const colors = { info: 'text-slate-300', success: 'text-emerald-400', warn: 'text-amber-400', error: 'text-rose-400' };
+            const div = document.createElement('div');
+            div.className = colors[type] || colors.info;
+            div.textContent = `[${time}] ${msg}`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function updateModelOptions() {
+            const provider = document.getElementById('providerSelect').value;
+            const select = document.getElementById('modelSelect');
+            select.innerHTML = MODELS[provider].map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+        }
+
+        function getApiKeys() {
+            const raw = localStorage.getItem('nara_recap_keys') || '';
+            return raw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
+        }
+
+        function saveSettings() {
+            const provider = document.getElementById('providerSelect').value;
+            const keysRaw = document.getElementById('apiKeysInput').value.trim();
+            const model = document.getElementById('modelSelect').value;
+
+            const keys = keysRaw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
+            if (keys.length === 0) return alert('အနည်းဆုံး API Key တစ်ခု ထည့်သွင်းပါ။');
+
+            localStorage.setItem('nara_recap_provider', provider);
+            localStorage.setItem('nara_recap_keys', keys.join('\n'));
+            localStorage.setItem('nara_recap_model', model);
+
+            updateKeyBadge();
+            log(`Settings သိမ်းဆည်းပြီးပါပြီ (${keys.length} Keys)`, 'success');
+            switchTab('translate');
+        }
+
+        function updateKeyBadge() {
+            const keys = getApiKeys();
+            const provider = (localStorage.getItem('nara_recap_provider') || 'gemini').toUpperCase();
+            const badge = document.getElementById('keyStatusBadge');
+            if (keys.length > 0) {
+                badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold';
+                badge.textContent = `✓ ${provider} (${keys.length})`;
+            } else {
+                badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20 font-medium';
+                badge.textContent = `Keys: 0`;
+            }
+        }
+
+        function getNextAvailableKey() {
+            const keys = getApiKeys();
+            if (keys.length === 0) throw new Error('API Key မရှိပါ။ Settings တွင် အရင်ထည့်ပါ။');
+            for (let i = 0; i < keys.length; i++) {
+                const idx = (Control.currentKeyIndex + i) % keys.length;
+                const candidate = keys[idx];
+                if (KeyHealth.isReady(candidate)) {
+                    Control.currentKeyIndex = (idx + 1) % keys.length;
+                    return { key: candidate, index: idx + 1 };
+                }
+            }
+            return null;
+        }
+        function syncProjectTitle() {
+            document.getElementById('sidebarProjectName').textContent = document.getElementById('projectTitleInput').value;
+        }
+
+        function getProjects() {
+            return JSON.parse(localStorage.getItem('nara_recap_projects') || '[]');
+        }
+
+        function createNewProject() {
+            const num = getProjects().length + 1;
+            document.getElementById('projectTitleInput').value = `Movie_Recap_0${num}`;
+            syncProjectTitle();
+            document.getElementById('sourceText').value = '';
+            document.getElementById('outputText').value = '';
+            document.getElementById('glossaryInput').value = '';
+            updateLineStats();
+            switchTab('translate');
+        }
+
+        function saveCurrentProject() {
+            const title = document.getElementById('projectTitleInput').value.trim() || 'Untitled_Recap';
+            const source = document.getElementById('sourceText').value;
+            const output = document.getElementById('outputText').value;
+            const glossary = document.getElementById('glossaryInput').value;
+
+            const projects = getProjects();
+            const existingIdx = projects.findIndex(p => p.title === title);
+            const data = {
+                id: existingIdx >= 0 ? projects[existingIdx].id : Date.now().toString(),
+                title, source, output, glossary,
+                stage: output ? 'Translated' : 'Draft',
+                updatedAt: new Date().toLocaleString()
+            };
+
+            if (existingIdx >= 0) projects[existingIdx] = data;
+            else projects.unshift(data);
+
+            localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
+            log(`Project "${title}" ကို သိမ်းဆည်းပြီးပါပြီ။`, 'success');
+        }
+
+        function renderProjectsGrid() {
+            const projects = getProjects();
+            const grid = document.getElementById('projectsGrid');
+            if (projects.length === 0) {
+                grid.innerHTML = '<div class="text-xs text-slate-400 col-span-2 text-center py-10 card rounded-2xl">သိမ်းဆည်းထားသော Project မရှိသေးပါ။</div>';
+                return;
+            }
+            grid.innerHTML = projects.map(p => `
+                <div class="card rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-bold text-sm text-white">${p.title}</div>
+                            <div class="text-[11px] text-slate-400 mt-0.5">Updated: ${p.updatedAt}</div>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${p.stage}</span>
+                    </div>
+                    <div class="flex gap-2 pt-2 border-t border-slate-800">
+                        <button onclick="openProject('${p.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">ဆက်လုပ်မည်</button>
+                        <button onclick="deleteProject('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs">ဖျက်</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProject(id) {
+            const p = getProjects().find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('projectTitleInput').value = p.title;
+            syncProjectTitle();
+            document.getElementById('sourceText').value = p.source;
+            document.getElementById('outputText').value = p.output;
+            document.getElementById('glossaryInput').value = p.glossary || '';
+            updateLineStats();
+            switchTab('translate');
+        }
+
+        function deleteProject(id) {
+            const projects = getProjects().filter(x => x.id !== id);
+            localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
+            renderProjectsGrid();
+        }
+
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+        async function waitIfPaused() {
+            while (Control.paused && !Control.stopped) await sleep(Config.PAUSE_POLL_MS);
+            if (Control.stopped) throw new Error('CombineCancelledException');
+        }
+
+        async function callLLM(promptText, systemInstruction) {
+            await waitIfPaused();
+            const provider = localStorage.getItem('nara_recap_provider') || 'gemini';
+            const model = localStorage.getItem('nara_recap_model');
+
+            let keyObj = getNextAvailableKey();
+            while (!keyObj) {
+                log('Key အားလုံး limit ပြည့်နေပါတယ် — ၁၅ စက္ကန့် စောင့်ပါမည်...', 'warn');
+                await sleep(Config.ALL_BUSY_WAIT_MS);
+                await waitIfPaused();
+                keyObj = getNextAvailableKey();
+            }
+
+            await sleep(Config.LLM_CALL_SPACING_MS);
+
+            if (provider === 'gemini') {
+                const url = `https://googleapis.com{model}:generateContent?key=${keyObj.key}`;
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: systemInstruction }] },
+                        contents: [{ parts: [{ text: promptText }] }],
+                        generationConfig: { temperature: 0.3 }
+                    })
+                });
+                if (res.status === 429 || res.status === 503) {
+                    KeyHealth.markLimited(keyObj.key, 45);
+                    log(`Key #${keyObj.index} Limit ပြည့်သဖြင့် နောက် Key ပြောင်းနေသည်...`, 'warn');
+                    throw new Error('KEY_RATE_LIMITED');
+                }
+                if (!res.ok) throw new Error(`Gemini Error (${res.status})`);
+                const data = await res.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            } else {
+                const res = await fetch('https://openrouter.ai', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${keyObj.key}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: [{ role: 'system', content: systemInstruction }, { role: 'user', content: promptText }],
+                        temperature: 0.3
+                    })
+                });
+                if (res.status === 429 || res.status === 503) {
+                    KeyHealth.markLimited(keyObj.key, 45);
+                    log(`Key #${keyObj.index} Limit ပြည့်သဖြင့် နောက် Key ပြောင်းနေသည်...`, 'warn');
+                    throw new Error('KEY_RATE_LIMITED');
+                }
+                if (!res.ok) throw new Error(`OpenRouter Error (${res.status})`);
+                const data = await res.json();
+                return data.choices?.[0]?.message?.content || '';
+            }
+        }
+        function buildSystemPrompt(isFixRound = false) {
+            const glossary = document.getElementById('glossaryInput').value.trim();
+            const isRecap = document.getElementById('recapStyleCheck').checked;
+            if (isFixRound) {
+                return `You are a Burmese Movie Recap script editor. Polish the translated Burmese text so it flows naturally for voiceover narration. Keep all SRT timestamps and numbering intact. Return ONLY the polished Burmese text.`;
+            }
+            return `You are an expert Movie Recap Script Translator translating into natural Burmese (မြန်မာဘာသာ).
+Rules:
+1. ${isRecap ? 'Translate in an engaging Movie Recap storytelling style.' : 'Translate accurately into natural Burmese.'}
+2. Preserve all SRT timestamps and line numbers exactly.
+3. Strict Glossary: ${glossary || 'Keep character names consistent.'}
+4. Return ONLY the translated Burmese text.`;
+        }
+
+        async function processSinglePart(partIndex, partText, prevContext, savedParts, totalParts) {
+            let attempts = 0;
+            while (attempts < 5) {
+                try {
+                    await waitIfPaused();
+                    log(`အပိုင်း (${partIndex + 1}/${totalParts}) ကို ဘာသာပြန်နေပါသည်...`, 'info');
+                    const prompt = prevContext ? `[Context - DO NOT translate]:\n${prevContext}\n\n[Translate]:\n${partText}` : partText;
+                    let translated = await callLLM(prompt, buildSystemPrompt(false));
+
+                    if (document.getElementById('autoFixCheck').checked && translated.trim()) {
+                        log(`အပိုင်း (${partIndex + 1}) ကို Auto-Fix ပြန်စစ်နေပါသည်...`, 'info');
+                        translated = await callLLM(translated, buildSystemPrompt(true));
+                    }
+
+                    savedParts[partIndex] = translated.trim();
+                    localStorage.setItem('nara_recap_saved_parts', JSON.stringify(savedParts));
+                    renderCombinedOutput(savedParts);
+
+                    const percent = Math.round((Object.keys(savedParts).length / totalParts) * 100);
+                    document.getElementById('progressBar').style.width = `${percent}%`;
+                    document.getElementById('progressPercent').textContent = `${percent}%`;
+                    log(`✓ အပိုင်း (${partIndex + 1}/${totalParts}) ပြီးစီးပါပြီ။`, 'success');
+                    return;
+                } catch (err) {
+                    if (err.message === 'CombineCancelledException') throw err;
+                    if (err.message === 'KEY_RATE_LIMITED') continue;
+                    attempts++;
+                    await sleep(2500);
+                }
+            }
+            throw new Error(`အပိုင်း (${partIndex + 1}) မအောင်မြင်ပါ။`);
+        }
+
+        function renderCombinedOutput(savedParts) {
+            const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
+            document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
+        }
+
+        async function startTranslation() {
+            const text = document.getElementById('sourceText').value.trim();
+            if (!text) return alert('မူရင်း Script စာသား အရင်ထည့်ပါ။');
+            if (getApiKeys().length === 0) return switchTab('settings');
+
+            Control.paused = false;
+            Control.stopped = false;
+            updateControlButtons(true);
+            updatePipelineIndicator(2);
+
+            const lines = text.split(/\r?\n/);
+            const parts = [];
+            for (let i = 0; i < lines.length; i += Config.API_PART_SIZE) {
+                parts.push(lines.slice(i, i + Config.API_PART_SIZE).join('\n'));
+            }
+
+            const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
+            const totalParts = parts.length;
+            document.getElementById('statusText').textContent = `Parallel (${Config.MAX_PARALLEL_PARTS}x) ဖြင့် အပိုင်း ${totalParts} ပိုင်း လုပ်ဆောင်နေသည်...`;
+
+            try {
+                let currentIndex = 0;
+                const workers = Array.from({ length: Math.min(Config.MAX_PARALLEL_PARTS, totalParts) }, async () => {
+                    while (currentIndex < totalParts) {
+                        const idx = currentIndex++;
+                        if (savedParts[idx]) continue;
+                        const prevContext = idx > 0 ? parts[idx - 1].split(/\r?\n/).slice(-Config.PREV_LINES).join('\n') : '';
+                        await processSinglePart(idx, parts[idx], prevContext, savedParts, totalParts);
+                    }
+                });
+
+                await Promise.all(workers);
+                document.getElementById('statusText').textContent = '🎉 ဘာသာပြန်ခြင်း အားလုံး ပြီးမြောက်ပါပြီ!';
+                localStorage.removeItem('nara_recap_saved_parts');
+                saveCurrentProject();
+            } catch (err) {
+                document.getElementById('statusText').textContent = err.message === 'CombineCancelledException' ? '⏹ ရပ်တန့်လိုက်ပါသည်။' : '❌ အမှားအယွင်း ဖြစ်ပေါ်ပါသည်။';
+            } finally {
+                updateControlButtons(false);
+            }
+        }
+
+        function sendToVoiceover() {
+            const out = document.getElementById('outputText').value;
+            if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။');
+            document.getElementById('voiceoverScriptBox').value = out;
+            updatePipelineIndicator(3);
+            switchTab('voiceover');
+        }
+
+        async function generateThumbnailIdeas() {
+            const script = document.getElementById('outputText').value || document.getElementById('sourceText').value;
+            if (!script) return alert('Script စာသား အရင်ထည့်ပါ။');
+            updatePipelineIndicator(4);
+            const box = document.getElementById('thumbnailOutputBox');
+            box.value = 'AI မှ ခေါင်းစဉ်နှင့် Thumbnail စာသားများ စဉ်းစားနေပါသည်...';
+            try {
+                const res = await callLLM(script.slice(0, 3000), 'Generate 5 viral Burmese YouTube/TikTok Movie Recap titles and short punchy 3-word Burmese Thumbnail texts based on this script.');
+                box.value = res;
+            } catch (e) {
+                box.value = `Error: ${e.message}`;
+            }
+        }
+
+        function togglePause() {
+            Control.paused = !Control.paused;
+            document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause';
+        }
+        function stopTranslation() { Control.stopped = true; Control.paused = false; }
+        function updateControlButtons(running) {
+            document.getElementById('startBtn').disabled = running;
+            document.getElementById('pauseBtn').disabled = !running;
+            document.getElementById('stopBtn').disabled = !running;
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                document.getElementById('sourceText').value = ev.target.result;
+                document.getElementById('projectTitleInput').value = file.name.replace(/\.[^/.]+$/, "");
+                syncProjectTitle();
+                updateLineStats();
+            };
+            reader.readAsText(file);
+        }
+
+        document.getElementById('sourceText').addEventListener('input', updateLineStats);
+        function updateLineStats() {
+            const text = document.getElementById('sourceText').value;
+            const lines = text ? text.split(/\r?\n/).length : 0;
+            const parts = text ? Math.ceil(lines / Config.API_PART_SIZE) : 0;
+            document.getElementById('lineCountInfo').textContent = `${lines} ကြောင်း (${parts} ပိုင်း)`;
+        }
+
+        function clearTempCache() {
+            localStorage.removeItem('nara_recap_saved_parts');
+            document.getElementById('outputText').value = '';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressPercent').textContent = '0%';
+        }
+
+        function stripTimestamps() {
+            const out = document.getElementById('outputText');
+            if (!out.value) return;
+            out.value = out.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' ');
+        }
+
+        function playTtsPreview() {
+            const text = document.getElementById('voiceoverScriptBox').value.trim();
+            if (!text) return alert('စာသား မရှိသေးပါ။');
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').slice(0, 1000);
+            const u = new SpeechSynthesisUtterance(clean);
+            u.lang = 'my-MM';
+            u.rate = parseFloat(document.getElementById('ttsSpeed').value);
+            window.speechSynthesis.speak(u);
+        }
+        function stopTtsPreview() { window.speechSynthesis.cancel(); }
+
+        function copyOutput() {
+            const out = document.getElementById('outputText');
+            if (!out.value) return;
+            out.select();
+            document.execCommand('copy');
+        }
+
+        function downloadResult(ext) {
+            const content = document.getElementById('outputText').value;
+            if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
+            const title = document.getElementById('projectTitleInput').value.trim() || 'NaraRecap';
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${title}.${ext}`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedProvider = localStorage.getItem('nara_recap_provider') || 'gemini';
+            document.getElementById('providerSelect').value = savedProvider;
+            updateModelOptions();
+            const savedModel = localStorage.getItem('nara_recap_model');
+            if (savedModel) document.getElementById('modelSelect').value = savedModel;
+            document.getElementById('apiKeysInput').value = localStorage.getItem('nara_recap_keys') || '';
+            updateKeyBadge();
+
+            const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
+            if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);
+        });
+    </script>
 </body>
 </html>
-// =========================================================================
-// 1. Core Config & State (34 Files Logic)
-// =========================================================================
-const Config = {
-    API_PART_SIZE: 300,
-    MAX_PARALLEL_PARTS: 3,
-    PREV_LINES: 5,
-    FIX_CHUNK_LINES: 40,
-    LLM_CALL_SPACING_MS: 1200,
-    ALL_BUSY_WAIT_MS: 15000,
-    PAUSE_POLL_MS: 200
-};
-
-const Control = { paused: false, stopped: false, currentKeyIndex: 0 };
-
-const KeyHealth = {
-    cooldowns: {},
-    markLimited(key, sec = 45) { this.cooldowns[key] = Date.now() + (sec * 1000); },
-    isReady(key) { return Date.now() > (this.cooldowns[key] || 0); }
-};
-
-const MODELS = {
-    gemini: [
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash (အမြန်ဆုံး / အကြံပြု)' },
-        { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro (အရည်အသွေးအမြင့်ဆုံး)' },
-        { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Backup)' }
-    ],
-    openrouter: [
-        { id: 'google/gemini-2.5-flash', name: 'Google: Gemini 2.5 Flash' },
-        { id: 'deepseek/deepseek-chat-v3-0324', name: 'DeepSeek V3 (ဘာသာပြန် အလွန်ကောင်း)' },
-        { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet' },
-        { id: 'meta-llama/llama-3.3-70b-instruct:free', name: 'Llama 3.3 70B (Free)' }
-    ]
-};
-
-// =========================================================================
-// 2. Navigation & Tab Flow
-// =========================================================================
-function switchTab(tabId) {
-    document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-    document.getElementById(`view-${tabId}`).classList.remove('hidden');
-
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800/60 transition';
-    });
-    const activeBtn = document.getElementById(`tab-btn-${tabId}`);
-    if (activeBtn) {
-        activeBtn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 transition';
-    }
-
-    if (tabId === 'projects') renderProjectsGrid();
-    if (tabId === 'voiceover') {
-        const out = document.getElementById('outputText').value;
-        if (out && !document.getElementById('voiceoverScriptBox').value) {
-            document.getElementById('voiceoverScriptBox').value = out;
-        }
-    }
-}
-
-function updatePipelineIndicator(step) {
-    for (let i = 1; i <= 4; i++) {
-        const el = document.getElementById(`step-${i}`);
-        if (i <= step) {
-            el.className = 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold';
-        } else {
-            el.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
-        }
-    }
-}
-
-function log(msg, type = 'info') {
-    const box = document.getElementById('systemLogs');
-    const time = new Date().toLocaleTimeString('en-US', { hour12: false });
-    const colors = { info: 'text-slate-300', success: 'text-emerald-400', warn: 'text-amber-400', error: 'text-rose-400' };
-    const div = document.createElement('div');
-    div.className = colors[type] || colors.info;
-    div.textContent = `[${time}] ${msg}`;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-}
-
-// =========================================================================
-// 3. Settings & Multi-Key Rotation
-// =========================================================================
-function updateModelOptions() {
-    const provider = document.getElementById('providerSelect').value;
-    const select = document.getElementById('modelSelect');
-    select.innerHTML = MODELS[provider].map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-}
-
-function getApiKeys() {
-    const raw = localStorage.getItem('nara_recap_keys') || '';
-    return raw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
-}
-
-function saveSettings() {
-    const provider = document.getElementById('providerSelect').value;
-    const keysRaw = document.getElementById('apiKeysInput').value.trim();
-    const model = document.getElementById('modelSelect').value;
-
-    const keys = keysRaw.split(/\r?\n/).map(k => k.trim()).filter(k => k.length > 5);
-    if (keys.length === 0) return alert('အနည်းဆုံး API Key တစ်ခု ထည့်သွင်းပါ။');
-
-    localStorage.setItem('nara_recap_provider', provider);
-    localStorage.setItem('nara_recap_keys', keys.join('\n'));
-    localStorage.setItem('nara_recap_model', model);
-
-    updateKeyBadge();
-    log(`Settings သိမ်းဆည်းပြီးပါပြီ (${keys.length} Keys)`, 'success');
-    switchTab('translate');
-}
-
-function updateKeyBadge() {
-    const keys = getApiKeys();
-    const provider = (localStorage.getItem('nara_recap_provider') || 'gemini').toUpperCase();
-    const badge = document.getElementById('keyStatusBadge');
-    if (keys.length > 0) {
-        badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold';
-        badge.textContent = `✓ ${provider} (${keys.length})`;
-    } else {
-        badge.className = 'text-[11px] px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/20 font-medium';
-        badge.textContent = `Keys: 0`;
-    }
-}
-
-function getNextAvailableKey() {
-    const keys = getApiKeys();
-    if (keys.length === 0) throw new Error('API Key မရှိပါ။ Settings တွင် အရင်ထည့်ပါ။');
-    for (let i = 0; i < keys.length; i++) {
-        const idx = (Control.currentKeyIndex + i) % keys.length;
-        const candidate = keys[idx];
-        if (KeyHealth.isReady(candidate)) {
-            Control.currentKeyIndex = (idx + 1) % keys.length;
-            return { key: candidate, index: idx + 1 };
-        }
-    }
-    return null;
-}
-
-// =========================================================================
-// 4. Projects Management (DatabaseKt)
-// =========================================================================
-function syncProjectTitle() {
-    document.getElementById('sidebarProjectName').textContent = document.getElementById('projectTitleInput').value;
-}
-
-function getProjects() {
-    return JSON.parse(localStorage.getItem('nara_recap_projects') || '[]');
-}
-
-function createNewProject() {
-    const num = getProjects().length + 1;
-    document.getElementById('projectTitleInput').value = `Movie_Recap_0${num}`;
-    syncProjectTitle();
-    document.getElementById('sourceText').value = '';
-    document.getElementById('outputText').value = '';
-    document.getElementById('glossaryInput').value = '';
-    updateLineStats();
-    switchTab('translate');
-}
-
-function saveCurrentProject() {
-    const title = document.getElementById('projectTitleInput').value.trim() || 'Untitled_Recap';
-    const source = document.getElementById('sourceText').value;
-    const output = document.getElementById('outputText').value;
-    const glossary = document.getElementById('glossaryInput').value;
-
-    const projects = getProjects();
-    const existingIdx = projects.findIndex(p => p.title === title);
-    const data = {
-        id: existingIdx >= 0 ? projects[existingIdx].id : Date.now().toString(),
-        title, source, output, glossary,
-        stage: output ? 'Translated' : 'Draft',
-        updatedAt: new Date().toLocaleString()
-    };
-
-    if (existingIdx >= 0) projects[existingIdx] = data;
-    else projects.unshift(data);
-
-    localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
-    log(`Project "${title}" ကို သိမ်းဆည်းပြီးပါပြီ။`, 'success');
-}
-
-function renderProjectsGrid() {
-    const projects = getProjects();
-    const grid = document.getElementById('projectsGrid');
-    if (projects.length === 0) {
-        grid.innerHTML = '<div class="text-xs text-slate-400 col-span-2 text-center py-10 card rounded-2xl">သိမ်းဆည်းထားသော Project မရှိသေးပါ။</div>';
-        return;
-    }
-    grid.innerHTML = projects.map(p => `
-        <div class="card rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div class="flex justify-between items-start">
-                <div>
-                    <div class="font-bold text-sm text-white">${p.title}</div>
-                    <div class="text-[11px] text-slate-400 mt-0.5">Updated: ${p.updatedAt}</div>
-                </div>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">${p.stage}</span>
-            </div>
-            <div class="flex gap-2 pt-2 border-t border-slate-800">
-                <button onclick="openProject('${p.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">ဆက်လုပ်မည်</button>
-                <button onclick="deleteProject('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs">ဖျက်</button>
-            </div>
-        </div>
-    `).join('');
-}
-
-function openProject(id) {
-    const p = getProjects().find(x => x.id === id);
-    if (!p) return;
-    document.getElementById('projectTitleInput').value = p.title;
-    syncProjectTitle();
-    document.getElementById('sourceText').value = p.source;
-    document.getElementById('outputText').value = p.output;
-    document.getElementById('glossaryInput').value = p.glossary || '';
-    updateLineStats();
-    switchTab('translate');
-}
-
-function deleteProject(id) {
-    const projects = getProjects().filter(x => x.id !== id);
-    localStorage.setItem('nara_recap_projects', JSON.stringify(projects));
-    renderProjectsGrid();
-}
-    document.getElementById('outputText').value = '';
-    document.getElementById('progressBar').style.width = '0%';
-    document.getElementById('progressPercent').textContent = '0%';
-}
-
-function stripTimestamps() {
-    const out = document.getElementById('outputText');
-    if (!out.value) return;
-    out.value = out.value
-        .split(/\r?\n/)
-        .filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l))
-        .map(l => l.trim())
-        .filter(Boolean)
-        .join(' ');
-}
-
-function playTtsPreview() {
-    const text = document.getElementById('voiceoverScriptBox').value.trim();
-    if (!text) return alert('စာသား မရှိသေးပါ။');
-    window.speechSynthesis.cancel();
-    const clean = text
-        .replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '')
-        .replace(/^\d+$/gm, '')
-        .slice(0, 1000);
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = 'my-MM';
-    u.rate = parseFloat(document.getElementById('ttsSpeed').value);
-    window.speechSynthesis.speak(u);
-}
-
-function stopTtsPreview() {
-    window.speechSynthesis.cancel();
-}
-function copyOutput() {
-    const out = document.getElementById('outputText');
-    if (!out.value) return;
-    out.select();
-    document.execCommand('copy');
-}
-
-function downloadResult(ext) {
-    const content = document.getElementById('outputText').value;
-    if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။');
-    const title = document.getElementById('projectTitleInput').value.trim() || 'NaraRecap';
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${title}.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-    const savedProvider = localStorage.getItem('nara_recap_provider') || 'gemini';
-    document.getElementById('providerSelect').value = savedProvider;
-    updateModelOptions();
-    const savedModel = localStorage.getItem('nara_recap_model');
-    if (savedModel) document.getElementById('modelSelect').value = savedModel;
-    document.getElementById('apiKeysInput').value = localStorage.getItem('nara_recap_keys') || '';
-    updateKeyBadge();
-
-    const savedParts = JSON.parse(localStorage.getItem('nara_recap_saved_parts') || '{}');
-    if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);
-});

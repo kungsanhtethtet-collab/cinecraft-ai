@@ -22,7 +22,7 @@
     .logo { font-size: 1.2rem; font-weight: 800; color: #10b981; display: flex; align-items: center; gap: 8px; }
     .card {
       background: #111827; border: 1px solid #1f2937;
-      border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
     }
     .input {
       width: 100%; background: #090d16; border: 1px solid #374151; color: #fff;
@@ -38,6 +38,7 @@
     .btn:disabled, select:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-green { background: #10b981; color: #052e16; border: none; font-weight: 700; }
     .btn-green:hover { background: #059669; color: #fff; }
+    .btn-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
     .btn-export { background: linear-gradient(135deg, #10b981, #06b6d4); color: #041f1a; border: none; font-weight: 800; font-size: 14.5px; padding: 13px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .upload-box {
@@ -67,84 +68,143 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="header">
-    <div class="logo">🎬 CineCraft</div>
-    <button onclick="toggleKeyBox()" class="btn" style="padding: 6px 12px; font-size: 12px;">🔑 API Key</button>
+
+  <!-- 1. Login Page -->
+  <div id="loginView" class="card" style="max-width: 390px; margin: 50px auto; width: 100%;">
+    <div class="logo" style="justify-content: center; font-size: 1.4rem;">🎬 CineCraft</div>
+    <p style="text-align: center; font-size: 12.5px; color: #9ca3af;">ဆက်လက်အသုံးပြုရန် အကောင့်ဝင်ပါ</p>
+    <input id="emailInput" type="email" placeholder="Gmail လိပ်စာ" class="input" />
+    <input id="passInput" type="password" placeholder="Password" class="input" />
+    <button onclick="doLogin()" class="btn btn-green" style="padding: 11px;">ဝင်ရောက်မည် (Login)</button>
   </div>
 
-  <!-- Simple API Key Panel -->
-  <div id="keyPanel" class="card hidden">
-    <div style="font-size: 13px; color: #9ca3af;">Gemini API Key ထည့်သွင်းပါ:</div>
+  <!-- 2. Strict Gemini API Key Gate (မထည့်မချင်း Recap လုပ်မရပါ) -->
+  <div id="keyGateView" class="card hidden" style="max-width: 440px; margin: 50px auto; width: 100%;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <span id="userEmailLabel" style="font-size: 12px; color: #9ca3af;"></span>
+      <button onclick="doLogout()" class="btn btn-red" style="padding: 4px 10px; font-size: 11.5px;">Logout</button>
+    </div>
+    <h3 style="font-size: 1.1rem; color: #fff; text-align: center;">🔑 Gemini API Key ထည့်သွင်းပါ</h3>
+    <p style="font-size: 12px; color: #9ca3af; text-align: center;">
+      API Key ထည့်သွင်းပြီးမှသာ Movie Recap ဖန်တီးနိုင်ပါမည်။
+    </p>
+    <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="input" />
     <div class="grid-2">
-      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="input" />
+      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="btn">🔑 Key ယူရန် ➔</a>
+      <button onclick="saveKeyAndEnter()" class="btn btn-green">💾 သိမ်းပြီး ဝင်မည်</button>
+    </div>
+  </div>
+
+  <!-- 3. Main Recap Studio (API Key ရှိမှ ပွင့်မည်) -->
+  <div id="studioView" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+    <div class="header">
+      <div class="logo">🎬 CineCraft</div>
       <div style="display: flex; gap: 8px;">
-        <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="btn" style="flex: 1;">Key ယူရန်</a>
-        <button onclick="saveKey()" class="btn btn-green" style="flex: 1;">သိမ်းမည်</button>
+        <button onclick="changeKey()" class="btn" style="padding: 6px 12px; font-size: 12px;">🔑 API Key</button>
+        <button onclick="doLogout()" class="btn btn-red" style="padding: 6px 12px; font-size: 12px;">Logout</button>
       </div>
     </div>
-  </div>
 
-  <!-- Step 1: Upload Video -->
-  <div class="card">
-    <div class="upload-box" onclick="document.getElementById('videoFile').click()">
-      <p style="font-weight: 700; font-size: 14px;">📁 ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ</p>
-      <p id="fileName" style="font-size: 12px; color: #10b981; margin-top: 5px;"></p>
-    </div>
-    <input id="videoFile" type="file" accept="video/*" onchange="onSelectVideo(event)" class="hidden" />
+    <div class="card">
+      <div class="upload-box" onclick="document.getElementById('videoFile').click()">
+        <p style="font-weight: 700; font-size: 14px;">📁 ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ</p>
+        <p id="fileName" style="font-size: 12px; color: #10b981; margin-top: 5px;"></p>
+      </div>
+      <input id="videoFile" type="file" accept="video/*" onchange="onSelectVideo(event)" class="hidden" />
 
-    <div id="videoStage" class="video-box hidden">
-      <video id="player" controls></video>
-      <div id="subPreview" class="hidden"></div>
-    </div>
-  </div>
-
-  <!-- Step 2: AI Recap & Voice -->
-  <div class="card">
-    <div class="grid-2">
-      <select id="voiceSel" class="input">
-        <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
-        <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
-      </select>
-      <select id="aspectSel" class="input">
-        <option value="original">📐 မူရင်းအချိုး (Original)</option>
-        <option value="9:16">📱 9:16 (TikTok / Reels)</option>
-        <option value="16:9">🖥 16:9 (YouTube)</option>
-      </select>
+      <div id="videoStage" class="video-box hidden">
+        <video id="player" controls></video>
+        <div id="subPreview" class="hidden"></div>
+      </div>
     </div>
 
-    <button id="genBtn" onclick="createRecap()" class="btn btn-green" style="padding: 12px; font-size: 14px;">
-      ✨ Auto Recap & AI အသံ ဖန်တီးမည်
-    </button>
+    <div class="card">
+      <div class="grid-2">
+        <select id="voiceSel" class="input">
+          <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
+          <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
+        </select>
+        <select id="aspectSel" class="input">
+          <option value="original">📐 မူရင်းအချိုး (Original)</option>
+          <option value="9:16">📱 9:16 (TikTok / Reels)</option>
+          <option value="16:9">🖥 16:9 (YouTube)</option>
+        </select>
+      </div>
 
-    <div class="status">
-      <span id="statusMsg">အဆင်သင့်ဖြစ်ပါပြီ</span>
-      <span id="timerText" style="font-family: monospace; color: #fbbf24;">00:00</span>
+      <button id="genBtn" onclick="createRecap()" class="btn btn-green" style="padding: 12px; font-size: 14px;">
+        ✨ Auto Recap & AI အသံ ဖန်တီးမည်
+      </button>
+
+      <div class="status">
+        <span id="statusMsg">အဆင်သင့်ဖြစ်ပါပြီ</span>
+        <span id="timerText" style="font-family: monospace; color: #fbbf24;">00:00</span>
+      </div>
+
+      <div id="scriptWrap" class="hidden">
+        <div id="scriptList" class="script-box"></div>
+      </div>
+
+      <button id="exportBtn" onclick="exportVideo()" class="btn btn-export">⚡ Video ထုတ်မည် (16x Ultra-Fast .MP4)</button>
     </div>
-
-    <div id="scriptWrap" class="hidden">
-      <div id="scriptList" class="script-box"></div>
-    </div>
-
-    <button id="exportBtn" onclick="exportVideo()" class="btn btn-export">🎬 Video ထုတ်မည် (.MP4)</button>
   </div>
 </div>
 <canvas id="renderCanvas" class="hidden"></canvas>
 <script>
   let videoFile = null, scriptItems = [], audioBuffers = [], previewClips = [], audioCtx = null, timerId = null;
 
+  function getUser() { return localStorage.getItem('cc_user'); }
+  function getUserKey() {
+    const u = getUser();
+    return u ? localStorage.getItem('cc_key_' + u.toLowerCase()) : null;
+  }
+
+  function updateScreen() {
+    const u = getUser(), k = getUserKey();
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('keyGateView').classList.add('hidden');
+    document.getElementById('studioView').classList.add('hidden');
+
+    if (!u) {
+      document.getElementById('loginView').classList.remove('hidden');
+    } else if (!k) {
+      document.getElementById('userEmailLabel').innerText = "👤 " + u;
+      document.getElementById('keyGateView').classList.remove('hidden');
+    } else {
+      document.getElementById('studioView').classList.remove('hidden');
+    }
+  }
+
   window.onload = () => {
-    const k = localStorage.getItem('cc_api_key');
-    if (!k) document.getElementById('keyPanel').classList.remove('hidden');
-    else document.getElementById('apiKeyInput').value = k;
+    updateScreen();
     setupPreviewSync();
   };
 
-  function toggleKeyBox() { document.getElementById('keyPanel').classList.toggle('hidden'); }
-  function saveKey() {
+  function doLogin() {
+    const e = document.getElementById('emailInput').value.trim();
+    const p = document.getElementById('passInput').value.trim();
+    if (!e || !p) return alert("Gmail နှင့် Password ထည့်ပါ။");
+    localStorage.setItem('cc_user', e);
+    updateScreen();
+  }
+
+  function doLogout() {
+    localStorage.removeItem('cc_user');
+    updateScreen();
+  }
+
+  function saveKeyAndEnter() {
+    const u = getUser();
     const k = document.getElementById('apiKeyInput').value.trim();
-    if (!k) return alert("API Key ထည့်ပါ။");
-    localStorage.setItem('cc_api_key', k);
-    document.getElementById('keyPanel').classList.add('hidden');
+    if (!k) return alert("Gemini API Key အရင်ထည့်ပါ။");
+    localStorage.setItem('cc_key_' + u.toLowerCase(), k);
+    updateScreen();
+  }
+
+  function changeKey() {
+    const u = getUser();
+    document.getElementById('apiKeyInput').value = getUserKey() || '';
+    if (u) localStorage.removeItem('cc_key_' + u.toLowerCase());
+    updateScreen();
   }
 
   function setBusy(busy) {
@@ -225,8 +285,8 @@
   }
 
   async function createRecap() {
-    const key = localStorage.getItem('cc_api_key');
-    if (!key) return toggleKeyBox();
+    const key = getUserKey();
+    if (!key) return updateScreen();
     if (!videoFile) return alert("ဗီဒီယိုဖိုင် အရင်ရွေးပါ။");
 
     const msg = document.getElementById('statusMsg');
@@ -238,19 +298,29 @@
       msg.innerText = "🤖 AI ဖြင့် မြန်မာ Recap ရေးနေပါသည်...";
       const prompt = `ဗီဒီယိုအသံကို နားထောင်ပြီး မြန်မာ Movie Recap ဇာတ်ကြောင်းပြန်စာသားကို JSON Array [{"start": 0, "end": 10, "text": "မြန်မာစာသား"}] ပုံစံအတိုင်းသာ ပြန်ပေးပါ။`;
       const host = ["generativelanguage", "googleapis", "com"].join(".");
-      const url = `https://${host}/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'audio/wav', data: base64Audio } }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error?.message || "Gemini API Error");
+      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
+      let rawJsonText = null, lastErr = "Gemini API Error";
 
-      scriptItems = JSON.parse(data.candidates[0].content.parts[0].text);
+      for (const model of models) {
+        const url = `https://${host}/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'audio/wav', data: base64Audio } }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+          rawJsonText = data.candidates[0].content.parts[0].text;
+          break;
+        }
+        lastErr = data.error?.message || lastErr;
+      }
+      if (!rawJsonText) throw new Error(lastErr);
+
+      scriptItems = JSON.parse(rawJsonText);
       document.getElementById('scriptWrap').classList.remove('hidden');
       document.getElementById('scriptList').innerHTML = scriptItems.map((it, i) =>
         `<div class="script-line"><span class="time">[${it.start}s-${it.end}s]</span><input class="line-input" value="${it.text.replace(/"/g, '&quot;')}" onchange="scriptItems[${i}].text=this.value" /></div>`
@@ -280,6 +350,7 @@
     } finally { setBusy(false); }
   }
   async function exportVideo() {
+    if (!getUserKey()) return updateScreen();
     const p = document.getElementById('player');
     if (!p.src || !audioBuffers.length) return alert("အရင်ဆုံး Auto Recap ဖန်တီးပါ။");
 
@@ -288,22 +359,26 @@
     p.pause();
     previewClips.forEach(c => { c.el.pause(); c.el.currentTime = 0; c.played = false; });
 
-    const speed = 4.0, dur = p.duration || 10;
-    startTimer(dur / speed);
-    msg.innerText = "🎬 Video ထုတ်နေပါသည်...";
+    const speed = 16.0;
+    const dur = p.duration || 10;
+    startTimer(Math.max(1, Math.ceil(dur / speed)));
+    msg.innerText = "⚡ 16x Ultra-Turbo စနစ်ဖြင့် အမြန်ဆုံး Video ထုတ်နေပါသည်...";
 
     if (audioCtx.state === 'suspended') await audioCtx.resume();
-    const outDur = Math.max(1, dur / speed);
+    const outDur = Math.max(0.5, dur / speed);
     const offline = new OfflineAudioContext(1, Math.ceil(outDur * 44100), 44100);
     for (const c of audioBuffers) {
       const s = offline.createBufferSource();
-      s.buffer = c.buf; s.playbackRate.value = c.rate * speed;
-      s.connect(offline.destination); s.start(c.start / speed);
+      s.buffer = c.buf;
+      s.playbackRate.value = c.rate * speed;
+      s.connect(offline.destination);
+      s.start(c.start / speed);
     }
     const mixedBuf = await offline.startRendering();
     const dest = audioCtx.createMediaStreamDestination();
     const mixedSrc = audioCtx.createBufferSource();
-    mixedSrc.buffer = mixedBuf; mixedSrc.connect(dest);
+    mixedSrc.buffer = mixedBuf;
+    mixedSrc.connect(dest);
 
     const aspect = document.getElementById('aspectSel').value;
     const rw = p.videoWidth || 1280, rh = p.videoHeight || 720;
@@ -311,29 +386,32 @@
     if (aspect === '9:16') { ow = 720; oh = 1280; }
     else if (aspect === '16:9') { ow = 1280; oh = 720; }
 
-    const canvas = document.getElementById('renderCanvas'), ctx = canvas.getContext('2d');
+    const canvas = document.getElementById('renderCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     canvas.width = ow; canvas.height = oh;
     const scale = Math.min(ow / rw, oh / rh), dw = rw * scale, dh = rh * scale;
     const dx = (ow - dw) / 2, dy = (oh - dh) / 2;
 
-    const stream = new MediaStream([...canvas.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const mp4 = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
     const mime = mp4 || 'video/webm', ext = mp4 ? 'mp4' : 'webm';
 
     const chunks = [];
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2200000 });
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
     rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
     rec.onstop = () => {
       p.playbackRate = 1.0;
+      p.volume = 1.0;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
-      a.download = `CineCraft_Recap.${ext}`; a.click();
+      a.download = `CineCraft_Turbo_Recap.${ext}`;
+      a.click();
       stopTimer(true);
-      msg.innerText = `✅ Movie Recap (.${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ!`;
+      msg.innerText = `✅ စက္ကန့်ပိုင်းအတွင်း Movie Recap (.${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ!`;
       setBusy(false);
     };
 
-    const worker = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(1),40)`], { type: 'application/javascript' })));
+    const worker = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(1), 20)`], { type: 'application/javascript' })));
     worker.onmessage = () => {
       if (p.paused || p.ended) return;
       ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ow, oh);
@@ -347,10 +425,19 @@
       }
     };
 
-    rec.start(); mixedSrc.start();
-    p.muted = true; p.currentTime = 0; p.playbackRate = speed;
+    rec.start();
+    mixedSrc.start();
+    p.muted = false;
+    p.volume = 0.001;
+    p.currentTime = 0;
+    p.playbackRate = speed;
     await p.play();
-    p.onended = () => { worker.terminate(); try { mixedSrc.stop(); } catch(e) {} if (rec.state === 'recording') rec.stop(); };
+
+    p.onended = () => {
+      worker.terminate();
+      try { mixedSrc.stop(); } catch(e) {}
+      if (rec.state === 'recording') rec.stop();
+    };
   }
 </script>
 </body>

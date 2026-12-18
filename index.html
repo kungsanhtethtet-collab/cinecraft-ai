@@ -697,9 +697,9 @@
     }
     return new Blob([view], { type: 'audio/wav' });
   }
-  function buildGeminiEndpoint(key) {
+  function buildGeminiEndpoint(key, modelName = "gemini-3.5-flash-lite") {
     const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const path = "/v1beta/models/gemini-2.5-flash:generateContent";
+    const path = `/v1beta/models/${modelName}:generateContent`;
     return `https://${host}${path}?key=${encodeURIComponent(key.trim())}`;
   }
 
@@ -725,30 +725,26 @@
     }
     if (payload.text) parts.push({ text: payload.text });
 
-    try {
-      const res = await fetch('/api/ai', {
+    const modelsToTry = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"];
+    let lastError = "Gemini API Error";
+
+    for (const modelName of modelsToTry) {
+      const directRes = await fetch(buildGeminiEndpoint(apiKey, modelName), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'auto_recap', userApiKey: apiKey, ...payload })
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
       });
-      const raw = await res.text();
-      const parsed = JSON.parse(raw);
-      if (res.ok && parsed.result) return parsed.result;
-    } catch (e) {}
-
-    const directRes = await fetch(buildGeminiEndpoint(apiKey), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
-    });
-    const directData = await directRes.json();
-    if (!directRes.ok) {
-      throw new Error(directData.error?.message || "Gemini API Key မှားယွင်းနေပါသည် (သို့မဟုတ် Quota ပြည့်နေပါသည်)။");
+      const directData = await directRes.json();
+      if (directRes.ok) {
+        return directData.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+      }
+      lastError = directData.error?.message || lastError;
     }
-    return directData.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+
+    throw new Error(lastError);
   }
 
   async function fetchMyanmarTTSAudio(text, voice, rate) {

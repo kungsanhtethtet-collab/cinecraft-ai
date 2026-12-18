@@ -566,6 +566,7 @@
             localStorage.setItem('cinecraft_projects', JSON.stringify(getProjects().filter(x => x.id !== id)));
             renderProjectsGrid();
         }
+
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         async function waitIfPaused() {
             while (Control.paused && !Control.stopped) await sleep(Config.PAUSE_POLL_MS);
@@ -590,7 +591,6 @@
             if (!res.ok) throw new Error(data?.error?.message || `Error (${res.status})`);
             return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
         }
-
         function buildSystemPrompt(isFix) {
             const glossary = document.getElementById('glossaryInput').value.trim();
             const isRecap = document.getElementById('recapStyleCheck').checked;
@@ -676,67 +676,65 @@
             w(36, 'data'); view.setUint32(40, pcmBytes.length, true);
             return URL.createObjectURL(new Blob([wavHeader, pcmBytes], { type: 'audio/wav' }));
         }
-
         async function playTtsPreview() {
             if (!getUserKeys()) return switchTab('apikey');
             const rawText = document.getElementById('voiceoverScriptBox').value.trim();
             if (!rawText) return alert('အသံနားထောင်ရန် မြန်မာစာသား အရင်ထည့်ပါ။');
             const clean = rawText.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').replace(/\s+/g, ' ').trim();
 
-            
-const btn = document.getElementById('playTtsBtn');
-const wrap = document.getElementById('ttsAudioWrap');
-const status = document.getElementById('ttsStatusLabel');
-const player = document.getElementById('ttsAudioPlayer');
-const dlBtn = document.getElementById('downloadAudioBtn');
-btn.disabled = true; btn.textContent = '⏳ အသံဖန်တီးနေသည်...';
-wrap.classList.remove('hidden'); status.textContent = 'မြန်မာအသံ ပြင်ဆင်နေပါသည်...';
-try {
-const res = await fetch('/api/tts', {
-method: 'POST',
-headers: { 'Content-Type': 'application/json' },
-body: JSON.stringify({ text: clean, voice: document.getElementById('voicePersona').value, userApiKey: getUserKeys() })
-});
-const data = await res.json();
-if (!res.ok || !data.ok) throw new Error(data.error || 'အသံထုတ်ယူ၍ မရပါ။');
-const wavUrl = pcmBase64ToWavUrl(data.audioBase64, 24000);
-player.src = wavUrl;
-player.playbackRate = parseFloat(document.getElementById('ttsSpeed').value);
-await player.play();
-dlBtn.href = wavUrl;
-dlBtn.download = ${document.getElementById('projectTitleInput').value || 'Recap_Audio'}.wav;
-dlBtn.classList.remove('hidden');
-status.textContent = '✓ အသံဖွင့်နေပါပြီ';
-} catch (err) {
-status.textContent = ❌ ${err.message};
-} finally {
-btn.disabled = false; btn.textContent = '▶ အသံဖွင့်မည်';
-}
-}
-function updateAudioSpeed() { const p = document.getElementById('ttsAudioPlayer'); if (p) p.playbackRate = parseFloat(document.getElementById('ttsSpeed').value); }
-function sendToVoiceover() { const out = document.getElementById('outputText').value; if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။'); document.getElementById('voiceoverScriptBox').value = out; updatePipelineIndicator(3); switchTab('voiceover'); }
-function startVideoRender() { const out = document.getElementById('outputText').value.trim(); if (!out) return alert('ဘာသာပြန် စာသား အရင်ရှိရပါမည်။'); updatePipelineIndicator(4); document.getElementById('startRenderBtn').disabled = true; document.getElementById('cancelRenderBtn').disabled = false; const total = Math.max(15, Math.min(180, Math.ceil(out.length / 40))); let el = 0; Control.renderTimer = setInterval(() => { el++; const rem = Math.max(0, total - el); const pct = Math.min(100, Math.round((el / total) * 100)); document.getElementById('renderStatusLabel').textContent = 'Video ထုတ်လုပ်နေသည်...'; document.getElementById('renderCountdownText').textContent = ကျန်ရှိချိန်: ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}; document.getElementById('renderProgressBar').style.width = ${pct}%; document.getElementById('renderPercentText').textContent = ${pct}%; if (el >= total) { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '🎉 ပြီးစီးပါပြီ!'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; downloadResult('srt'); } }, 1000); }
-function cancelVideoRender() { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '⏹ ရပ်တန့်လိုက်ပါသည်။'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; }
-async function generateThumbnailIdeas() { if (!getUserKeys()) return switchTab('apikey'); const s = document.getElementById('outputText').value || document.getElementById('sourceText').value; if (!s) return alert('Script စာသား အရင်ထည့်ပါ။'); const box = document.getElementById('thumbnailOutputBox'); box.value = 'ခေါင်းစဉ်များ ဖန်တီးနေပါသည်...'; try { box.value = await callLLM(s.slice(0, 3000), 'Generate 5 viral Burmese Movie Recap titles and 3-word Burmese Thumbnail texts.'); } catch (e) { box.value = e.message; } }
-function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
-function stopTranslation() { Control.stopped = true; Control.paused = false; }
-function handleFileUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { document.getElementById('sourceText').value = ev.target.result; document.getElementById('projectTitleInput').value = f.name.replace(/.[^/.]+$/, ""); syncProjectTitle(); updateLineStats(); }; r.readAsText(f); }
-document.getElementById('sourceText').addEventListener('input', updateLineStats);
-function updateLineStats() { const t = document.getElementById('sourceText').value; document.getElementById('lineCountInfo').textContent = ${t ? t.split(/\r?\n/).length : 0} ကြောင်း; }
-function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
-function stripTimestamps() { const o = document.getElementById('outputText'); if (o.value) o.value = o.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
-function copyOutput() { const o = document.getElementById('outputText'); if (o.value) { o.select(); document.execCommand('copy'); } }
-function downloadResult(ext) { const c = document.getElementById('outputText').value; if (!c) return alert('စာသား မရှိသေးပါ။'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain;charset=utf-8' })); a.download = ${document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'}.${ext}; a.click(); }
-document.getElementById('userApiKeysInput').value = getUserKeys();
-updateKeyBadge();
-const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
-if (Object.keys(savedParts).length > 0) { const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b); document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n'); }
+            const btn = document.getElementById('playTtsBtn');
+            const wrap = document.getElementById('ttsAudioWrap');
+            const status = document.getElementById('ttsStatusLabel');
+            const player = document.getElementById('ttsAudioPlayer');
+            const dlBtn = document.getElementById('downloadAudioBtn');
 
+            btn.disabled = true; btn.textContent = '⏳ အသံဖန်တီးနေသည်...';
+            wrap.classList.remove('hidden'); status.textContent = 'မြန်မာအသံ ပြင်ဆင်နေပါသည်...';
 
+            try {
+                const res = await fetch('/api/tts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: clean, voice: document.getElementById('voicePersona').value, userApiKey: getUserKeys() })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) throw new Error(data.error || 'အသံထုတ်ယူ၍ မရပါ။');
 
-<FollowUp>
-`functions/api/tts.js` ဖိုင်အသစ် ထည့်ပြီး `index.html` ကို Commit လုပ်ကြည့်ပါခင်ဗျာ။ ပြီးရင် `cinecraft-ai.pages.dev` ကို Refresh (`F5`) လုပ်ကြည့်တဲ့အခါ-
+                const wavUrl = pcmBase64ToWavUrl(data.audioBase64, 24000);
+                player.src = wavUrl;
+                player.playbackRate = parseFloat(document.getElementById('ttsSpeed').value);
+                await player.play();
 
-* **`🔊 အသံနားထောင်မည်`** ခလုတ်ကို နှိပ်ပြီး **▶ အသံဖွင့်မည်** စမ်းကြည့်လို့ မြန်မာအသံ ကြည်ကြည်လင်လင် ကြားရပြီလား
-* စာမျက်နှာတိုင်းရဲ့ ထိပ်က **`← နောက်သို့`** ခလုတ်လေး အဆင်ပြေပြေ အလုပ်လုပ်သွားပြီလား
-</FollowUp>
+                dlBtn.href = wavUrl;
+                dlBtn.download = `${document.getElementById('projectTitleInput').value || 'Recap_Audio'}.wav`;
+                dlBtn.classList.remove('hidden');
+                status.textContent = '✓ အသံဖွင့်နေပါပြီ';
+            } catch (err) {
+                status.textContent = `❌ ${err.message}`;
+            } finally {
+                btn.disabled = false; btn.textContent = '▶ အသံဖွင့်မည်';
+            }
+        }
+
+        function updateAudioSpeed() { const p = document.getElementById('ttsAudioPlayer'); if (p) p.playbackRate = parseFloat(document.getElementById('ttsSpeed').value); }
+        function sendToVoiceover() { const out = document.getElementById('outputText').value; if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။'); document.getElementById('voiceoverScriptBox').value = out; updatePipelineIndicator(3); switchTab('voiceover'); }
+        function startVideoRender() { const out = document.getElementById('outputText').value.trim(); if (!out) return alert('ဘာသာပြန် စာသား အရင်ရှိရပါမည်။'); updatePipelineIndicator(4); document.getElementById('startRenderBtn').disabled = true; document.getElementById('cancelRenderBtn').disabled = false; const total = Math.max(15, Math.min(180, Math.ceil(out.length / 40))); let el = 0; Control.renderTimer = setInterval(() => { el++; const rem = Math.max(0, total - el); const pct = Math.min(100, Math.round((el / total) * 100)); document.getElementById('renderStatusLabel').textContent = 'Video ထုတ်လုပ်နေသည်...'; document.getElementById('renderCountdownText').textContent = `ကျန်ရှိချိန်: ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`; document.getElementById('renderProgressBar').style.width = `${pct}%`; document.getElementById('renderPercentText').textContent = `${pct}%`; if (el >= total) { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '🎉 ပြီးစီးပါပြီ!'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; downloadResult('srt'); } }, 1000); }
+        function cancelVideoRender() { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '⏹ ရပ်တန့်လိုက်ပါသည်။'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; }
+        async function generateThumbnailIdeas() { if (!getUserKeys()) return switchTab('apikey'); const s = document.getElementById('outputText').value || document.getElementById('sourceText').value; if (!s) return alert('Script စာသား အရင်ထည့်ပါ။'); const box = document.getElementById('thumbnailOutputBox'); box.value = 'ခေါင်းစဉ်များ ဖန်တီးနေပါသည်...'; try { box.value = await callLLM(s.slice(0, 3000), 'Generate 5 viral Burmese Movie Recap titles and 3-word Burmese Thumbnail texts.'); } catch (e) { box.value = e.message; } }
+        function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
+        function stopTranslation() { Control.stopped = true; Control.paused = false; }
+        function handleFileUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { document.getElementById('sourceText').value = ev.target.result; document.getElementById('projectTitleInput').value = f.name.replace(/\.[^/.]+$/, ""); syncProjectTitle(); updateLineStats(); }; r.readAsText(f); }
+        document.getElementById('sourceText').addEventListener('input', updateLineStats);
+        function updateLineStats() { const t = document.getElementById('sourceText').value; document.getElementById('lineCountInfo').textContent = `${t ? t.split(/\r?\n/).length : 0} ကြောင်း`; }
+        function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
+        function stripTimestamps() { const o = document.getElementById('outputText'); if (o.value) o.value = o.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
+        function copyOutput() { const o = document.getElementById('outputText'); if (o.value) { o.select(); document.execCommand('copy'); } }
+        function downloadResult(ext) { const c = document.getElementById('outputText').value; if (!c) return alert('စာသား မရှိသေးပါ။'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain;charset=utf-8' })); a.download = `${document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'}.${ext}`; a.click(); }
+
+        document.getElementById('userApiKeysInput').value = getUserKeys();
+        updateKeyBadge();
+        const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
+        if (Object.keys(savedParts).length > 0) { const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b); document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n'); }
+    </script>
+</body>
+</html>

@@ -211,7 +211,6 @@
         <button onclick="closeVipModal()" class="btn btn-dark" style="padding: 4px 10px;">✕</button>
       </div>
 
-      <!-- ယနေ့ Video ထုတ်ပြီးသား အချိန်မှတ်တမ်း Box -->
       <div class="plan-box" style="border-color: #38bdf8;">
         <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: bold;">
           <span>📊 ယနေ့ Video ထုတ်ပြီးသား ကြာချိန်:</span>
@@ -375,7 +374,7 @@
   let currentPercent = 0;
 
   const VALID_VIP_KEYS = ["CINECRAFT-VIP-2026", "VIP-PRO-8888", "BETTER-VIP-9999"];
-  const FREE_DAILY_LIMIT_SEC = 7200; // ၂ နာရီ (7200 စက္ကန့်)
+  const FREE_DAILY_LIMIT_SEC = 7200;
 
   function isVipUser() {
     const user = localStorage.getItem('cc_user');
@@ -398,16 +397,12 @@
 
   function formatHoursMins(sec) {
     const totalMins = Math.floor(Math.max(0, sec) / 60);
-    const h = Math.floor(totalMins / 60);
-    const m = totalMins % 60;
-    return `${h} နာရီ ${m} မိနစ်`;
+    return `${Math.floor(totalMins / 60)} နာရီ ${totalMins % 60} မိနစ်`;
   }
 
   function formatShortHM(sec) {
     const totalMins = Math.floor(Math.max(0, sec) / 60);
-    const h = Math.floor(totalMins / 60);
-    const m = totalMins % 60;
-    return `${h}h ${m}m`;
+    return `${Math.floor(totalMins / 60)}h ${totalMins % 60}m`;
   }
 
   function updateVipUI() {
@@ -439,10 +434,7 @@
     }
   }
 
-  function openVipModal() {
-    updateVipUI();
-    document.getElementById('vipModal').classList.remove('hidden');
-  }
+  function openVipModal() { updateVipUI(); document.getElementById('vipModal').classList.remove('hidden'); }
   function closeVipModal() { document.getElementById('vipModal').classList.add('hidden'); }
 
   function activateVipKey() {
@@ -733,8 +725,8 @@
       if (res.ok && parsed.result) return parsed.result;
     } catch (e) {}
 
-    const directUrl = `https://googleapis.com{apiKey}`;
-    const directRes = await fetch(directUrl, {
+    const geminiUrl = "https://googleapis.com" + encodeURIComponent(apiKey);
+    const directRes = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -764,8 +756,8 @@
     } catch (e) {}
 
     const voiceName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-    const directUrl = `https://travisvn.com{encodeURIComponent(text)}&voice=${voiceName}&rate=${encodeURIComponent(rate)}`;
-    return new Audio(directUrl);
+    const ttsUrl = "https://travisvn.com" + encodeURIComponent(text) + "&voice=" + voiceName + "&rate=" + encodeURIComponent(rate);
+    return new Audio(ttsUrl);
   }
 
   async function generateRecap() {

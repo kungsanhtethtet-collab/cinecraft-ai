@@ -34,7 +34,7 @@
         .upload-zone:hover { border-color: #10b981; background: rgba(16,185,129,0.06); }
         textarea, input, select { font-family: inherit; outline: none; }
         textarea:focus, input:focus { border-color: #10b981; }
-        button, label { cursor: pointer; border: none; }
+        button, label, a { cursor: pointer; border: none; text-decoration: none; }
         button:disabled { opacity: 0.35; cursor: not-allowed; }
         .grid { display: grid; } .grid-cols-1 { grid-template-columns: 1fr; } .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
         @media (min-width: 1024px) { .lg\:grid-cols-12 { grid-template-columns: repeat(12, 1fr); } .lg\:col-span-5 { grid-column: span 5; } .lg\:col-span-7 { grid-column: span 7; } }
@@ -58,7 +58,7 @@
             <span class="text-slate-600">→</span>
             <span id="step-2" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">2. Translate</span>
             <span class="text-slate-600">→</span>
-            <span id="step-3" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">3. Voiceover</span>
+            <span id="step-3" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">3. အသံနားထောင်မည်</span>
             <span class="text-slate-600">→</span>
             <span id="step-4" class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-400">4. Export Video</span>
         </div>
@@ -80,7 +80,7 @@
                     <span>🎬</span><span>Video & Translate</span>
                 </button>
                 <button onclick="switchTab('voiceover')" id="tab-btn-voiceover" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-800">
-                    <span>🎙️</span><span>Voiceover Studio</span>
+                    <span>🔊</span><span>အသံနားထောင်မည်</span>
                 </button>
                 <button onclick="switchTab('overlay')" id="tab-btn-overlay" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-400 bg-slate-800">
                     <span>🎞️</span><span>Video Export</span>
@@ -100,9 +100,12 @@
         <main class="flex-1 overflow-y-auto p-5">
             <section id="view-projects" class="tab-view hidden max-w-5xl mx-auto space-y-5">
                 <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">📁 Movie Recap Projects</h2>
-                        <p class="text-xs text-slate-400">သိမ်းဆည်းထားသော Recap ဇာတ်ကားများ</p>
+                    <div class="flex items-center gap-3">
+                        <button onclick="switchTab('translate')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold">← နောက်သို့</button>
+                        <div>
+                            <h2 class="text-lg font-bold text-white">📁 Movie Recap Projects</h2>
+                            <p class="text-xs text-slate-400">သိမ်းဆည်းထားသော Recap ဇာတ်ကားများ</p>
+                        </div>
                     </div>
                     <button onclick="createNewProject()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">+ Recap အသစ်စမည်</button>
                 </div>
@@ -190,7 +193,7 @@
                                 <button onclick="copyOutput()" class="text-[11px] bg-slate-800 text-slate-200 px-2.5 py-1 rounded-lg border border-slate-700">📋 Copy</button>
                                 <button onclick="downloadResult('srt')" class="text-[11px] bg-emerald-500 text-slate-950 font-bold px-2.5 py-1 rounded-lg">.SRT</button>
                                 <button onclick="downloadResult('txt')" class="text-[11px] bg-slate-700 text-white font-semibold px-2.5 py-1 rounded-lg">.TXT</button>
-                                <button onclick="sendToVoiceover()" class="text-[11px] bg-purple-600 text-white font-semibold px-2.5 py-1 rounded-lg">Voiceover →</button>
+                                <button onclick="sendToVoiceover()" class="text-[11px] bg-purple-600 text-white font-semibold px-2.5 py-1 rounded-lg">🔊 အသံနားထောင်မည် →</button>
                             </div>
                         </div>
                         <textarea id="outputText" rows="15" placeholder="မြန်မာဘာသာပြန် ရလဒ်များ ဒီနေရာတွင် ပေါ်လာပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-sm leading-relaxed text-slate-100 resize-none"></textarea>
@@ -201,68 +204,85 @@
             <section id="view-voiceover" class="tab-view hidden max-w-4xl mx-auto space-y-4">
                 <div class="card rounded-2xl p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-base font-bold text-white">🎙️ Voiceover Studio</h2>
-                            <p class="text-xs text-slate-400">မြန်မာအသံနှင့် အမြန်နှုန်း ချိန်ညှိပြီး အသံစမ်းသပ်နားထောင်ရန်</p>
+                        <div class="flex items-center gap-3">
+                            <button onclick="switchTab('translate')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold">← နောက်သို့</button>
+                            <div>
+                                <h2 class="text-base font-bold text-white">🔊 အသံနားထောင်မည်</h2>
+                                <p class="text-xs text-slate-400">မြန်မာဇာတ်ညွှန်း အသံထွက် နားထောင်ရန်နှင့် သိမ်းဆည်းရန်</p>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2">
                             <select id="voicePersona" class="input-dark rounded-lg px-3 py-1.5 text-xs text-white">
-                                <option value="my-MM-NilarNeural">Nilar (မြန်မာ အမျိုးသမီးအသံ)</option>
-                                <option value="my-MM-ThihaNeural">Thiha (မြန်မာ အမျိုးသားအသံ)</option>
+                                <option value="Aoede">အမျိုးသမီးအသံ (Nilar)</option>
+                                <option value="Charon">အမျိုးသားအသံ (Thiha)</option>
                             </select>
-                            <select id="ttsSpeed" class="input-dark rounded-lg px-3 py-1.5 text-xs text-white">
+                            <select id="ttsSpeed" class="input-dark rounded-lg px-3 py-1.5 text-xs text-white" onchange="updateAudioSpeed()">
                                 <option value="0.9">Speed: 0.9x</option>
                                 <option value="1.0" selected>Speed: 1.0x</option>
                                 <option value="1.15">Speed: 1.15x (Recap)</option>
                                 <option value="1.3">Speed: 1.3x</option>
                             </select>
-                            <button onclick="playTtsPreview()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">▶ အသံဖွင့်မည်</button>
-                            <button onclick="stopTtsPreview()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">⏹ ရပ်မည်</button>
+                            <button id="playTtsBtn" onclick="playTtsPreview()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">▶ အသံဖွင့်မည်</button>
+                            <a id="downloadAudioBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-700 text-white font-semibold text-xs">⬇ Download Audio</a>
                         </div>
                     </div>
-                    <textarea id="voiceoverScriptBox" rows="14" placeholder="Voiceover အသံထွက် စမ်းသပ်လိုသော မြန်မာစာသားများ..." class="w-full input-dark rounded-xl p-4 text-sm leading-relaxed text-slate-100"></textarea>
+
+                    <div id="ttsAudioWrap" class="hidden p-3 rounded-xl input-dark flex items-center gap-3">
+                        <span id="ttsStatusLabel" class="text-xs text-emerald-400 font-semibold">အသံဖိုင် အသင့်ဖြစ်ပါပြီ</span>
+                        <audio id="ttsAudioPlayer" controls class="flex-1 h-8"></audio>
+                    </div>
+
+                    <textarea id="voiceoverScriptBox" rows="13" placeholder="အသံနားထောင်လိုသော မြန်မာစာသားများ..." class="w-full input-dark rounded-xl p-4 text-sm leading-relaxed text-slate-100"></textarea>
                 </div>
             </section>
-            <section id="view-overlay" class="tab-view hidden max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="card rounded-2xl p-5 space-y-4">
-                    <div class="flex justify-between items-center">
-                        <h2 class="text-sm font-bold text-white">🎞️ Recap Video Export</h2>
-                        <span class="text-[11px] text-emerald-400 font-semibold">1080p HD</span>
-                    </div>
-
-                    <div class="p-4 rounded-xl input-dark space-y-3">
-                        <div class="flex justify-between items-center text-xs">
-                            <span id="renderStatusLabel" class="text-slate-300 font-medium">Video ထုတ်ရန် အသင့်ဖြစ်ပါပြီ</span>
-                            <span id="renderCountdownText" class="text-amber-400 font-bold">ကျန်ရှိချိန်: 00:00</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="renderProgressBar" class="h-full bg-emerald-500" style="width: 0%"></div>
-                        </div>
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>Subtitle & Audio Sync</span>
-                            <span id="renderPercentText" class="text-emerald-400 font-bold">0%</span>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <button id="startRenderBtn" onclick="startVideoRender()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">🎬 Video စတင်ထုတ်မည်</button>
-                        <button id="cancelRenderBtn" onclick="cancelVideoRender()" disabled class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold">ရပ်မည်</button>
-                    </div>
+            <section id="view-overlay" class="tab-view hidden max-w-5xl mx-auto space-y-4">
+                <div>
+                    <button onclick="switchTab('translate')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold">← နောက်သို့ (Video & Translate)</button>
                 </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="card rounded-2xl p-5 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h2 class="text-sm font-bold text-white">🎞️ Recap Video Export</h2>
+                            <span class="text-[11px] text-emerald-400 font-semibold">1080p HD</span>
+                        </div>
 
-                <div class="card rounded-2xl p-5 flex flex-col gap-3">
-                    <h2 class="text-sm font-bold text-white">🖼️ Viral Title & Thumbnail စာသား</h2>
-                    <p class="text-xs text-slate-400">Recap Script ကို အခြေခံပြီး စိတ်ဝင်စားဖွယ် ခေါင်းစဉ်များ ထုတ်ပေးပါမည်။</p>
-                    <button onclick="generateThumbnailIdeas()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✨ ခေါင်းစဉ်နှင့် Thumbnail စာသားထုတ်မည်</button>
-                    <textarea id="thumbnailOutputBox" rows="8" placeholder="အကြံပြု ခေါင်းစဉ်များ ဒီမှာပေါ်ပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
+                        <div class="p-4 rounded-xl input-dark space-y-3">
+                            <div class="flex justify-between items-center text-xs">
+                                <span id="renderStatusLabel" class="text-slate-300 font-medium">Video ထုတ်ရန် အသင့်ဖြစ်ပါပြီ</span>
+                                <span id="renderCountdownText" class="text-amber-400 font-bold">ကျန်ရှိချိန်: 00:00</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="renderProgressBar" class="h-full bg-emerald-500" style="width: 0%"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-slate-400">
+                                <span>Subtitle & Audio Sync</span>
+                                <span id="renderPercentText" class="text-emerald-400 font-bold">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <button id="startRenderBtn" onclick="startVideoRender()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">🎬 Video စတင်ထုတ်မည်</button>
+                            <button id="cancelRenderBtn" onclick="cancelVideoRender()" disabled class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold">ရပ်မည်</button>
+                        </div>
+                    </div>
+
+                    <div class="card rounded-2xl p-5 flex flex-col gap-3">
+                        <h2 class="text-sm font-bold text-white">🖼️ Viral Title & Thumbnail စာသား</h2>
+                        <p class="text-xs text-slate-400">Recap Script ကို အခြေခံပြီး စိတ်ဝင်စားဖွယ် ခေါင်းစဉ်များ ထုတ်ပေးပါမည်။</p>
+                        <button onclick="generateThumbnailIdeas()" class="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">✨ ခေါင်းစဉ်နှင့် Thumbnail စာသားထုတ်မည်</button>
+                        <textarea id="thumbnailOutputBox" rows="8" placeholder="အကြံပြု ခေါင်းစဉ်များ ဒီမှာပေါ်ပါမည်..." class="w-full flex-1 input-dark rounded-xl p-3 text-xs text-slate-200 resize-none"></textarea>
+                    </div>
                 </div>
             </section>
 
             <section id="view-apikey" class="tab-view hidden max-w-2xl mx-auto space-y-5">
+                <div>
+                    <button onclick="switchTab('translate')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 text-xs font-semibold">← နောက်သို့ (Video & Translate)</button>
+                </div>
                 <div class="card rounded-2xl p-6 space-y-4">
                     <h2 class="text-base font-bold text-white">🔑 ကိုယ်ပိုင် Gemini API Key ထည့်သွင်းရန်</h2>
                     <p class="text-xs text-slate-400 leading-relaxed">
-                        အခမဲ့ အသုံးပြုနိုင်ရန် Google AI Studio မှ ကိုယ်ပိုင် Gemini API Key (<b>AIzaSy...</b> ဖြင့် စသော Key) တစ်ခု (သို့မဟုတ် အများကြီး) ထုတ်ယူပြီး အောက်ပါအကွက်ထဲတွင် ထည့်သွင်းသိမ်းဆည်းပါ။
+                        အခမဲ့ အသုံးပြုနိုင်ရန် Google AI Studio မှ ကိုယ်ပိုင် Gemini API Key (<b>AIzaSy...</b> ဖြင့် စသော Key) ထုတ်ယူပြီး အောက်ပါအကွက်ထဲတွင် ထည့်သွင်းသိမ်းဆည်းပါ။
                     </p>
 
                     <div class="p-3.5 rounded-xl input-dark space-y-1.5 text-xs text-slate-300">
@@ -327,27 +347,17 @@
         function handleVideoSelect(e) {
             const file = e.target.files[0];
             if (!file) return;
-
-            if (!getUserKeys()) {
-                alert('ဗီဒီယို စာတန်းထိုး ထုတ်ယူရန် ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
-                switchTab('apikey');
-                return;
-            }
-
-            if (file.size > Config.MAX_VIDEO_BYTES) {
-                alert('ဖိုင်ဆိုဒ် 4GB ထက် ကျော်လွန်နေပါသည်။');
-                return;
-            }
+            if (!getUserKeys()) { alert('ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။'); return switchTab('apikey'); }
+            if (file.size > Config.MAX_VIDEO_BYTES) return alert('ဖိုင်ဆိုဒ် 4GB ထက် ကျော်လွန်နေပါသည်။');
 
             Control.currentVideoFile = file;
             document.getElementById('projectTitleInput').value = file.name.replace(/\.[^/.]+$/, "");
             syncProjectTitle();
 
-            const videoUrl = URL.createObjectURL(file);
             const player = document.getElementById('mainVideoPlayer');
             document.getElementById('videoEmptyPlaceholder').classList.add('hidden');
             player.classList.remove('hidden');
-            player.src = videoUrl;
+            player.src = URL.createObjectURL(file);
 
             player.onloadedmetadata = () => {
                 if (player.duration > Config.MAX_VIDEO_SECONDS) {
@@ -359,16 +369,14 @@
                 extractAndTranscribeVideo(file);
             };
         }
-        async function extractAndTranscribeVideo(file) {
-            const wrap = document.getElementById('videoProgressWrap');
-            wrap.classList.remove('hidden');
-            updateVideoProgress(10, 'Video ဖိုင်အား စစ်ဆေးနေပါသည် (10%)...');
 
+        async function extractAndTranscribeVideo(file) {
+            document.getElementById('videoProgressWrap').classList.remove('hidden');
+            updateVideoProgress(10, 'Video ဖိုင်အား စစ်ဆေးနေပါသည် (10%)...');
             try {
-                updateVideoProgress(25, 'Video မှ အသံပိုင်း ခွဲထုတ်ပြင်ဆင်နေပါသည် (25%)...');
                 const wavBlob = await extractCompressedWav(file, (p) => {
-                    const mapped = 25 + Math.round(p * 0.40);
-                    updateVideoProgress(mapped, `အသံဖိုင် ချုံ့ယူပြင်ဆင်နေသည် (${mapped}%)...`);
+                    const mapped = 20 + Math.round(p * 0.45);
+                    updateVideoProgress(mapped, `အသံဖိုင် ပြင်ဆင်နေသည် (${mapped}%)...`);
                 });
                 await transcribeDirectGemini(wavBlob);
             } catch (err) {
@@ -381,14 +389,11 @@
             document.getElementById('videoPercentText').textContent = `${pct}%`;
             document.getElementById('videoProgressBar').style.width = `${pct}%`;
         }
-
         function transcribeDirectGemini(fileBlob) {
             return new Promise((resolve, reject) => {
                 const keys = getUserKeys().split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
                 const apiKey = keys[Math.floor(Math.random() * keys.length)];
                 if (!apiKey) return reject(new Error('API Key မရှိပါ။'));
-
-                updateVideoProgress(70, 'အသံဖိုင်အား ပြင်ဆင်နေပါသည် (70%)...');
 
                 const reader = new FileReader();
                 reader.onload = async () => {
@@ -414,15 +419,11 @@
                         });
 
                         const data = await res.json();
-                        if (!res.ok) {
-                            const msg = data?.error?.message || `API Error (${res.status})`;
-                            return reject(new Error(msg));
-                        }
+                        if (!res.ok) return reject(new Error(data?.error?.message || `Error (${res.status})`));
 
                         let srtText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
                         srtText = srtText.replace(/^```srt\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
-
-                        if (!srtText) return reject(new Error('အသံဖိုင်မှ စကားပြောသံ မတွေ့ရှိပါ။'));
+                        if (!srtText) return reject(new Error('စကားပြောသံ မတွေ့ရှိပါ။'));
 
                         updateVideoProgress(100, '✓ စာတန်းထိုး ထုတ်ယူပြီးပါပြီ!');
                         document.getElementById('sourceText').value = srtText;
@@ -436,15 +437,14 @@
                 reader.readAsDataURL(fileBlob);
             });
         }
+
         async function extractCompressedWav(file, onProgress) {
             const arrayBuffer = await file.arrayBuffer();
             onProgress(0.4);
-            const targetRate = 8000;
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: targetRate });
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 8000 });
             const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
             onProgress(0.8);
-            const channelData = audioBuffer.getChannelData(0);
-            const wavBuffer = encodeWavMono(channelData, audioBuffer.sampleRate);
+            const wavBuffer = encodeWavMono(audioBuffer.getChannelData(0), audioBuffer.sampleRate);
             onProgress(1.0);
             return new Blob([wavBuffer], { type: 'audio/wav' });
         }
@@ -464,7 +464,6 @@
             }
             return buffer;
         }
-
         function switchTab(tabId) {
             document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
@@ -489,21 +488,14 @@
         function updatePipelineIndicator(step) {
             for (let i = 1; i <= 4; i++) {
                 const el = document.getElementById(`step-${i}`);
-                if (i <= step) {
-                    el.className = 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold';
-                } else {
-                    el.className = 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
-                }
+                el.className = i <= step
+                    ? 'px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-400 font-semibold'
+                    : 'px-2.5 py-1 rounded-md bg-slate-800 text-slate-400';
             }
         }
 
-        function syncProjectTitle() {
-            document.getElementById('sidebarProjectName').textContent = document.getElementById('projectTitleInput').value;
-        }
-
-        function getProjects() {
-            return JSON.parse(localStorage.getItem('cinecraft_projects') || '[]');
-        }
+        function syncProjectTitle() { document.getElementById('sidebarProjectName').textContent = document.getElementById('projectTitleInput').value; }
+        function getProjects() { return JSON.parse(localStorage.getItem('cinecraft_projects') || '[]'); }
 
         function createNewProject() {
             const num = getProjects().length + 1;
@@ -518,25 +510,22 @@
 
         function saveCurrentProject() {
             const title = document.getElementById('projectTitleInput').value.trim() || 'Untitled_Recap';
-            const source = document.getElementById('sourceText').value;
-            const output = document.getElementById('outputText').value;
-            const glossary = document.getElementById('glossaryInput').value;
-
             const projects = getProjects();
             const existingIdx = projects.findIndex(p => p.title === title);
             const data = {
                 id: existingIdx >= 0 ? projects[existingIdx].id : Date.now().toString(),
-                title, source, output, glossary,
-                stage: output ? 'ပြီးစီး' : 'လုပ်ဆောင်ဆဲ',
+                title,
+                source: document.getElementById('sourceText').value,
+                output: document.getElementById('outputText').value,
+                glossary: document.getElementById('glossaryInput').value,
+                stage: document.getElementById('outputText').value ? 'ပြီးစီး' : 'လုပ်ဆောင်ဆဲ',
                 updatedAt: new Date().toLocaleString()
             };
-
-            if (existingIdx >= 0) projects[existingIdx] = data;
-            else projects.unshift(data);
-
+            if (existingIdx >= 0) projects[existingIdx] = data; else projects.unshift(data);
             localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
             document.getElementById('statusText').textContent = `✓ "${title}" ကို သိမ်းဆည်းပြီးပါပြီ`;
         }
+
         function renderProjectsGrid() {
             const projects = getProjects();
             const grid = document.getElementById('projectsGrid');
@@ -574,13 +563,10 @@
         }
 
         function deleteProject(id) {
-            const projects = getProjects().filter(x => x.id !== id);
-            localStorage.setItem('cinecraft_projects', JSON.stringify(projects));
+            localStorage.setItem('cinecraft_projects', JSON.stringify(getProjects().filter(x => x.id !== id)));
             renderProjectsGrid();
         }
-
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
         async function waitIfPaused() {
             while (Control.paused && !Control.stopped) await sleep(Config.PAUSE_POLL_MS);
             if (Control.stopped) throw new Error('CANCELLED');
@@ -590,184 +576,167 @@
             await waitIfPaused();
             const keys = getUserKeys().split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
             const apiKey = keys[Math.floor(Math.random() * keys.length)];
-            if (!apiKey) throw new Error('ကျေးဇူးပြု၍ ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
-
+            if (!apiKey) throw new Error('ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
             await sleep(Config.LLM_CALL_SPACING_MS);
 
             const host = ['generativelanguage', 'googleapis', 'com'].join('.');
             const url = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = { contents: [{ parts: [{ text: promptText }] }], generationConfig: { temperature: 0.3 } };
+            if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
 
-            const payload = {
-                contents: [{ parts: [{ text: promptText }] }],
-                generationConfig: { temperature: 0.3 }
-            };
-            if (systemInstruction) {
-                payload.systemInstruction = { parts: [{ text: systemInstruction }] };
-            }
-
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
             const data = await res.json();
-            if (res.status === 429) {
-                document.getElementById('statusText').textContent = 'ခေတ္တ စောင့်ဆိုင်းနေပါသည် (15s)...';
-                await sleep(15000);
-                throw new Error('RATE_LIMITED');
-            }
-            if (!res.ok) {
-                throw new Error(data?.error?.message || `Error (${res.status})`);
-            }
-
+            if (res.status === 429) { await sleep(15000); throw new Error('RATE_LIMITED'); }
+            if (!res.ok) throw new Error(data?.error?.message || `Error (${res.status})`);
             return data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
         }
 
-        function buildSystemPrompt(isFixRound = false) {
+        function buildSystemPrompt(isFix) {
             const glossary = document.getElementById('glossaryInput').value.trim();
             const isRecap = document.getElementById('recapStyleCheck').checked;
-            if (isFixRound) {
-                return `You are a Burmese Movie Recap script editor. Polish the translated Burmese text so it flows naturally for voiceover narration. Keep all SRT timestamps and numbering intact. Return ONLY the polished Burmese text.`;
-            }
-            return `You are an expert Movie Recap Script Translator translating into natural Burmese (မြန်မာဘာသာ).
-Rules:
-1. ${isRecap ? 'Translate in an engaging Movie Recap storytelling style.' : 'Translate accurately into natural Burmese.'}
-2. Preserve all SRT timestamps and line numbers exactly.
-3. Strict Glossary: ${glossary || 'Keep character names consistent.'}
-4. Return ONLY the translated Burmese text.`;
+            if (isFix) return 'Polish this Burmese Movie Recap text so it flows naturally for narration. Keep SRT timestamps intact. Return ONLY Burmese text.';
+            return `Translate into natural Burmese. ${isRecap ? 'Use engaging Movie Recap storytelling style.' : ''} Preserve SRT timestamps. Glossary: ${glossary || 'Keep names consistent.'} Return ONLY Burmese text.`;
         }
-        async function processSinglePart(partIndex, partText, prevContext, savedParts, totalParts) {
+
+        async function processSinglePart(idx, partText, prevContext, savedParts, totalParts) {
             let attempts = 0;
             while (attempts < 5) {
                 try {
                     await waitIfPaused();
-                    const prompt = prevContext ? `[Context - DO NOT translate]:\n${prevContext}\n\n[Translate]:\n${partText}` : partText;
+                    const prompt = prevContext ? `[Context]:\n${prevContext}\n\n[Translate]:\n${partText}` : partText;
                     let translated = await callLLM(prompt, buildSystemPrompt(false));
-
                     if (document.getElementById('autoFixCheck').checked && translated.trim()) {
                         translated = await callLLM(translated, buildSystemPrompt(true));
                     }
-
-                    savedParts[partIndex] = translated.trim();
+                    savedParts[idx] = translated.trim();
                     localStorage.setItem('cinecraft_saved_parts', JSON.stringify(savedParts));
-                    renderCombinedOutput(savedParts);
-
-                    const percent = Math.round((Object.keys(savedParts).length / totalParts) * 100);
-                    document.getElementById('progressBar').style.width = `${percent}%`;
-                    document.getElementById('progressPercent').textContent = `${percent}%`;
-                    document.getElementById('statusText').textContent = `ဘာသာပြန်နေပါသည်... (${percent}%)`;
+                    const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
+                    document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
+                    const pct = Math.round((keys.length / totalParts) * 100);
+                    document.getElementById('progressBar').style.width = `${pct}%`;
+                    document.getElementById('progressPercent').textContent = `${pct}%`;
+                    document.getElementById('statusText').textContent = `ဘာသာပြန်နေပါသည်... (${pct}%)`;
                     return;
                 } catch (err) {
                     if (err.message === 'CANCELLED') throw err;
                     if (err.message === 'RATE_LIMITED') continue;
-                    attempts++;
-                    if (attempts >= 5) throw err;
+                    if (++attempts >= 5) throw err;
                     await sleep(2500);
                 }
             }
         }
 
-        function renderCombinedOutput(savedParts) {
-            const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b);
-            document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n');
-        }
-
         async function startTranslation() {
-            if (!getUserKeys()) {
-                alert('ဘာသာပြန် စတင်ရန် ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။');
-                return switchTab('apikey');
-            }
+            if (!getUserKeys()) return switchTab('apikey');
             const text = document.getElementById('sourceText').value.trim();
             if (!text) return alert('မူရင်း Script စာသား အရင်ထည့်ပါ။');
-
-            Control.paused = false;
-            Control.stopped = false;
-            updateControlButtons(true);
+            Control.paused = false; Control.stopped = false;
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = false;
             updatePipelineIndicator(2);
 
             const lines = text.split(/\r?\n/);
             const parts = [];
-            for (let i = 0; i < lines.length; i += Config.API_PART_SIZE) {
-                parts.push(lines.slice(i, i + Config.API_PART_SIZE).join('\n'));
-            }
-
+            for (let i = 0; i < lines.length; i += Config.API_PART_SIZE) parts.push(lines.slice(i, i + Config.API_PART_SIZE).join('\n'));
             const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
-            const totalParts = parts.length;
-            document.getElementById('statusText').textContent = 'မြန်မာဘာသာသို့ ပြန်ဆိုနေပါသည်...';
 
             try {
-                let currentIndex = 0;
-                const workers = Array.from({ length: Math.min(Config.MAX_PARALLEL_PARTS, totalParts) }, async () => {
-                    while (currentIndex < totalParts) {
-                        const idx = currentIndex++;
-                        if (savedParts[idx]) continue;
-                        const prevContext = idx > 0 ? parts[idx - 1].split(/\r?\n/).slice(-Config.PREV_LINES).join('\n') : '';
-                        await processSinglePart(idx, parts[idx], prevContext, savedParts, totalParts);
+                let cur = 0;
+                await Promise.all(Array.from({ length: Math.min(3, parts.length) }, async () => {
+                    while (cur < parts.length) {
+                        const i = cur++;
+                        if (savedParts[i]) continue;
+                        const prev = i > 0 ? parts[i - 1].split(/\r?\n/).slice(-5).join('\n') : '';
+                        await processSinglePart(i, parts[i], prev, savedParts, parts.length);
                     }
-                });
-
-                await Promise.all(workers);
+                }));
                 document.getElementById('statusText').textContent = '🎉 ဘာသာပြန်ခြင်း အားလုံး ပြီးမြောက်ပါပြီ!';
                 localStorage.removeItem('cinecraft_saved_parts');
                 saveCurrentProject();
             } catch (err) {
                 document.getElementById('statusText').textContent = err.message === 'CANCELLED' ? '⏹ ရပ်တန့်လိုက်ပါသည်။' : `❌ ${err.message}`;
             } finally {
-                updateControlButtons(false);
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('pauseBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = true;
             }
         }
 
-        function startVideoRender() {
-            const outText = document.getElementById('outputText').value.trim();
-            if (!outText) return alert('Video ထုတ်ရန် ဘာသာပြန်ပြီးသား စာသား အရင်ရှိရပါမည်။');
-            updatePipelineIndicator(4);
-            document.getElementById('startRenderBtn').disabled = true;
-            document.getElementById('cancelRenderBtn').disabled = false;
-
-            const totalSeconds = Math.max(15, Math.min(180, Math.ceil(outText.length / 40)));
-            let elapsed = 0;
-            Control.renderTimer = setInterval(() => {
-                elapsed++;
-                const remaining = Math.max(0, totalSeconds - elapsed);
-                const pct = Math.min(100, Math.round((elapsed / totalSeconds) * 100));
-                const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
-                const secs = String(remaining % 60).padStart(2, '0');
-                document.getElementById('renderStatusLabel').textContent = 'Video နှင့် မြန်မာစာတန်းထိုး ပေါင်းစပ်ထုတ်လုပ်နေသည်...';
-                document.getElementById('renderCountdownText').textContent = `ကျန်ရှိချိန်: ${mins}:${secs}`;
-                document.getElementById('renderProgressBar').style.width = `${pct}%`;
-                document.getElementById('renderPercentText').textContent = `${pct}%`;
-
-                if (elapsed >= totalSeconds) {
-                    clearInterval(Control.renderTimer);
-                    document.getElementById('renderStatusLabel').textContent = '🎉 Video ထုတ်လုပ်မှု ပြီးစီးပါပြီ!';
-                    document.getElementById('startRenderBtn').disabled = false;
-                    document.getElementById('cancelRenderBtn').disabled = true;
-                    downloadResult('srt');
-                }
-            }, 1000);
+        function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
+            const binary = atob(base64Pcm);
+            const pcmBytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) pcmBytes[i] = binary.charCodeAt(i);
+            const wavHeader = new ArrayBuffer(44);
+            const view = new DataView(wavHeader);
+            const w = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+            w(0, 'RIFF'); view.setUint32(4, 36 + pcmBytes.length, true); w(8, 'WAVE');
+            w(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+            w(36, 'data'); view.setUint32(40, pcmBytes.length, true);
+            return URL.createObjectURL(new Blob([wavHeader, pcmBytes], { type: 'audio/wav' }));
         }
 
-        function cancelVideoRender() { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '⏹ ရပ်တန့်လိုက်ပါသည်။'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; }
-        function sendToVoiceover() { const out = document.getElementById('outputText').value; if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။'); document.getElementById('voiceoverScriptBox').value = out; updatePipelineIndicator(3); switchTab('voiceover'); }
-        async function generateThumbnailIdeas() { if (!getUserKeys()) return switchTab('apikey'); const script = document.getElementById('outputText').value || document.getElementById('sourceText').value; if (!script) return alert('Script စာသား အရင်ထည့်ပါ။'); const box = document.getElementById('thumbnailOutputBox'); box.value = 'ခေါင်းစဉ်များ ဖန်တီးနေပါသည်...'; try { box.value = await callLLM(script.slice(0, 3000), 'Generate 5 viral Burmese YouTube/TikTok Movie Recap titles and short punchy 3-word Burmese Thumbnail texts based on this script.'); } catch (e) { box.value = e.message; } }
-        function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
-        function stopTranslation() { Control.stopped = true; Control.paused = false; }
-        function updateControlButtons(r) { document.getElementById('startBtn').disabled = r; document.getElementById('pauseBtn').disabled = !r; document.getElementById('stopBtn').disabled = !r; }
+        async function playTtsPreview() {
+            if (!getUserKeys()) return switchTab('apikey');
+            const rawText = document.getElementById('voiceoverScriptBox').value.trim();
+            if (!rawText) return alert('အသံနားထောင်ရန် မြန်မာစာသား အရင်ထည့်ပါ။');
+            const clean = rawText.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').replace(/\s+/g, ' ').trim();
 
-        function handleFileUpload(e) { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (ev) => { document.getElementById('sourceText').value = ev.target.result; document.getElementById('projectTitleInput').value = file.name.replace(/\.[^/.]+$/, ""); syncProjectTitle(); updateLineStats(); }; reader.readAsText(file); }
-        document.getElementById('sourceText').addEventListener('input', updateLineStats);
-        function updateLineStats() { const text = document.getElementById('sourceText').value; const lines = text ? text.split(/\r?\n/).length : 0; document.getElementById('lineCountInfo').textContent = `${lines} ကြောင်း`; }
-        function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
-        function stripTimestamps() { const out = document.getElementById('outputText'); if (!out.value) return; out.value = out.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
-        function playTtsPreview() { const text = document.getElementById('voiceoverScriptBox').value.trim(); if (!text) return alert('စာသား မရှိသေးပါ။'); window.speechSynthesis.cancel(); const clean = text.replace(/\d{2}:\d{2}:\d{2},\d{3}\s*-->\s*\d{2}:\d{2}:\d{2},\d{3}/g, '').replace(/^\d+$/gm, '').slice(0, 1000); const u = new SpeechSynthesisUtterance(clean); u.lang = 'my-MM'; u.rate = parseFloat(document.getElementById('ttsSpeed').value); window.speechSynthesis.speak(u); }
-        function stopTtsPreview() { window.speechSynthesis.cancel(); }
-        function copyOutput() { const out = document.getElementById('outputText'); if (!out.value) return; out.select(); document.execCommand('copy'); }
-        function downloadResult(ext) { const content = document.getElementById('outputText').value; if (!content) return alert('သိမ်းဆည်းရန် စာသား မရှိသေးပါ။'); const title = document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'; const blob = new Blob([content], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${title}.${ext}`; a.click(); URL.revokeObjectURL(url); }
+            
+const btn = document.getElementById('playTtsBtn');
+const wrap = document.getElementById('ttsAudioWrap');
+const status = document.getElementById('ttsStatusLabel');
+const player = document.getElementById('ttsAudioPlayer');
+const dlBtn = document.getElementById('downloadAudioBtn');
+btn.disabled = true; btn.textContent = '⏳ အသံဖန်တီးနေသည်...';
+wrap.classList.remove('hidden'); status.textContent = 'မြန်မာအသံ ပြင်ဆင်နေပါသည်...';
+try {
+const res = await fetch('/api/tts', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ text: clean, voice: document.getElementById('voicePersona').value, userApiKey: getUserKeys() })
+});
+const data = await res.json();
+if (!res.ok || !data.ok) throw new Error(data.error || 'အသံထုတ်ယူ၍ မရပါ။');
+const wavUrl = pcmBase64ToWavUrl(data.audioBase64, 24000);
+player.src = wavUrl;
+player.playbackRate = parseFloat(document.getElementById('ttsSpeed').value);
+await player.play();
+dlBtn.href = wavUrl;
+dlBtn.download = ${document.getElementById('projectTitleInput').value || 'Recap_Audio'}.wav;
+dlBtn.classList.remove('hidden');
+status.textContent = '✓ အသံဖွင့်နေပါပြီ';
+} catch (err) {
+status.textContent = ❌ ${err.message};
+} finally {
+btn.disabled = false; btn.textContent = '▶ အသံဖွင့်မည်';
+}
+}
+function updateAudioSpeed() { const p = document.getElementById('ttsAudioPlayer'); if (p) p.playbackRate = parseFloat(document.getElementById('ttsSpeed').value); }
+function sendToVoiceover() { const out = document.getElementById('outputText').value; if (!out) return alert('ဘာသာပြန် စာသား မရှိသေးပါ။'); document.getElementById('voiceoverScriptBox').value = out; updatePipelineIndicator(3); switchTab('voiceover'); }
+function startVideoRender() { const out = document.getElementById('outputText').value.trim(); if (!out) return alert('ဘာသာပြန် စာသား အရင်ရှိရပါမည်။'); updatePipelineIndicator(4); document.getElementById('startRenderBtn').disabled = true; document.getElementById('cancelRenderBtn').disabled = false; const total = Math.max(15, Math.min(180, Math.ceil(out.length / 40))); let el = 0; Control.renderTimer = setInterval(() => { el++; const rem = Math.max(0, total - el); const pct = Math.min(100, Math.round((el / total) * 100)); document.getElementById('renderStatusLabel').textContent = 'Video ထုတ်လုပ်နေသည်...'; document.getElementById('renderCountdownText').textContent = ကျန်ရှိချိန်: ${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}; document.getElementById('renderProgressBar').style.width = ${pct}%; document.getElementById('renderPercentText').textContent = ${pct}%; if (el >= total) { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '🎉 ပြီးစီးပါပြီ!'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; downloadResult('srt'); } }, 1000); }
+function cancelVideoRender() { clearInterval(Control.renderTimer); document.getElementById('renderStatusLabel').textContent = '⏹ ရပ်တန့်လိုက်ပါသည်။'; document.getElementById('startRenderBtn').disabled = false; document.getElementById('cancelRenderBtn').disabled = true; }
+async function generateThumbnailIdeas() { if (!getUserKeys()) return switchTab('apikey'); const s = document.getElementById('outputText').value || document.getElementById('sourceText').value; if (!s) return alert('Script စာသား အရင်ထည့်ပါ။'); const box = document.getElementById('thumbnailOutputBox'); box.value = 'ခေါင်းစဉ်များ ဖန်တီးနေပါသည်...'; try { box.value = await callLLM(s.slice(0, 3000), 'Generate 5 viral Burmese Movie Recap titles and 3-word Burmese Thumbnail texts.'); } catch (e) { box.value = e.message; } }
+function togglePause() { Control.paused = !Control.paused; document.getElementById('pauseBtn').textContent = Control.paused ? '▶ Resume' : '⏸ Pause'; }
+function stopTranslation() { Control.stopped = true; Control.paused = false; }
+function handleFileUpload(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { document.getElementById('sourceText').value = ev.target.result; document.getElementById('projectTitleInput').value = f.name.replace(/.[^/.]+$/, ""); syncProjectTitle(); updateLineStats(); }; r.readAsText(f); }
+document.getElementById('sourceText').addEventListener('input', updateLineStats);
+function updateLineStats() { const t = document.getElementById('sourceText').value; document.getElementById('lineCountInfo').textContent = ${t ? t.split(/\r?\n/).length : 0} ကြောင်း; }
+function clearTempCache() { localStorage.removeItem('cinecraft_saved_parts'); document.getElementById('outputText').value = ''; document.getElementById('progressBar').style.width = '0%'; document.getElementById('progressPercent').textContent = '0%'; }
+function stripTimestamps() { const o = document.getElementById('outputText'); if (o.value) o.value = o.value.split(/\r?\n/).filter(l => !/^\d+$/.test(l.trim()) && !/-->/.test(l)).map(l => l.trim()).filter(Boolean).join(' '); }
+function copyOutput() { const o = document.getElementById('outputText'); if (o.value) { o.select(); document.execCommand('copy'); } }
+function downloadResult(ext) { const c = document.getElementById('outputText').value; if (!c) return alert('စာသား မရှိသေးပါ။'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain;charset=utf-8' })); a.download = ${document.getElementById('projectTitleInput').value.trim() || 'CineCraft_AI'}.${ext}; a.click(); }
+document.getElementById('userApiKeysInput').value = getUserKeys();
+updateKeyBadge();
+const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
+if (Object.keys(savedParts).length > 0) { const keys = Object.keys(savedParts).map(Number).sort((a, b) => a - b); document.getElementById('outputText').value = keys.map(k => savedParts[k]).join('\n\n'); }
 
-        document.getElementById('userApiKeysInput').value = getUserKeys();
-        updateKeyBadge();
-        const savedParts = JSON.parse(localStorage.getItem('cinecraft_saved_parts') || '{}');
-if (Object.keys(savedParts).length > 0) renderCombinedOutput(savedParts);    </script>
-</body>
-</html>
+
+
+<FollowUp>
+`functions/api/tts.js` ဖိုင်အသစ် ထည့်ပြီး `index.html` ကို Commit လုပ်ကြည့်ပါခင်ဗျာ။ ပြီးရင် `cinecraft-ai.pages.dev` ကို Refresh (`F5`) လုပ်ကြည့်တဲ့အခါ-
+
+* **`🔊 အသံနားထောင်မည်`** ခလုတ်ကို နှိပ်ပြီး **▶ အသံဖွင့်မည်** စမ်းကြည့်လို့ မြန်မာအသံ ကြည်ကြည်လင်လင် ကြားရပြီလား
+* စာမျက်နှာတိုင်းရဲ့ ထိပ်က **`← နောက်သို့`** ခလုတ်လေး အဆင်ပြေပြေ အလုပ်လုပ်သွားပြီလား
+</FollowUp>

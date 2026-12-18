@@ -264,7 +264,7 @@
           <div style="font-weight: bold; color: #38bdf8; margin-bottom: 6px;">🆓 Free Plan</div>
           <ul style="font-size: 12px; color: #cbd5e1; padding-left: 16px;">
             <li>တစ်ရက်လျှင် <b>၂ နာရီ (120 မိနစ်)</b> အထိ ထုတ်ခွင့်ရှိသည်</li>
-            <li>Blur Box & Turbo Export သုံးနိုင်သည်</li>
+            <li>Blur Box & Video Export သုံးနိုင်သည်</li>
           </ul>
           <button onclick="closeVipModal()" class="btn btn-dark" style="width: 100%; margin-top: 10px; font-size: 12px;">
             🆓 Free Plan ဖြင့် ဆက်သုံးမည်
@@ -275,7 +275,7 @@
           <div style="font-weight: bold; color: #fbbf24; margin-bottom: 6px;">👑 VIP Premium Plan</div>
           <ul style="font-size: 12px; color: #fef3c7; padding-left: 16px;">
             <li><b>အချိန်အကန့်အသတ်မရှိ (Unlimited)</b> စိတ်ကြိုက်ထုတ်နိုင်သည်</li>
-            <li>Auto Voice Speed & 4x Turbo Video Export</li>
+            <li>Auto Voice Speed & 9:16 / 16:9 Burn-in Subtitles</li>
             <li>1 လစာ — 5,000 MMK / တစ်သက်တာ — 15,000 MMK</li>
           </ul>
         </div>
@@ -311,9 +311,9 @@
       </div>
     </div>
 
-    <!-- Step 1: Video Upload & Manual Blur Box Placement -->
+    <!-- Step 1: Video Upload, Aspect Ratio, Burn-in Subtitle & Blur Box -->
     <div class="card">
-      <h3>1️⃣ Video ဖိုင်ထည့်ပြီး Official စာတန်းထိုးကို Blur Box ဖြင့် ဖုံးအုပ်ပါ</h3>
+      <h3>1️⃣ Video ဖိုင်ထည့်ပြီး အချိုး (9:16 / 16:9) နှင့် Blur Box ချိန်ညှိပါ</h3>
       <div id="uploadZoneBox" class="upload-zone" onclick="if(!document.getElementById('fileInput').disabled) document.getElementById('fileInput').click()">
         <p style="font-size: 16px; font-weight: bold; margin-bottom: 4px;">📁 ဗီဒီယိုဖိုင် (သို့မဟုတ် .SRT) ရွေးချယ်ရန် နှိပ်ပါ</p>
         <p style="font-size: 13px; color: #94a3b8;">MP4, MKV, MOV, MP3, SRT ဖိုင်များ လက်ခံပါသည် (Max 5GB)</p>
@@ -328,6 +328,25 @@
       </div>
 
       <div id="blurControls" class="hidden" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #1e293b;">
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div>
+            <label style="font-size: 13px; color: #94a3b8; display: block; margin-bottom: 5px;">📐 Video အချိုး (Aspect Ratio):</label>
+            <select id="aspectSelect" class="input-box" onchange="updatePlayerAspect()">
+              <option value="original" selected>🎬 မူရင်းအချိုး (Original)</option>
+              <option value="9:16">📱 9:16 (TikTok / Reels / Shorts)</option>
+              <option value="16:9">🖥 16:9 (YouTube Movie Recap)</option>
+              <option value="1:1">🔲 1:1 (Facebook Square)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 13px; color: #94a3b8; display: block; margin-bottom: 5px;">💬 မြန်မာစာတန်းထိုး (Burn-in Subtitle):</label>
+            <select id="burnSubSelect" class="input-box">
+              <option value="yes" selected>✅ Video ထဲတွင် မြန်မာစာတန်းထိုး အသေထည့်မည်</option>
+              <option value="no">❌ စာတန်းထိုး မထည့်ပါ (အသံသီးသန့်)</option>
+            </select>
+          </div>
+        </div>
+
         <div class="flex-row" style="justify-content: space-between;">
           <div class="flex-row">
             <button onclick="toggleBlur()" class="btn btn-dark">🌫 Blur Box ဖွင့် / ပိတ်</button>
@@ -360,7 +379,7 @@
       </ul>
     </div>
 
-    <!-- Step 3: Auto Recap Studio & Turbo Export Button -->
+    <!-- Step 3: Auto Recap Studio & Final Export Button -->
     <div class="card">
       <h3>3️⃣ AI Recap Script ဖန်တီးပြီး Website တွင် စိတ်ကြိုက်စစ်ဆေးပါ</h3>
       <div class="grid-2" style="margin-bottom: 14px;">
@@ -404,10 +423,10 @@
         <div id="scriptOutput" style="max-height: 260px; overflow-y: auto;"></div>
       </div>
 
-      <!-- Single Clean Turbo Export Button -->
+      <!-- Single Clean Main Action Button -->
       <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid #1e293b;">
         <button id="exportBtn" onclick="exportFinalVideo()" class="btn btn-main-export">
-          🎬 Movie Recap ထုတ်မည် (4x Turbo အမြန်စနစ်)
+          🎬 Movie Recap ထုတ်မည်
         </button>
         <div style="text-align: center; margin-top: 8px;">
           <button id="stopBtn" onclick="stopAll()" class="btn btn-red hidden" style="padding: 6px 14px; font-size: 12px;">⏹ လုပ်ဆောင်မှု ရပ်မည်</button>
@@ -433,7 +452,7 @@
   function setControlsLocked(locked) {
     const idsToLock = [
       'voiceSelect', 'rateSelect', 'generateBtn', 'exportBtn',
-      'fileInput', 'cutStart', 'cutEnd', 'blurRange'
+      'fileInput', 'cutStart', 'cutEnd', 'blurRange', 'aspectSelect', 'burnSubSelect'
     ];
     idsToLock.forEach(id => {
       const el = document.getElementById(id);
@@ -599,6 +618,21 @@
     if (storageKey) localStorage.removeItem(storageKey);
     checkScreenState();
   }
+  function updatePlayerAspect() {
+    const ratio = document.getElementById('aspectSelect').value;
+    const wrapper = document.getElementById('playerContainer');
+    if (ratio === '9:16') {
+      wrapper.style.maxWidth = '340px';
+      wrapper.style.margin = '15px auto';
+    } else if (ratio === '1:1') {
+      wrapper.style.maxWidth = '430px';
+      wrapper.style.margin = '15px auto';
+    } else {
+      wrapper.style.maxWidth = '100%';
+      wrapper.style.margin = '15px 0';
+    }
+  }
+
   function initAutoPreviewPlayer() {
     const video = document.getElementById('videoPlayer');
     const subOverlay = document.getElementById('liveSubtitleOverlay');
@@ -836,6 +870,7 @@
     throw new Error(lastError);
   }
 
+  // CORS အသံပျောက်ခြင်း လုံးဝမရှိစေရန် Blob အဖြစ် အရင်ပြောင်းပြီးမှ Audio ဆောက်ခြင်း
   async function fetchMyanmarTTSAudio(text, voice, rate) {
     try {
       const ttsRes = await fetch('/api/ai', {
@@ -844,11 +879,18 @@
       });
       const raw = await ttsRes.text();
       const ttsData = JSON.parse(raw);
-      if (ttsRes.ok && ttsData.audioBase64) return new Audio("data:audio/mp3;base64," + ttsData.audioBase64);
+      if (ttsRes.ok && ttsData.audioBase64) {
+        const bin = atob(ttsData.audioBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Audio(URL.createObjectURL(new Blob([bytes], { type: 'audio/mp3' })));
+      }
     } catch (e) {}
 
     const voiceName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-    return new Audio(buildTTSEndpoint(text, voiceName, rate));
+    const directRes = await fetch(buildTTSEndpoint(text, voiceName, rate));
+    const audioBlob = await directRes.blob();
+    return new Audio(URL.createObjectURL(audioBlob));
   }
 
   function renderEditableScriptList() {
@@ -954,7 +996,41 @@
     stopRemainingCountdown(false);
   }
 
-  // 4x Turbo Fast Video Export (အချိန် ၄ ဆ ပိုမြန်သော အမြန်နှုန်းဖြင့် ထုတ်ယူခြင်း)
+  function drawWrappedSubtitle(ctx, text, canvasW, canvasH) {
+    if (!text) return;
+    const fontSize = Math.max(18, Math.round(canvasH * 0.032));
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.textAlign = 'center';
+
+    const maxW = canvasW * 0.86;
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+
+    const lineH = fontSize * 1.35;
+    const boxH = lines.length * lineH + 16;
+    const boxY = canvasH - boxH - Math.round(canvasH * 0.06);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    ctx.fillRect(canvasW * 0.06, boxY, canvasW * 0.88, boxH);
+
+    ctx.fillStyle = '#facc15';
+    lines.forEach((l, idx) => {
+      ctx.fillText(l, canvasW / 2, boxY + fontSize + (idx * lineH) + 4);
+    });
+  }
+
   async function exportFinalVideo() {
     const video = document.getElementById('videoPlayer');
     if (!video.src || !audioClips.length) return alert("အရင်ဆုံး Auto Transcript & Voice ဖန်တီးပါ။");
@@ -966,24 +1042,28 @@
     video.pause();
     audioClips.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
 
-    const exportSpeed = 4.0; // 4x Turbo Speed
     const vidDur = video.duration || 0;
-    const fastExportEst = Math.max(2, Math.ceil(vidDur / exportSpeed));
-    startRemainingCountdown(fastExportEst, 0);
+    startRemainingCountdown(Math.ceil(vidDur), 0);
 
-    // 720p Smart Resolution Scaling (Render အမြန်ဆုံးဖြစ်စေရန်)
+    const aspect = document.getElementById('aspectSelect').value;
+    const burnSub = document.getElementById('burnSubSelect').value === 'yes';
+    const rawW = video.videoWidth || 1280;
+    const rawH = video.videoHeight || 720;
+
+    let outW = rawW, outH = rawH;
+    if (aspect === '9:16') { outW = 720; outH = 1280; }
+    else if (aspect === '16:9') { outW = 1280; outH = 720; }
+    else if (aspect === '1:1') { outW = 720; outH = 720; }
+
     const canvas = document.getElementById('exportCanvas'), ctx = canvas.getContext('2d');
-    const rawW = video.videoWidth || 1280, rawH = video.videoHeight || 720;
-    const scale = rawW > 1280 ? (1280 / rawW) : 1;
-    canvas.width = Math.round(rawW * scale);
-    canvas.height = Math.round(rawH * scale);
+    canvas.width = outW;
+    canvas.height = outH;
 
-    if (!sharedAudioCtx) sharedAudioCtx = new AudioContext();
+    if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
     const dest = sharedAudioCtx.createMediaStreamDestination();
 
     audioClips.forEach(c => {
-      c.audio.crossOrigin = "anonymous";
       if (!connectedNodes.has(c.audio)) {
         const src = sharedAudioCtx.createMediaElementSource(c.audio);
         src.connect(dest);
@@ -991,19 +1071,22 @@
         connectedNodes.add(c.audio);
       }
     });
-
-    const combined = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+    const combined = new MediaStream([
+      ...canvas.captureStream(30).getVideoTracks(),
+      ...dest.stream.getAudioTracks()
+    ]);
     const chunks = [];
-    mediaRecorder = new MediaRecorder(combined, { mimeType: 'video/webm', videoBitsPerSecond: 2500000 });
+    mediaRecorder = new MediaRecorder(combined, { mimeType: 'video/webm', videoBitsPerSecond: 3000000 });
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
     mediaRecorder.onstop = () => {
       video.playbackRate = 1.0;
       audioClips.forEach(c => { c.audio.playbackRate = c.baseRate || 1.0; });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      a.download = 'CineCraft_Movie_Recap.webm'; a.click();
+      a.download = `CineCraft_Recap_${aspect.replace(':','x')}.webm`;
+      a.click();
       stopRemainingCountdown(true);
-      status.innerText = "✅ 100% Movie Recap ထုတ်ပြီးပါပြီ (4x Turbo စနစ်ဖြင့် အမြန်ဆုံး ထုတ်ပေးပြီးပါပြီ)!";
+      status.innerText = "✅ 100% Movie Recap Video ထုတ်ပြီးပါပြီ (မြန်မာအသံ + စာတန်းထိုး + Blur အပြည့်အစုံ)!";
       setControlsLocked(false);
       isExporting = false;
       document.getElementById('stopBtn').classList.add('hidden');
@@ -1012,25 +1095,51 @@
     const blurBox = document.getElementById('blurBox'), blurVisible = !blurBox.classList.contains('hidden');
     const blurVal = document.getElementById('blurRange').value;
 
+    function drawVideoFitted() {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, outW, outH);
+      const scale = Math.min(outW / rawW, outH / rawH);
+      const dw = rawW * scale, dh = rawH * scale;
+      const dx = (outW - dw) / 2, dy = (outH - dh) / 2;
+      ctx.drawImage(video, dx, dy, dw, dh);
+      return { dx, dy, dw, dh };
+    }
+
     function drawFrame() {
       if (!isExporting || video.paused || video.ended) return;
-      ctx.filter = 'none'; ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.filter = 'none';
+      const { dx, dy, dw, dh } = drawVideoFitted();
+
       if (blurVisible) {
         const rect = blurBox.getBoundingClientRect(), vRect = video.getBoundingClientRect();
-        const sx = canvas.width / vRect.width, sy = canvas.height / vRect.height;
-        ctx.save(); ctx.beginPath();
-        ctx.rect((rect.left - vRect.left) * sx, (rect.top - vRect.top) * sy, rect.width * sx, rect.height * sy);
-        ctx.clip(); ctx.filter = `blur(${blurVal}px)`;
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.restore();
+        const bx = dx + ((rect.left - vRect.left) / vRect.width) * dw;
+        const by = dy + ((rect.top - vRect.top) / vRect.height) * dh;
+        const bw = (rect.width / vRect.width) * dw;
+        const bh = (rect.height / vRect.height) * dh;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.clip();
+        ctx.filter = `blur(${blurVal}px)`;
+        ctx.drawImage(video, dx, dy, dw, dh);
+        ctx.restore();
       }
+
+      if (burnSub) {
+        const t = video.currentTime;
+        const activeSub = recapItems.find(it => t >= it.start && t < it.end);
+        if (activeSub) drawWrappedSubtitle(ctx, activeSub.text, outW, outH);
+      }
+
       requestAnimationFrame(drawFrame);
     }
 
-    status.innerText = "🚀 4x Turbo အမြန်စနစ်ဖြင့် Movie Recap Video ထုတ်နေပါသည်...";
+    status.innerText = `🎬 Movie Recap (${aspect}) မြန်မာအသံ + စာတန်းထိုးဖြင့် ထုတ်နေပါသည်...`;
     mediaRecorder.start();
     video.muted = true;
     video.currentTime = 0;
-    video.playbackRate = exportSpeed;
+    video.playbackRate = 1.0;
     await video.play();
     drawFrame();
 
@@ -1038,18 +1147,16 @@
       if (!isExporting) { clearInterval(exportSyncInterval); return; }
       const t = video.currentTime;
       if (video.duration) {
-        const pct = Math.round((t / video.duration) * 100);
-        const left = Math.ceil((video.duration - t) / exportSpeed);
-        setProgressTimer(pct, left);
+        setProgressTimer(Math.round((t / video.duration) * 100), Math.ceil(video.duration - t));
       }
       audioClips.forEach(c => {
         if (t >= c.start && t < c.end && !c.played) {
           c.played = true;
-          c.audio.playbackRate = Math.min(4.0, (c.baseRate || 1.0) * exportSpeed);
+          c.audio.playbackRate = c.baseRate || 1.0;
           c.audio.play().catch(() => {});
         }
       });
-    }, 80);
+    }, 100);
 
     video.onended = () => {
       clearInterval(exportSyncInterval);

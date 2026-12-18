@@ -2,68 +2,47 @@ export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
-    const apiKey = env.GROQ_API_KEY;
-    if (!apiKey) {
-      return new Response(
-        JSON.stringify({ error: "Server တွင် GROQ_API_KEY မထည့်ရသေးပါ။" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
+    const body = await request.json();
+    const { prompt, model = "gemini-2.5-flash", userApiKey = "" } = body || {};
+
+    if (!prompt) {
+      return new Response(JSON.stringify({ error: "စာသား မပါဝင်ပါ။" }), { status: 400 });
     }
 
-    const incomingForm = await request.formData();
-    const file = incomingForm.get("file");
-    if (!file) {
-      return new Response(
-        JSON.stringify({ error: "Video သို့မဟုတ် Audio ဖိုင် မပါဝင်ပါ။" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
+    const rawKeys = userApiKey.trim();
+    if (!rawKeys) {
+      return new Response(JSON.stringify({ error: "ကျေးဇူးပြု၍ ကိုယ်ပိုင် Gemini API Key အရင်ထည့်ပါ။", code: "NO_KEY" }), { status: 400 });
     }
 
-    const groqForm = new FormData();
-    groqForm.append("file", file, file.name || "audio.wav");
-    groqForm.append("model", "whisper-large-v3-turbo");
-    groqForm.append("response_format", "srt");
+    const keys = rawKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
+    const apiKey = keys[Math.floor(Math.random() * keys.length)];
 
-    const res = await fetch("https://groq.com", {
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+    const url = `https://${host}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const res = await fetch(url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}` },
-      body: groqForm,
-    });
-
-    if (res.status === 429) {
-      const retryAfter = Number(res.headers.get("retry-after") || "20");
-      return new Response(
-        JSON.stringify({
-          error: `အလုပ်များနေပါသည် — ${retryAfter} စက္ကန့် စောင့်ပါ`,
-          retryAfterSec: retryAfter,
-        }),
-        { status: 429, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    if (!res.ok) {
-      return new Response(
-        JSON.stringify({ error: `စာတန်းထိုး ထုတ်ယူ၍ မရပါ (${res.status})။` }),
-        { status: res.status, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    const srtText = await res.text();
-    if (!srtText.trim()) {
-      return new Response(
-        JSON.stringify({ error: "အသံဖိုင်မှ စကားပြောသံ မတွေ့ရှိပါ။" }),
-        { status: 502, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    return new Response(JSON.stringify({ ok: true, srt: srtText }), {
-      status: 200,
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.3 }
+      })
     });
+
+    if (res.status === 400 || res.status === 403) {
+      return new Response(JSON.stringify({ error: "ထည့်သွင်းထားသော API Key မှားယွင်းနေပါသည်။ ပြန်စစ်ပေးပါ။", code: "INVALID_KEY" }), { status: res.status });
+    }
+    if (res.status === 429) {
+      return new Response(JSON.stringify({ error: "API Key အသုံးပြုမှု ပြည့်သွားပါပြီ — ခဏစောင့်ပါ သို့မဟုတ် နောက် Key တစ်ခု ထပ်ထည့်ပါ။", code: "RATE_LIMITED" }), { status: 429 });
+    }
+    if (!res.ok) {
+      return new Response(JSON.stringify({ error: "လုပ်ဆောင်မှု ခေတ္တနှောင့်နှေးနေပါသည်။" }), { status: res.status });
+    }
+
+    const data = await res.json();
+    const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    return new Response(JSON.stringify({ ok: true, text }), { status: 200 });
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: "ချိတ်ဆက်မှု အဆင်မပြေပါ။ ထပ်မံကြိုးစားပါ။" }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: "ချိတ်ဆက်မှု အဆင်မပြေပါ။" }), { status: 500 });
   }
 }

@@ -106,7 +106,7 @@
 
     <div class="card">
       <div class="upload-box" onclick="document.getElementById('videoFile').click()">
-        <p style="font-weight: 700; font-size: 14px;">📁 ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ</p>
+        <p style="font-weight: 700; font-size: 14px;">📁 ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ (အများဆုံး ၃ နာရီ)</p>
         <p id="fileName" style="font-size: 12px; color: #10b981; margin-top: 5px;"></p>
       </div>
       <input id="videoFile" type="file" accept="video/*" onchange="onSelectVideo(event)" class="hidden" />
@@ -186,10 +186,7 @@
     updateScreen();
   }
 
-  function doLogout() {
-    localStorage.removeItem('cc_user');
-    updateScreen();
-  }
+  function doLogout() { localStorage.removeItem('cc_user'); updateScreen(); }
 
   function saveKeyAndEnter() {
     const u = getUser();
@@ -231,7 +228,7 @@
   function onSelectVideo(e) {
     videoFile = e.target.files[0];
     if (!videoFile) return;
-    document.getElementById('fileName').innerText = videoFile.name;
+    document.getElementById('fileName').innerText = `${videoFile.name} (${(videoFile.size / (1024*1024)).toFixed(1)} MB)`;
     const p = document.getElementById('player');
     p.src = URL.createObjectURL(videoFile);
     document.getElementById('videoStage').classList.remove('hidden');
@@ -268,21 +265,48 @@
     return new Blob([view], { type: 'audio/wav' });
   }
 
-  async function extractLowRateAudio(file) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const decoded = await audioCtx.decodeAudioData(await file.arrayBuffer());
-    const dur = Math.min(decoded.duration, 1200), rate = 8000;
-    const offline = new OfflineAudioContext(1, Math.ceil(dur * rate), rate);
-    const src = offline.createBufferSource();
-    src.buffer = decoded; src.connect(offline.destination); src.start(0, 0, dur);
-    const wav = bufferToWav(await offline.startRendering());
-    return await new Promise(r => {
-      const fr = new FileReader();
-      fr.onloadend = () => r(fr.result.split(',')[1]);
-      fr.readAsDataURL(wav);
+  async function recordAudioSegment(file, startSec, endSec) {
+    const hv = document.createElement('video');
+    hv.src = URL.createObjectURL(file);
+    hv.preload = 'auto';
+    await new Promise(r => hv.onloadedmetadata = r);
+
+    hv.currentTime = startSec;
+    await new Promise(r => hv.onseeked = r);
+
+    const stream = hv.captureStream ? hv.captureStream() : hv.mozCaptureStream();
+    const tracks = stream.getAudioTracks();
+    if (!tracks.length) {
+      URL.revokeObjectURL(hv.src); hv.remove();
+      throw new Error("ဗီဒီယိုထဲတွင် အသံလမ်းကြောင်း မပါဝင်ပါ။");
+    }
+
+    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: 'audio/webm', audioBitsPerSecond: 16000 });
+    const chunks = [];
+    return new Promise((resolve, reject) => {
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        URL.revokeObjectURL(hv.src); hv.remove();
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const fr = new FileReader();
+        fr.onloadend = () => resolve({ base64: fr.result.split(',')[1], mimeType: 'audio/webm' });
+        fr.readAsDataURL(blob);
+      };
+      hv.volume = 0.001;
+      hv.playbackRate = 16.0;
+      hv.ontimeupdate = () => {
+        if (hv.currentTime >= endSec && rec.state === 'recording') {
+          hv.pause();
+          rec.stop();
+        }
+      };
+      hv.onended = () => { if (rec.state === 'recording') rec.stop(); };
+      rec.start();
+      hv.play().catch(reject);
     });
   }
   async function fetchSafeTTSBuffer(text, voice) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     const ttsHost = ["tts", "travisvn", "com"].join(".");
     const clean = (text || "").replace(/["'#*]/g, '').trim();
@@ -311,47 +335,84 @@
     return merged;
   }
 
+  async function sendSegmentToGemini(key, segAudio, startOffset, prevContext) {
+    const ctxText = prevContext.length ? `\nရှေ့အပိုင်းမှ ဇာတ်ကြောင်းအဆက်: ${prevContext.join(" / ")}` : "";
+    const prompt = `ဗီဒီယိုအသံအပိုင်း (စတင်ချိန် ${startOffset} စက္ကန့်) ကို နားထောင်ပြီး မြန်မာ Movie Recap ဇာတ်ကြောင်းပြန်စာသားကို JSON Array [{"start": ${startOffset}, "end": ${startOffset + 10}, "text": "မြန်မာစာသား"}] ပုံစံအတိုင်းသာ ပြန်ပေးပါ။ start နှင့် end သည် ${startOffset} စက္ကန့်မှ စတင်တွက်ချက်ထားသော စက္ကန့်အစစ်ဖြစ်ရမည်။${ctxText}`;
+
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+    const cleanKey = encodeURIComponent(key);
+
+    let models = ["models/gemini-3.8-flash", "models/gemini-3.5-flash-lite", "models/gemini-2.5-flash"];
+    try {
+      const listRes = await fetch(`https://${host}/v1beta/models?key=${cleanKey}`);
+      const listData = await listRes.json();
+      if (listRes.ok && Array.isArray(listData.models)) {
+        const active = listData.models
+          .filter(m => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash"))
+          .map(m => m.name);
+        if (active.length > 0) models = active;
+      }
+    } catch (e) {}
+
+    let lastErr = "Gemini API Error";
+    for (const fullModelName of models) {
+      const url = `https://${host}/v1beta/${fullModelName}:generateContent?key=${cleanKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: segAudio.mimeType, data: segAudio.base64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+        return JSON.parse(data.candidates[0].content.parts[0].text);
+      }
+      lastErr = data.error?.message || lastErr;
+    }
+    throw new Error(lastErr);
+  }
+
   async function createRecap() {
     const key = getUserKey();
     if (!key) return updateScreen();
     if (!videoFile) return alert("ဗီဒီယိုဖိုင် အရင်ရွေးပါ။");
 
+    const p = document.getElementById('player');
+    const MAX_VIDEO_SEC = 10800; // အများဆုံး ၃ နာရီ (10,800 စက္ကန့်)
+    if ((p.duration || 0) > MAX_VIDEO_SEC) {
+      return alert("❌ ဗီဒီယိုအရှည်သည် အများဆုံး ၃ နာရီ (3 Hours) အထိသာ လက်ခံပါသည်။");
+    }
+
+    const totalDur = Math.min(p.duration || 60, MAX_VIDEO_SEC);
+    const chunkSec = 600;
+    const totalParts = Math.ceil(totalDur / chunkSec);
+
     const msg = document.getElementById('statusMsg');
-    setBusy(true); startTimer(20);
+    setBusy(true);
+    startTimer(totalParts * 18);
+
     try {
-      msg.innerText = "⚡ အသံဖိုင် ဖတ်ယူနေပါသည်...";
-      const base64Audio = await extractLowRateAudio(videoFile);
+      scriptItems = [];
 
-      msg.innerText = "🤖 AI ဖြင့် မြန်မာ Recap ရေးနေပါသည်...";
-      const prompt = `ဗီဒီယိုအသံကို နားထောင်ပြီး မြန်မာ Movie Recap ဇာတ်ကြောင်းပြန်စာသားကို JSON Array [{"start": 0, "end": 10, "text": "မြန်မာစာသား"}] ပုံစံအတိုင်းသာ ပြန်ပေးပါ။`;
-      const host = ["generativelanguage", "googleapis", "com"].join(".");
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-      let rawJsonText = null, lastErr = "Gemini API Error";
+      for (let i = 0; i < totalParts; i++) {
+        const startSec = i * chunkSec;
+        const endSec = Math.min(totalDur, (i + 1) * chunkSec);
 
-      for (const model of models) {
-        const url = `https://${host}/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'audio/wav', data: base64Audio } }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        });
-        const data = await res.json();
-        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-          rawJsonText = data.candidates[0].content.parts[0].text;
-          break;
-        }
-        lastErr = data.error?.message || lastErr;
+        msg.innerText = `⚡ အပိုင်း (${i + 1}/${totalParts}) အသံဖိုင် ဖြတ်ယူနေပါသည်...`;
+        const segAudio = await recordAudioSegment(videoFile, startSec, endSec);
+
+        msg.innerText = `🤖 အပိုင်း (${i + 1}/${totalParts}) မြန်မာ Recap ရေးနေပါသည်...`;
+        const prevLines = scriptItems.slice(-4).map(x => x.text);
+        const items = await sendSegmentToGemini(key, segAudio, startSec, prevLines);
+        if (Array.isArray(items)) scriptItems.push(...items);
+
+        document.getElementById('scriptWrap').classList.remove('hidden');
+        document.getElementById('scriptList').innerHTML = scriptItems.map((it, idx) =>
+          `<div class="script-line"><span class="time">[${it.start}s-${it.end}s]</span><input class="line-input" value="${it.text.replace(/"/g, '&quot;')}" onchange="scriptItems[${idx}].text=this.value" /></div>`
+        ).join('');
       }
-      if (!rawJsonText) throw new Error(lastErr);
-
-      scriptItems = JSON.parse(rawJsonText);
-      document.getElementById('scriptWrap').classList.remove('hidden');
-      document.getElementById('scriptList').innerHTML = scriptItems.map((it, i) =>
-        `<div class="script-line"><span class="time">[${it.start}s-${it.end}s]</span><input class="line-input" value="${it.text.replace(/"/g, '&quot;')}" onchange="scriptItems[${i}].text=this.value" /></div>`
-      ).join('');
 
       audioBuffers = []; previewClips = [];
       const voice = document.getElementById('voiceSel').value === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';

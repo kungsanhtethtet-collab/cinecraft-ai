@@ -68,7 +68,6 @@
 </head>
 <body>
 <div class="wrap">
-
   <!-- 1. Login Page -->
   <div id="loginView" class="card" style="max-width: 390px; margin: 50px auto; width: 100%;">
     <div class="logo" style="justify-content: center; font-size: 1.4rem;">🎬 CineCraft</div>
@@ -78,7 +77,7 @@
     <button onclick="doLogin()" class="btn btn-green" style="padding: 11px;">ဝင်ရောက်မည် (Login)</button>
   </div>
 
-  <!-- 2. Strict Gemini API Key Gate (မထည့်မချင်း Recap လုပ်မရပါ) -->
+  <!-- 2. Strict Gemini API Key Gate -->
   <div id="keyGateView" class="card hidden" style="max-width: 440px; margin: 50px auto; width: 100%;">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <span id="userEmailLabel" style="font-size: 12px; color: #9ca3af;"></span>
@@ -95,7 +94,7 @@
     </div>
   </div>
 
-  <!-- 3. Main Recap Studio (API Key ရှိမှ ပွင့်မည်) -->
+  <!-- 3. Main Recap Studio -->
   <div id="studioView" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
     <div class="header">
       <div class="logo">🎬 CineCraft</div>
@@ -144,7 +143,7 @@
         <div id="scriptList" class="script-box"></div>
       </div>
 
-      <button id="exportBtn" onclick="exportVideo()" class="btn btn-export">⚡ Video ထုတ်မည် (16x Ultra-Fast .MP4)</button>
+      <button id="exportBtn" onclick="exportVideo()" class="btn btn-export">🎬 Video ထုတ်မည် (.MP4)</button>
     </div>
   </div>
 </div>
@@ -283,6 +282,34 @@
       fr.readAsDataURL(wav);
     });
   }
+  async function fetchSafeTTSBuffer(text, voice) {
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+    const ttsHost = ["tts", "travisvn", "com"].join(".");
+    const clean = (text || "").replace(/["'#*]/g, '').trim();
+    const chunks = clean.match(/.{1,120}(\s|။|$)/g) || [clean];
+    const bufs = [];
+
+    for (const part of chunks) {
+      if (!part.trim()) continue;
+      try {
+        const ttsUrl = `https://${ttsHost}/api/tts?text=${encodeURIComponent(part.trim())}&voice=${voice}&rate=%2B10%25`;
+        const res = await fetch(ttsUrl);
+        if (!res.ok) continue;
+        const ab = await res.arrayBuffer();
+        if (ab.byteLength < 200) continue;
+        bufs.push(await audioCtx.decodeAudioData(ab.slice(0)));
+      } catch (e) {}
+    }
+
+    if (bufs.length === 0) return audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+    if (bufs.length === 1) return bufs[0];
+    const totalLen = bufs.reduce((sum, b) => sum + b.length, 0);
+    const merged = audioCtx.createBuffer(1, totalLen, bufs[0].sampleRate);
+    const out = merged.getChannelData(0);
+    let offset = 0;
+    for (const b of bufs) { out.set(b.getChannelData(0), offset); offset += b.length; }
+    return merged;
+  }
 
   async function createRecap() {
     const key = getUserKey();
@@ -328,15 +355,12 @@
 
       audioBuffers = []; previewClips = [];
       const voice = document.getElementById('voiceSel').value === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-      const ttsHost = ["tts", "travisvn", "com"].join(".");
       for (let i = 0; i < scriptItems.length; i++) {
         msg.innerText = `🎙 မြန်မာအသံ ထုတ်နေသည် (${i + 1}/${scriptItems.length})...`;
-        const ttsUrl = `https://${ttsHost}/api/tts?text=${encodeURIComponent(scriptItems[i].text)}&voice=${voice}&rate=%2B10%25`;
-        const ab = await (await fetch(ttsUrl)).arrayBuffer();
-        const buf = await audioCtx.decodeAudioData(ab.slice(0));
+        const buf = await fetchSafeTTSBuffer(scriptItems[i].text, voice);
         const slot = Math.max(1, scriptItems[i].end - scriptItems[i].start);
         const rate = buf.duration > slot ? Math.min(1.35, buf.duration / slot) : 1.0;
-        const el = new Audio(URL.createObjectURL(new Blob([ab], { type: 'audio/mp3' })));
+        const el = new Audio(URL.createObjectURL(bufferToWav(buf)));
         el.playbackRate = rate;
         audioBuffers.push({ start: scriptItems[i].start, buf, rate });
         previewClips.push({ start: scriptItems[i].start, end: scriptItems[i].end, el, played: false });
@@ -347,7 +371,9 @@
     } catch (err) {
       stopTimer(false);
       msg.innerText = "❌ " + err.message;
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
   async function exportVideo() {
     if (!getUserKey()) return updateScreen();
@@ -362,7 +388,7 @@
     const speed = 16.0;
     const dur = p.duration || 10;
     startTimer(Math.max(1, Math.ceil(dur / speed)));
-    msg.innerText = "⚡ 16x Ultra-Turbo စနစ်ဖြင့် အမြန်ဆုံး Video ထုတ်နေပါသည်...";
+    msg.innerText = "🎬 Video ထုတ်နေပါသည်...";
 
     if (audioCtx.state === 'suspended') await audioCtx.resume();
     const outDur = Math.max(0.5, dur / speed);
@@ -404,10 +430,10 @@
       p.volume = 1.0;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
-      a.download = `CineCraft_Turbo_Recap.${ext}`;
+      a.download = `CineCraft_Recap.${ext}`;
       a.click();
       stopTimer(true);
-      msg.innerText = `✅ စက္ကန့်ပိုင်းအတွင်း Movie Recap (.${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ!`;
+      msg.innerText = `✅ Movie Recap (.${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ!`;
       setBusy(false);
     };
 

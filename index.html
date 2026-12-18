@@ -6,216 +6,46 @@
   <title>CineCraft AI - Movie Recap Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0b0f19;
-      color: #f1f5f9;
-      font-family: system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-      padding: 16px;
-    }
+    body { background: #0b0f19; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; padding: 16px; }
     .container { max-width: 820px; margin: 0 auto; }
     .hidden { display: none !important; }
-    .card {
-      background: #131b2e;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-    }
-    .header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #1e293b;
-    }
-    h1 { font-size: 1.35rem; color: #fff; }
-    h2 { font-size: 1.25rem; margin-bottom: 10px; text-align: center; }
-    h3 { font-size: 1rem; margin-bottom: 10px; color: #e2e8f0; }
-    .input-box {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-    }
+    .card { background: #131b2e; border: 1px solid #1e293b; border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #1e293b; }
+    h1 { font-size: 1.3rem; color: #fff; }
+    h2 { font-size: 1.2rem; margin-bottom: 10px; text-align: center; }
+    h3 { font-size: 0.98rem; margin-bottom: 10px; color: #e2e8f0; }
+    .input-box { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 14px; outline: none; }
     .input-box:focus { border-color: #3b82f6; }
-    .btn {
-      background: #3b82f6;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-decoration: none;
-    }
+    .btn { background: #3b82f6; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
     .btn:hover { background: #2563eb; }
     .btn:disabled, select:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     .btn-green { background: #10b981; }
     .btn-red { background: #ef4444; }
     .btn-gold { background: #f59e0b; color: #0b0f19; font-weight: bold; }
     .btn-dark { background: #334155; }
-    .btn-export {
-      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-      font-size: 15px;
-      padding: 14px 20px;
-      width: 100%;
-    }
-    .badge-free {
-      background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8;
-      padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;
-    }
-    .badge-vip {
-      background: #f59e0b; color: #0b0f19; border: none;
-      padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;
-    }
+    .btn-export { background: linear-gradient(135deg, #8b5cf6, #6d28d9); font-size: 15px; padding: 14px 20px; width: 100%; }
+    .badge-free { background: #0f172a; color: #38bdf8; border: 1px solid #38bdf8; padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .badge-vip { background: #f59e0b; color: #0b0f19; border: none; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .flex-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .upload-zone {
-      border: 2px dashed #3b82f6;
-      background: #0f172a;
-      border-radius: 10px;
-      padding: 22px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .player-wrapper {
-      position: relative;
-      background: #000;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-top: 12px;
-    }
-    video {
-      width: 100%;
-      max-height: 400px;
-      display: block;
-      cursor: pointer;
-      transform-origin: center center;
-      transition: transform 0.1s ease-out;
-    }
-    #zoomHud {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #3b82f6;
-      padding: 6px 10px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 20;
-      font-size: 12px;
-    }
-    #cropBox {
-      position: absolute;
-      top: 8%;
-      left: 8%;
-      width: 84%;
-      height: 84%;
-      border: 2px solid #10b981;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
-      cursor: move;
-      resize: both;
-      overflow: hidden;
-      z-index: 8;
-      user-select: none;
-    }
-    .crop-label {
-      position: absolute;
-      top: 4px;
-      left: 6px;
-      background: #10b981;
-      color: #0b0f19;
-      font-size: 11px;
-      font-weight: bold;
-      padding: 2px 6px;
-      border-radius: 4px;
-      pointer-events: none;
-    }
-    #blurBox {
-      position: absolute;
-      bottom: 20px;
-      left: 10%;
-      width: 80%;
-      height: 50px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 2px dashed #38bdf8;
-      cursor: move;
-      resize: both;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: #bae6fd;
-      z-index: 10;
-      user-select: none;
-    }
-    #liveSubtitleOverlay {
-      position: absolute;
-      bottom: 78px;
-      left: 8%;
-      width: 84%;
-      text-align: center;
-      background: rgba(0, 0, 0, 0.75);
-      color: #facc15;
-      font-weight: bold;
-      font-size: 14px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      z-index: 12;
-      pointer-events: none;
-    }
-    .script-item {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      padding: 8px 10px;
-      border-radius: 6px;
-      margin-bottom: 6px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .upload-zone { border: 2px dashed #3b82f6; background: #0f172a; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; }
+    .player-wrapper { position: relative; background: #000; border-radius: 8px; overflow: hidden; margin-top: 12px; touch-action: none; }
+    video { width: 100%; max-height: 420px; display: block; transform-origin: center center; }
+    #cropBox { position: absolute; top: 5%; left: 5%; width: 90%; height: 90%; border: 2px solid #10b981; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58); cursor: move; z-index: 8; user-select: none; }
+    .crop-handle { position: absolute; width: 16px; height: 16px; background: #10b981; border: 2px solid #fff; border-radius: 50%; z-index: 9; }
+    .ch-nw { top: -8px; left: -8px; cursor: nwse-resize; }
+    .ch-ne { top: -8px; right: -8px; cursor: nesw-resize; }
+    .ch-sw { bottom: -8px; left: -8px; cursor: nesw-resize; }
+    .ch-se { bottom: -8px; right: -8px; cursor: nwse-resize; }
+    #blurBox { position: absolute; bottom: 20px; left: 10%; width: 80%; height: 48px; background: rgba(15, 23, 42, 0.85); border: 2px dashed #38bdf8; cursor: move; resize: both; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #bae6fd; z-index: 10; user-select: none; }
+    #liveSubtitleOverlay { position: absolute; bottom: 76px; left: 8%; width: 84%; text-align: center; background: rgba(0, 0, 0, 0.78); color: #facc15; font-weight: bold; font-size: 14px; padding: 5px 10px; border-radius: 6px; z-index: 12; pointer-events: none; }
+    .script-item { background: #0f172a; border: 1px solid #1e293b; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
     .time-badge { color: #38bdf8; font-family: monospace; font-weight: bold; font-size: 12px; white-space: nowrap; }
-    .script-edit-input {
-      flex: 1; background: transparent; border: none; color: #f1f5f9; font-size: 13px; padding: 3px;
-    }
+    .script-edit-input { flex: 1; background: transparent; border: none; color: #f1f5f9; font-size: 13px; padding: 3px; }
     .script-edit-input:focus { background: #1e293b; outline: none; border-radius: 4px; }
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-top: 10px;
-      font-size: 13px;
-    }
-    .timer-pill {
-      background: #1e293b; color: #fbbf24; font-family: monospace; font-weight: bold;
-      padding: 3px 8px; border-radius: 6px; font-size: 12px;
-    }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px;
-    }
+    .status-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #0f172a; border: 1px solid #1e293b; padding: 8px 12px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+    .timer-pill { background: #1e293b; color: #fbbf24; font-family: monospace; font-weight: bold; padding: 3px 8px; border-radius: 6px; font-size: 12px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
     .plan-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
     .progress-track { width: 100%; height: 8px; background: #1e293b; border-radius: 4px; overflow: hidden; margin: 6px 0; }
     .progress-fill { height: 100%; background: #3b82f6; width: 0%; }
@@ -261,14 +91,8 @@
         <p id="modalRemainingText" style="font-size: 12px; color: #94a3b8;"></p>
       </div>
       <div class="grid-2" style="margin-bottom: 10px; font-size: 12px;">
-        <div class="plan-box">
-          <b style="color: #38bdf8;">🆓 Free Plan</b>
-          <p style="color: #cbd5e1; margin-top: 4px;">တစ်ရက် ၂ နာရီစာ အခမဲ့ ထုတ်နိုင်သည်။</p>
-        </div>
-        <div class="plan-box" style="border-color: #f59e0b;">
-          <b style="color: #fbbf24;">👑 VIP Unlimited</b>
-          <p style="color: #fef3c7; margin-top: 4px;">အကန့်အသတ်မရှိ (5,000 MMK / လ)</p>
-        </div>
+        <div class="plan-box"><b style="color: #38bdf8;">🆓 Free Plan</b><p style="color: #cbd5e1; margin-top: 4px;">တစ်ရက် ၂ နာရီစာ အခမဲ့ ထုတ်နိုင်သည်။</p></div>
+        <div class="plan-box" style="border-color: #f59e0b;"><b style="color: #fbbf24;">👑 VIP Unlimited</b><p style="color: #fef3c7; margin-top: 4px;">အကန့်အသတ်မရှိ (5,000 MMK / လ)</p></div>
       </div>
       <div class="plan-box" style="font-size: 13px;">
         <p>💳 <b>KPay / WavePay:</b> <span style="color: #38bdf8;">09-XXXXXXXXX</span></p>
@@ -295,61 +119,51 @@
       </div>
     </div>
 
-    <!-- Video, Click-to-Zoom, Crop & Blur Card -->
+    <!-- Video, Corner-Drag Crop & Blur Card -->
     <div class="card">
       <div id="uploadZoneBox" class="upload-zone" onclick="if(!document.getElementById('fileInput').disabled) document.getElementById('fileInput').click()">
-        <p style="font-size: 15px; font-weight: bold;">📁 ဗီဒီယိုဖိုင် (သို့မဟုတ် .SRT) ရွေးချယ်ရန် နှိပ်ပါ</p>
+        <p style="font-size: 15px; font-weight: bold;">📁 ဗီဒီယိုဖိုင်ထည့်ရန် နှိပ်ပါ (ထည့်လိုက်တာနဲ့ Auto ဘာသာပြန် + AI အသံ ပြောပေးပါမည်)</p>
         <p id="fileNameDisplay" style="color: #38bdf8; font-size: 13px; margin-top: 6px;"></p>
       </div>
       <input id="fileInput" type="file" accept="video/*,audio/*,.srt" onchange="handleFile(event)" class="hidden" />
 
       <div id="playerContainer" class="player-wrapper hidden">
-        <video id="videoPlayer" controls onclick="showZoomHudOnClick()"></video>
-
-        <!-- Video ပေါ် နှိပ်လျှင် ပေါ်လာမည့် အကြီးအသေး ချုံ့ချဲ့ Zoom Bar -->
-        <div id="zoomHud" class="hidden">
-          <span>🔍 Zoom:</span>
-          <input type="range" id="zoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateVideoZoom(this.value)" style="width: 90px;" />
-          <span id="zoomValText" style="color: #38bdf8; font-weight: bold;">1.0x</span>
-          <button onclick="resetVideoZoom()" class="btn btn-dark" style="padding: 2px 6px; font-size: 11px;">Reset</button>
-          <button onclick="document.getElementById('zoomHud').classList.add('hidden')" class="btn btn-red" style="padding: 2px 6px; font-size: 11px;">✕</button>
+        <video id="videoPlayer" controls></video>
+        <div id="cropBox" class="hidden">
+          <div class="crop-handle ch-nw" data-dir="nw"></div>
+          <div class="crop-handle ch-ne" data-dir="ne"></div>
+          <div class="crop-handle ch-sw" data-dir="sw"></div>
+          <div class="crop-handle ch-se" data-dir="se"></div>
         </div>
-
-        <!-- Crop ခလုတ်နှိပ်မှ ပေါ်လာမည့် Crop Box -->
-        <div id="cropBox" class="hidden"><span class="crop-label">✂ ဖိဆွဲရွှေ့ပါ / ထောင့်မှ Crop ချဲ့ပါ</span></div>
         <div id="liveSubtitleOverlay" class="hidden"></div>
         <div id="blurBox">🌫 စာတန်းထိုးပေါ် ဖိဆွဲအုပ်ပါ</div>
       </div>
 
       <div id="blurControls" class="hidden" style="margin-top: 12px;">
-        <div class="grid-2" style="margin-bottom: 10px;">
-          <select id="aspectSelect" class="input-box" onchange="updatePlayerAspect()">
-            <option value="original" selected>📐 မူရင်းအချိုး (Original)</option>
-            <option value="9:16">📱 9:16 (TikTok / Reels)</option>
-            <option value="16:9">🖥 16:9 (YouTube Recap)</option>
-            <option value="1:1">🔲 1:1 (Facebook)</option>
-          </select>
-          <select id="burnSubSelect" class="input-box">
-            <option value="yes" selected>💬 Video ထဲ မြန်မာစာတန်းထိုး ထည့်မည်</option>
-            <option value="no">🔇 စာတန်းထိုး မထည့်ပါ</option>
-          </select>
+        <div class="flex-row" style="margin-bottom: 10px;">
+          <span style="font-size: 12px; color: #94a3b8;">📐 Video ထောင့်မှ ဆွဲ Crop ရန် အချိုးရွေးပါ:</span>
+          <button onclick="applyAspectCrop('free')" class="btn btn-green" style="padding: 5px 10px; font-size: 12px;">✂ Free Crop</button>
+          <button onclick="applyAspectCrop('9:16')" class="btn btn-dark" style="padding: 5px 10px; font-size: 12px;">📱 9:16</button>
+          <button onclick="applyAspectCrop('16:9')" class="btn btn-dark" style="padding: 5px 10px; font-size: 12px;">🖥 16:9</button>
+          <button onclick="applyAspectCrop('1:1')" class="btn btn-dark" style="padding: 5px 10px; font-size: 12px;">🔲 1:1</button>
+          <button onclick="resetCrop()" class="btn btn-dark" style="padding: 5px 10px; font-size: 12px;">↺ မူရင်း</button>
         </div>
         <div class="flex-row" style="justify-content: space-between;">
           <div class="flex-row">
-            <button onclick="toggleCrop()" class="btn btn-green">✂ Crop ဖွင့်/ပိတ်</button>
-            <button onclick="showZoomHudOnClick()" class="btn">🔍 အကြီး/အသေး ချဲ့ရန်</button>
-            <button onclick="toggleBlur()" class="btn btn-dark">🌫 စာတန်းဖုံး Box</button>
+            <button onclick="toggleBlur()" class="btn btn-dark" style="padding: 6px 10px; font-size: 12px;">🌫 စာတန်းဖုံး Box</button>
+            <select id="burnSubSelect" class="input-box" style="width: auto; padding: 6px 10px; font-size: 12px;">
+              <option value="yes" selected>💬 မြန်မာစာတန်းထိုး ထည့်မည်</option>
+              <option value="no">🔇 စာတန်းထိုး မထည့်ပါ</option>
+            </select>
           </div>
-          <label style="font-size: 13px; color: #38bdf8; cursor: pointer;">
-            <input type="checkbox" id="autoSyncPreviewCheck" checked /> 🤖 Play နှိပ်လျှင် မြန်မာအသံ Auto ဖွင့်မည်
-          </label>
+          <label style="font-size: 12px; color: #38bdf8;">🔍 Zoom: <input type="range" id="zoomRange" min="1" max="2.5" step="0.05" value="1" oninput="updateVideoZoom(this.value)" style="width: 80px; vertical-align: middle;" /></label>
         </div>
       </div>
     </div>
 
     <!-- AI & Export Card -->
     <div class="card">
-      <div class="grid-2" style="margin-bottom: 12px;">
+      <div class="grid-2" style="margin-bottom: 10px;">
         <select id="voiceSelect" class="input-box">
           <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
           <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
@@ -362,12 +176,12 @@
         </select>
       </div>
 
-      <button id="generateBtn" onclick="generateRecap()" class="btn" style="width: 100%; font-size: 15px; padding: 12px;">
-        ✨ Auto Transcript & Voice ဖန်တီးမည်
+      <button id="generateBtn" onclick="generateRecap()" class="btn" style="width: 100%; font-size: 14px; padding: 11px;">
+        🔄 Auto Transcript & AI Voice ပြန်ထုတ်မည်
       </button>
 
       <div class="status-bar">
-        <span id="statusText" style="color: #38bdf8;">အဆင်သင့်ဖြစ်ပါပြီ (Video ပေါ် နှိပ်ပြီး အကြီး/အသေး ချဲ့နိုင်ပါသည်)</span>
+        <span id="statusText" style="color: #38bdf8;">အဆင်သင့်ဖြစ်ပါပြီ (ဗီဒီယိုထည့်လိုက်တာနဲ့ Auto အလုပ်လုပ်ပါမည်)</span>
         <span id="liveTimer" class="timer-pill">⏱ 0% | 00:00</span>
       </div>
 
@@ -379,11 +193,11 @@
             <button onclick="downloadSRT()" class="btn btn-dark" style="padding: 4px 8px; font-size: 12px;">📝 .SRT</button>
           </div>
         </div>
-        <div id="scriptOutput" style="max-height: 220px; overflow-y: auto;"></div>
+        <div id="scriptOutput" style="max-height: 200px; overflow-y: auto;"></div>
       </div>
 
       <div style="margin-top: 14px;">
-        <button id="exportBtn" onclick="exportFinalVideo()" class="btn btn-export">🎬 Movie Recap ထုတ်မည်</button>
+        <button id="exportBtn" onclick="exportFinalVideo()" class="btn btn-export">🎬 Movie Recap ထုတ်မည် (4x Fast + အသံအပြည့်အစုံ)</button>
         <div style="text-align: center; margin-top: 8px;">
           <button id="stopBtn" onclick="stopAll()" class="btn btn-red hidden" style="padding: 5px 12px; font-size: 12px;">⏹ ရပ်မည်</button>
         </div>
@@ -393,18 +207,16 @@
 </div>
 <canvas id="exportCanvas" class="hidden"></canvas>
 <script>
-  let selectedFile = null, recapItems = [], audioClips = [], activeObjectUrls = [];
+  let selectedFile = null, recapItems = [], audioBuffers = [], previewAudioEls = [], activeObjectUrls = [];
   let isExporting = false, mediaRecorder = null, sharedAudioCtx = null;
-  const connectedNodes = new WeakSet();
   let countdownInterval = null, remainingSeconds = 0, currentPercent = 0;
-
-  let videoZoom = 1.0, videoPanX = 0, videoPanY = 0;
+  let videoZoom = 1.0, selectedAspectLabel = 'original';
 
   const VALID_VIP_KEYS = ["CINECRAFT-VIP-2026", "VIP-PRO-8888", "BETTER-VIP-9999"];
   const FREE_DAILY_LIMIT_SEC = 7200;
 
   function setControlsLocked(locked) {
-    ['voiceSelect', 'rateSelect', 'generateBtn', 'exportBtn', 'fileInput', 'aspectSelect', 'burnSubSelect', 'zoomRange'].forEach(id => {
+    ['voiceSelect', 'rateSelect', 'generateBtn', 'exportBtn', 'fileInput', 'burnSubSelect', 'zoomRange'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.disabled = locked;
     });
@@ -515,9 +327,8 @@
 
   window.onload = () => {
     checkScreenState();
-    makeDraggable(document.getElementById('blurBox'));
-    makeDraggable(document.getElementById('cropBox'));
-    initVideoPan();
+    initCornerCropper();
+    makeBlurDraggable(document.getElementById('blurBox'));
     initAutoPreviewPlayer();
   };
 
@@ -538,131 +349,139 @@
     if (u) localStorage.removeItem('cc_gemini_key_' + u.toLowerCase());
     checkScreenState();
   }
-  function updatePlayerAspect() {
-    const r = document.getElementById('aspectSelect').value, w = document.getElementById('playerContainer');
-    w.style.maxWidth = r === '9:16' ? '320px' : (r === '1:1' ? '400px' : '100%');
-    w.style.margin = r === 'original' ? '12px 0' : '12px auto';
-  }
-
-  // Video ကို Click နှိပ်လိုက်ရင် အကြီး/အသေး ချဲ့ရန် Zoom Bar ဖွင့်ပေးခြင်း
-  function showZoomHudOnClick() {
-    document.getElementById('zoomHud').classList.remove('hidden');
-  }
-
-  function applyVideoTransform() {
-    const v = document.getElementById('videoPlayer');
-    v.style.transform = `translate(${videoPanX}px, ${videoPanY}px) scale(${videoZoom})`;
-  }
-
   function updateVideoZoom(val) {
     videoZoom = parseFloat(val);
-    document.getElementById('zoomValText').innerText = videoZoom.toFixed(1) + 'x';
-    if (videoZoom <= 1.0) { videoPanX = 0; videoPanY = 0; }
-    applyVideoTransform();
+    document.getElementById('videoPlayer').style.transform = `scale(${videoZoom})`;
   }
 
-  function resetVideoZoom() {
-    videoZoom = 1.0; videoPanX = 0; videoPanY = 0;
-    document.getElementById('zoomRange').value = 1;
-    document.getElementById('zoomValText').innerText = '1.0x';
-    applyVideoTransform();
-  }
-
-  // Zoom ချဲ့ထားချိန် Video ကို ဖိဆွဲရွှေ့နိုင်ခြင်း
-  function initVideoPan() {
-    const v = document.getElementById('videoPlayer');
-    let panning = false, sx = 0, sy = 0;
-    v.addEventListener('mousedown', e => {
-      if (videoZoom <= 1.0) return;
-      panning = true; sx = e.clientX - videoPanX; sy = e.clientY - videoPanY;
-    });
-    window.addEventListener('mousemove', e => {
-      if (!panning) return;
-      videoPanX = e.clientX - sx; videoPanY = e.clientY - sy;
-      applyVideoTransform();
-    });
-    window.addEventListener('mouseup', () => panning = false);
-  }
-
-  // Crop ခလုတ် နှိပ်လိုက်ရင် Crop Box ဖွင့်/ပိတ် လုပ်ခြင်း
-  function toggleCrop() {
+  function applyAspectCrop(ratio) {
+    selectedAspectLabel = ratio;
     const cropBox = document.getElementById('cropBox');
-    cropBox.classList.toggle('hidden');
-    if (!cropBox.classList.contains('hidden')) {
-      document.getElementById('statusText').innerText = "✂ Crop Box ဖွင့်ပြီးပါပြီ (အစိမ်းရောင်ဘောင်ကို ဖိဆွဲပြီး ဖြတ်ယူနိုင်ပါသည်)";
+    const wrap = document.getElementById('playerContainer');
+    cropBox.classList.remove('hidden');
+
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H) return;
+
+    let cw = W * 0.9, ch = H * 0.9;
+    if (ratio === '9:16') {
+      ch = H * 0.92;
+      cw = Math.min(W * 0.95, ch * (9 / 16));
+    } else if (ratio === '16:9') {
+      cw = W * 0.92;
+      ch = Math.min(H * 0.95, cw * (9 / 16));
+    } else if (ratio === '1:1') {
+      const s = Math.min(W, H) * 0.85;
+      cw = s; ch = s;
     }
+
+    cropBox.style.width = cw + 'px';
+    cropBox.style.height = ch + 'px';
+    cropBox.style.left = ((W - cw) / 2) + 'px';
+    cropBox.style.top = ((H - ch) / 2) + 'px';
   }
 
-  function toggleBlur() {
-    document.getElementById('blurBox').classList.toggle('hidden');
+  function resetCrop() {
+    selectedAspectLabel = 'original';
+    document.getElementById('cropBox').classList.add('hidden');
   }
 
-  function makeDraggable(el) {
+  // Video ထောင့် ၄ ထောင့်မှ ဆွဲ Crop လုပ်နိုင်သည့် စနစ် (Mouse + Touch Support)
+  function initCornerCropper() {
+    const box = document.getElementById('cropBox');
+    const wrap = document.getElementById('playerContainer');
+    let mode = null, dir = '', startX = 0, startY = 0, startL = 0, startT = 0, startW = 0, startH = 0;
+
+    const onStart = (cx, cy, target) => {
+      if (target.classList.contains('crop-handle')) {
+        mode = 'resize';
+        dir = target.dataset.dir;
+      } else {
+        mode = 'move';
+      }
+      startX = cx; startY = cy;
+      startL = box.offsetLeft; startT = box.offsetTop;
+      startW = box.offsetWidth; startH = box.offsetHeight;
+    };
+
+    const onMove = (cx, cy) => {
+      if (!mode) return;
+      const dx = cx - startX, dy = cy - startY;
+      const maxW = wrap.clientWidth, maxH = wrap.clientHeight;
+
+      if (mode === 'move') {
+        const nl = Math.max(0, Math.min(maxW - startW, startL + dx));
+        const nt = Math.max(0, Math.min(maxH - startH, startT + dy));
+        box.style.left = nl + 'px'; box.style.top = nt + 'px';
+      } else {
+        let nl = startL, nt = startT, nw = startW, nh = startH;
+        if (dir.includes('e')) nw = Math.max(60, Math.min(maxW - startL, startW + dx));
+        if (dir.includes('s')) nh = Math.max(60, Math.min(maxH - startT, startH + dy));
+        if (dir.includes('w')) {
+          const possibleW = startW - dx;
+          if (possibleW >= 60 && startL + dx >= 0) { nl = startL + dx; nw = possibleW; }
+        }
+        if (dir.includes('n')) {
+          const possibleH = startH - dy;
+          if (possibleH >= 60 && startT + dy >= 0) { nt = startT + dy; nh = possibleH; }
+        }
+        box.style.left = nl + 'px'; box.style.top = nt + 'px';
+        box.style.width = nw + 'px'; box.style.height = nh + 'px';
+      }
+    };
+
+    box.addEventListener('mousedown', e => { e.stopPropagation(); onStart(e.clientX, e.clientY, e.target); });
+    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => mode = null);
+
+    box.addEventListener('touchstart', e => { const t = e.touches[0]; onStart(t.clientX, t.clientY, e.target); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (mode) { const t = e.touches[0]; onMove(t.clientX, t.clientY); } }, { passive: true });
+    window.addEventListener('touchend', () => mode = null);
+  }
+
+  function toggleBlur() { document.getElementById('blurBox').classList.toggle('hidden'); }
+  function makeBlurDraggable(el) {
     let drag = false, ox = 0, oy = 0;
-    const startDrag = (clientX, clientY, e) => {
-      const rect = el.getBoundingClientRect();
-      if (clientX > rect.right - 22 && clientY > rect.bottom - 22) return;
-      drag = true;
-      ox = clientX - el.offsetLeft;
-      oy = clientY - el.offsetTop;
-      if (e) e.stopPropagation();
-    };
-    const moveDrag = (clientX, clientY) => {
-      if (!drag) return;
-      el.style.left = Math.max(0, clientX - ox) + 'px';
-      el.style.top = Math.max(0, clientY - oy) + 'px';
-      el.style.bottom = 'auto';
-    };
-    el.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY, e));
-    window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+    el.addEventListener('mousedown', e => {
+      const r = el.getBoundingClientRect();
+      if (e.clientX > r.right - 20 && e.clientY > r.bottom - 20) return;
+      drag = true; ox = e.clientX - el.offsetLeft; oy = e.clientY - el.offsetTop;
+    });
+    window.addEventListener('mousemove', e => { if (drag) { el.style.left = (e.clientX - ox) + 'px'; el.style.top = (e.clientY - oy) + 'px'; el.style.bottom = 'auto'; } });
     window.addEventListener('mouseup', () => drag = false);
-
-    el.addEventListener('touchstart', e => {
-      const t = e.touches[0];
-      startDrag(t.clientX, t.clientY, e);
-    }, { passive: true });
-    window.addEventListener('touchmove', e => {
-      if (!drag) return;
-      const t = e.touches[0];
-      moveDrag(t.clientX, t.clientY);
-    }, { passive: true });
-    window.addEventListener('touchend', () => drag = false);
   }
 
   function initAutoPreviewPlayer() {
     const v = document.getElementById('videoPlayer'), sub = document.getElementById('liveSubtitleOverlay');
-    v.addEventListener('play', () => { if (!isExporting && document.getElementById('autoSyncPreviewCheck').checked && audioClips.length) v.muted = true; });
-    v.addEventListener('seeked', () => { if (!isExporting) audioClips.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; }); });
-    v.addEventListener('pause', () => { if (!isExporting) audioClips.forEach(c => c.audio.pause()); });
+    v.addEventListener('play', () => { if (!isExporting && previewAudioEls.length) v.muted = true; });
+    v.addEventListener('seeked', () => { if (!isExporting) previewAudioEls.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; }); });
+    v.addEventListener('pause', () => { if (!isExporting) previewAudioEls.forEach(c => c.audio.pause()); });
     v.addEventListener('timeupdate', () => {
-      if (isExporting) return;
-      if (!document.getElementById('autoSyncPreviewCheck').checked || !audioClips.length) { sub.classList.add('hidden'); return; }
+      if (isExporting || !previewAudioEls.length) { sub.classList.add('hidden'); return; }
       const t = v.currentTime, active = recapItems.find(it => t >= it.start && t < it.end);
       if (active) { sub.innerText = active.text; sub.classList.remove('hidden'); } else sub.classList.add('hidden');
-      if (!v.paused) audioClips.forEach(c => { if (t >= c.start && t < c.end && !c.played) { c.played = true; c.audio.playbackRate = c.baseRate || 1.0; c.audio.play().catch(()=>{}); } });
+      if (!v.paused) previewAudioEls.forEach(c => { if (t >= c.start && t < c.end && !c.played) { c.played = true; c.audio.playbackRate = c.baseRate || 1.0; c.audio.play().catch(()=>{}); } });
     });
   }
 
+  // Video ထည့်လိုက်တာနဲ့ Auto Transcript + Translate + AI Voice တန်းစတင်ခြင်း
   function handleFile(e) {
     selectedFile = e.target.files[0];
     if (!selectedFile) return;
-    resetVideoZoom();
     const v = document.getElementById('videoPlayer');
     if (selectedFile.name.endsWith('.srt')) {
       document.getElementById('fileNameDisplay').innerText = `📄 ${selectedFile.name}`;
-      setProgressTimer(0, 15);
+      generateRecap(true);
     } else {
       v.src = URL.createObjectURL(selectedFile);
       document.getElementById('playerContainer').classList.remove('hidden');
       document.getElementById('blurControls').classList.remove('hidden');
+      document.getElementById('fileNameDisplay').innerText = `🎬 ${selectedFile.name} — Auto ဘာသာပြန်နှင့် AI အသံ စတင်နေပါသည်...`;
       v.onloadedmetadata = () => {
-        const est = Math.ceil(Math.min(v.duration || 60, 1800) / 16) + 15;
-        document.getElementById('fileNameDisplay').innerText = `🎬 ${selectedFile.name} (~${formatMMSS(est)})`;
-        setProgressTimer(0, est);
+        generateRecap(true); // ဖိုင်တင်ပြီးတာနဲ့ အလိုအလျောက် စတင်ပြီး AI အသံ တန်းပြောပြမည်
       };
     }
   }
-
   async function extractCompressedAudio(file) {
     if (file.name.endsWith('.srt')) return { text: await file.text() };
     const status = document.getElementById('statusText');
@@ -690,7 +509,7 @@
       hv.ontimeupdate = () => {
         const ratio = Math.min(1, hv.currentTime / maxDur);
         setProgressTimer(Math.round(ratio * 45), Math.ceil((maxDur - hv.currentTime) / speed) + 12);
-        status.innerText = `⚡ အသံချုံ့နေပါသည် (${Math.round(ratio * 100)}%)...`;
+        status.innerText = `⚡ အသံဖိုင် ဖတ်ယူနေပါသည် (${Math.round(ratio * 100)}%)...`;
         if (hv.currentTime >= maxDur && rec.state === "recording") rec.stop();
       };
       rec.start(); hv.play().catch(rej);
@@ -699,7 +518,7 @@
   }
 
   async function callGeminiRecapAPI(apiKey, payload) {
-    const prompt = `မြန်မာ Movie Recap Script ကို JSON Array [{"start": 0, "end": 12, "rate": "+10%", "text": "မြန်မာစာသား"}] ပုံစံအတိုင်းသာ ပြန်ပေးပါ။`;
+    const prompt = `ပူးတွဲပါ အသံဖိုင် (သို့မဟုတ် Subtitle) ကို နားထောင်ဖတ်ရှုပြီး ဆွဲဆောင်မှုရှိသော မြန်မာ Movie Recap Script ကို JSON Array [{"start": 0, "end": 12, "rate": "+10%", "text": "မြန်မာလို ပြောမည့်စာသား"}] ပုံစံအတိုင်းသာ တိတိကျကျ ပြန်ပေးပါ။`;
     let parts = [{ text: prompt }];
     if (payload.fileData) parts.push({ inline_data: { mime_type: payload.mimeType, data: payload.fileData } });
     if (payload.text) parts.push({ text: payload.text });
@@ -713,18 +532,26 @@
     throw new Error("Gemini API Key စစ်ဆေးပါ။");
   }
 
-  async function fetchMyanmarTTSAudio(text, voice, rate) {
+  // TTS အသံကို ArrayBuffer ရော Blob ပါ ယူပြီး Video Export တွင် 100% အသံထွက်စေရန် ပြင်ဆင်ခြင်း
+  async function fetchMyanmarTTSBuffer(text, voice, rate) {
     const vName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
     const url = `https://${["tts","travisvn","com"].join(".")}/api/tts?text=${encodeURIComponent(text)}&voice=${vName}&rate=${encodeURIComponent(rate)}`;
     const res = await fetch(url);
-    const bUrl = URL.createObjectURL(await res.blob());
+    const arrayBuf = await res.arrayBuffer();
+
+    if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const decodedBuffer = await sharedAudioCtx.decodeAudioData(arrayBuf.slice(0));
+
+    const bUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp3' }));
     activeObjectUrls.push(bUrl);
-    return new Audio(bUrl);
+    return { audioEl: new Audio(bUrl), audioBuffer: decodedBuffer };
   }
+
   function clearOldAudioMemory() {
     activeObjectUrls.forEach(u => URL.revokeObjectURL(u));
     activeObjectUrls = [];
-    audioClips = [];
+    previewAudioEls = [];
+    audioBuffers = [];
   }
 
   async function buildAllAudioClips() {
@@ -737,15 +564,17 @@
       const it = recapItems[i];
       setProgressTimer(60 + Math.round(((i + 1) / recapItems.length) * 40), Math.ceil((recapItems.length - i) * 1.1));
       const rate = selRate === 'auto' ? (it.rate || '+10%') : selRate;
-      status.innerText = `🎙 မြန်မာအသံ ထုတ်နေသည် (${i + 1}/${recapItems.length})...`;
+      status.innerText = `🎙 မြန်မာ AI အသံ ထုတ်နေသည် (${i + 1}/${recapItems.length})...`;
 
-      const audioEl = await fetchMyanmarTTSAudio(it.text, voice, rate);
+      const { audioEl, audioBuffer } = await fetchMyanmarTTSBuffer(it.text, voice, rate);
       const slot = Math.max(1, it.end - it.start);
       let baseRate = 1.0;
-      audioEl.onloadedmetadata = () => {
-        if (audioEl.duration > slot) { baseRate = Math.min(1.35, audioEl.duration / slot); audioEl.playbackRate = baseRate; }
-      };
-      audioClips.push({ start: it.start, end: it.end, audio: audioEl, baseRate, played: false });
+      if (audioBuffer.duration > slot) {
+        baseRate = Math.min(1.35, audioBuffer.duration / slot);
+        audioEl.playbackRate = baseRate;
+      }
+      previewAudioEls.push({ start: it.start, end: it.end, audio: audioEl, baseRate, played: false });
+      audioBuffers.push({ start: it.start, end: it.end, buffer: audioBuffer, baseRate });
     }
   }
 
@@ -760,7 +589,7 @@
     } finally { setControlsLocked(false); }
   }
 
-  async function generateRecap() {
+  async function generateRecap(autoPlayAfter = false) {
     const apiKey = getSavedApiKey();
     if (!apiKey) return changeApiKey();
     if (!selectedFile) return alert("ဖိုင်အရင်ရွေးပါ။");
@@ -773,7 +602,7 @@
     try {
       const payload = await extractCompressedAudio(selectedFile);
       setProgressTimer(50, 10);
-      status.innerText = "🤖 မြန်မာ Recap Script ရေးနေပါသည်...";
+      status.innerText = "🤖 မြန်မာ Recap Script ဘာသာပြန်ရေးနေပါသည်...";
       recapItems = JSON.parse(await callGeminiRecapAPI(apiKey, payload));
 
       document.getElementById('scriptContainer').classList.remove('hidden');
@@ -784,18 +613,23 @@
       await buildAllAudioClips();
       addDailyUsedSeconds(dur);
       stopRemainingCountdown(true);
-      status.innerText = "✅ 100% ပြီးပါပြီ! Play နှိပ်စစ်ဆေးပြီး Movie Recap ထုတ်နိုင်ပါပြီ။";
+      status.innerText = "✅ 100% ပြီးပါပြီ! မြန်မာ AI အသံဖြင့် အလိုအလျောက် ဖွင့်ပြနေပါသည်...";
+
+      if (autoPlayAfter && v.src) {
+        v.muted = true;
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      }
     } catch (err) {
       stopRemainingCountdown(false);
       status.innerText = "❌ Error: " + err.message;
     } finally { setControlsLocked(false); }
   }
-
   function stopAll() {
     isExporting = false;
     const v = document.getElementById('videoPlayer');
     v.pause(); v.playbackRate = 1.0;
-    audioClips.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
+    previewAudioEls.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
     if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
     document.getElementById('stopBtn').classList.add('hidden');
     setControlsLocked(false); stopRemainingCountdown(false);
@@ -811,22 +645,53 @@
     }
     if (line) lines.push(line);
     const lh = fs * 1.3, bh = lines.length * lh + 12, by = h - bh - Math.round(h * 0.05);
-    ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(w * 0.06, by, w * 0.88, bh);
+    ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(w * 0.06, by, w * 0.88, bh);
     ctx.fillStyle = '#facc15';
     lines.forEach((l, i) => ctx.fillText(l, w / 2, by + fs + i * lh + 2));
   }
 
+  // မြန်မာ AI အသံအားလုံးကို အသံဖိုင်တစ်ခုတည်းအဖြစ် ကြိုတင်ပေါင်းစပ်ခြင်း (အသံ 100% ပါဝင်စေရန်)
+  async function createPreMixedAudioBuffer(totalDurationSec, speedMultiplier) {
+    const sampleRate = 44100;
+    const outDuration = Math.max(1, totalDurationSec / speedMultiplier);
+    const offline = new OfflineAudioContext(1, Math.ceil(outDuration * sampleRate), sampleRate);
+
+    for (const clip of audioBuffers) {
+      const src = offline.createBufferSource();
+      src.buffer = clip.buffer;
+      src.playbackRate.value = (clip.baseRate || 1.0) * speedMultiplier;
+      src.connect(offline.destination);
+      src.start(clip.start / speedMultiplier);
+    }
+    return await offline.startRendering();
+  }
+
+  // Chrome Tab Background ထားလည်း မရပ်ဘဲ 4x အမြန်ဆုံး Video ထုတ်ပေးသည့် စနစ်
   async function exportFinalVideo() {
     const v = document.getElementById('videoPlayer');
-    if (!v.src || !audioClips.length) return alert("အရင်ဆုံး Auto Transcript & Voice ဖန်တီးပါ။");
+    if (!v.src || !audioBuffers.length) return alert("အရင်ဆုံး Auto Transcript & Voice ဖန်တီးပါ။");
     const status = document.getElementById('statusText');
     setControlsLocked(true); isExporting = true;
     document.getElementById('stopBtn').classList.remove('hidden');
 
-    v.pause(); audioClips.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
-    startRemainingCountdown(Math.ceil(v.duration || 0), 0);
+    v.pause();
+    previewAudioEls.forEach(c => { c.audio.pause(); c.audio.currentTime = 0; c.played = false; });
 
-    // Zoom နှင့် Crop ဧရိယာ တိကျစွာ တွက်ချက်ခြင်း
+    const exportSpeed = 4.0; // 4x အမြန်နှုန်း
+    const totalDur = v.duration || 10;
+    startRemainingCountdown(Math.max(2, Math.ceil(totalDur / exportSpeed)), 0);
+
+    // 1. အသံလမ်းကြောင်းကို 100% ကြိုတင်ပေါင်းစပ်ခြင်း (Background ထားလည်း အသံမပြတ်စေရန်)
+    if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
+    const mixedAudioBuffer = await createPreMixedAudioBuffer(totalDur, exportSpeed);
+
+    const dest = sharedAudioCtx.createMediaStreamDestination();
+    const mixedSource = sharedAudioCtx.createBufferSource();
+    mixedSource.buffer = mixedAudioBuffer;
+    mixedSource.connect(dest);
+
+    // 2. Crop ဧရိယာ တွက်ချက်ခြင်း
     const rw = v.videoWidth || 1280, rh = v.videoHeight || 720;
     const vr = v.getBoundingClientRect();
     const wrapRect = document.getElementById('playerContainer').getBoundingClientRect();
@@ -838,55 +703,47 @@
     const sw = Math.min(rw - sx, (targetRect.width / vr.width) * rw);
     const sh = Math.min(rh - sy, (targetRect.height / vr.height) * rh);
 
-    const aspect = document.getElementById('aspectSelect').value;
-    const burnSub = document.getElementById('burnSubSelect').value === 'yes';
-    let ow = Math.round(sw), oh = Math.round(sh);
-    if (aspect === '9:16') { ow = 720; oh = 1280; }
-    else if (aspect === '16:9') { ow = 1280; oh = 720; }
-    else if (aspect === '1:1') { ow = 720; oh = 720; }
+    const ow = Math.min(1280, Math.round(sw));
+    const oh = Math.min(1280, Math.round(sh));
 
     const canvas = document.getElementById('exportCanvas'), ctx = canvas.getContext('2d', { alpha: false });
     canvas.width = ow; canvas.height = oh;
 
-    if (!sharedAudioCtx) sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (sharedAudioCtx.state === 'suspended') await sharedAudioCtx.resume();
-    const dest = sharedAudioCtx.createMediaStreamDestination();
+    const combined = new MediaStream([
+      ...canvas.captureStream(24).getVideoTracks(),
+      ...dest.stream.getAudioTracks()
+    ]);
 
-    audioClips.forEach(c => {
-      if (!connectedNodes.has(c.audio)) {
-        const src = sharedAudioCtx.createMediaElementSource(c.audio);
-        src.connect(dest); src.connect(sharedAudioCtx.destination);
-        connectedNodes.add(c.audio);
-      }
-    });
-
-    const combined = new MediaStream([...canvas.captureStream(24).getVideoTracks(), ...dest.stream.getAudioTracks()]);
     const chunks = [];
-    mediaRecorder = new MediaRecorder(combined, { mimeType: 'video/webm', videoBitsPerSecond: 2200000 });
+    mediaRecorder = new MediaRecorder(combined, { mimeType: 'video/webm', videoBitsPerSecond: 2400000 });
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
     mediaRecorder.onstop = () => {
+      v.playbackRate = 1.0;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      a.download = `CineCraft_Recap_${aspect.replace(':','x')}.webm`; a.click();
+      a.download = `CineCraft_Recap_${selectedAspectLabel.replace(':','x')}.webm`;
+      a.click();
       stopRemainingCountdown(true);
-      status.innerText = "✅ 100% Movie Recap ထုတ်ပြီးပါပြီ (Zoom/Crop + မြန်မာအသံ + စာတန်းထိုး)!";
+      status.innerText = "✅ 100% Movie Recap Video ထုတ်ပြီးပါပြီ (အသံ + စာတန်းထိုး + Crop အပြည့်အစုံ)!";
       setControlsLocked(false); isExporting = false;
       document.getElementById('stopBtn').classList.add('hidden');
     };
 
     const blurBox = document.getElementById('blurBox'), blurOn = !blurBox.classList.contains('hidden');
-    const scale = Math.min(ow / sw, oh / sh), dw = sw * scale, dh = sh * scale;
-    const dx = (ow - dw) / 2, dy = (oh - dh) / 2;
+    const burnSub = document.getElementById('burnSubSelect').value === 'yes';
 
-    const renderLoop = setInterval(() => {
+    // Chrome Tab Background ထားလည်း မရပ်စေရန် Audio Clock ဖြင့် ထိန်းချုပ်ခြင်း
+    const bgWorkerCode = `setInterval(() => postMessage('tick'), 40);`;
+    const bgWorker = new Worker(URL.createObjectURL(new Blob([bgWorkerCode], { type: 'application/javascript' })));
+
+    bgWorker.onmessage = () => {
       if (!isExporting || v.paused || v.ended) return;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ow, oh);
-      ctx.drawImage(v, sx, sy, sw, sh, dx, dy, dw, dh);
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, ow, oh);
 
       if (blurOn) {
         const r = blurBox.getBoundingClientRect();
         ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-        ctx.fillRect(dx + ((r.left - targetRect.left) / targetRect.width) * dw, dy + ((r.top - targetRect.top) / targetRect.height) * dh, (r.width / targetRect.width) * dw, (r.height / targetRect.height) * dh);
+        ctx.fillRect(((r.left - targetRect.left) / targetRect.width) * ow, ((r.top - targetRect.top) / targetRect.height) * oh, (r.width / targetRect.width) * ow, (r.height / targetRect.height) * oh);
       }
 
       const t = v.currentTime;
@@ -895,13 +752,22 @@
         if (sub) drawSubtitleFast(ctx, sub.text, ow, oh);
       }
 
-      if (v.duration) setProgressTimer(Math.round((t / v.duration) * 100), Math.ceil(v.duration - t));
-      audioClips.forEach(c => { if (t >= c.start && t < c.end && !c.played) { c.played = true; c.audio.playbackRate = c.baseRate || 1.0; c.audio.play().catch(()=>{}); } });
-    }, 42);
+      if (v.duration) setProgressTimer(Math.round((t / v.duration) * 100), Math.ceil((v.duration - t) / exportSpeed));
+    };
 
-    status.innerText = "🎬 Movie Recap Video ထုတ်နေပါသည်...";
-    mediaRecorder.start(); v.muted = true; v.currentTime = 0; await v.play();
-    v.onended = () => { clearInterval(renderLoop); if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop(); };
+    status.innerText = "🚀 4x Fast စနစ်ဖြင့် ထုတ်နေပါသည် (Chrome ကို Background ထားလည်း ဆက်ထွက်ပါမည်)...";
+    mediaRecorder.start();
+    mixedSource.start();
+    v.muted = true;
+    v.currentTime = 0;
+    v.playbackRate = exportSpeed;
+    await v.play();
+
+    v.onended = () => {
+      bgWorker.terminate();
+      try { mixedSource.stop(); } catch(e) {}
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+    };
   }
 
   function downloadSRT() {

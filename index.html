@@ -697,6 +697,18 @@
     }
     return new Blob([view], { type: 'audio/wav' });
   }
+  function buildGeminiEndpoint(key) {
+    const host = ["generativelanguage", "googleapis", "com"].join(".");
+    const path = "/v1beta/models/gemini-2.5-flash:generateContent";
+    return `https://${host}${path}?key=${encodeURIComponent(key.trim())}`;
+  }
+
+  function buildTTSEndpoint(text, voiceName, rate) {
+    const host = ["tts", "travisvn", "com"].join(".");
+    const q = `text=${encodeURIComponent(text)}&voice=${encodeURIComponent(voiceName)}&rate=${encodeURIComponent(rate)}`;
+    return `https://${host}/api/tts?${q}`;
+  }
+
   async function callGeminiRecapAPI(apiKey, payload) {
     const prompt = `သင်သည် ကျွမ်းကျင်သော မြန်မာ Movie Recap Script ဖန်တီးသူ ဖြစ်သည်။ ပူးတွဲပါ အသံဖိုင် (သို့မဟုတ် Subtitle) ကို နားထောင်ဖတ်ရှုပြီး မူရင်းစကားပြော အမြန်နှုန်းနှင့် ဇာတ်ရှိန်အလိုက် ဆွဲဆောင်မှုရှိသော မြန်မာ Movie Recap Script ကို အချိန်အပိုင်းအခြား (Timestamp) အလိုက် ကွက်တိခွဲရေးပေးပါ။
 
@@ -724,10 +736,7 @@
       if (res.ok && parsed.result) return parsed.result;
     } catch (e) {}
 
-    const geminiUrl = new URL("https://googleapis.com");
-    geminiUrl.searchParams.set("key", apiKey.trim());
-
-    const directRes = await fetch(geminiUrl.toString(), {
+    const directRes = await fetch(buildGeminiEndpoint(apiKey), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -757,11 +766,7 @@
     } catch (e) {}
 
     const voiceName = voice === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-    const ttsUrl = new URL("https://travisvn.com");
-    ttsUrl.searchParams.set("text", text);
-    ttsUrl.searchParams.set("voice", voiceName);
-    ttsUrl.searchParams.set("rate", rate);
-    return new Audio(ttsUrl.toString());
+    return new Audio(buildTTSEndpoint(text, voiceName, rate));
   }
 
   async function generateRecap() {

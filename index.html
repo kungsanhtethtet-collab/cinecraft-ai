@@ -1,531 +1,107 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CineCraft — AI Movie Recap</title>
+  <title>Cine Craft AI</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #243044;
+      --text: #eef2f7;
+      --muted: #9aa7bd;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
     body {
-      background: #090d16;
-      color: #f1f5f9;
+      margin: 0;
       font-family: system-ui, -apple-system, sans-serif;
-      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
     }
-    .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .hidden { display: none !important; }
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #111827; border: 1px solid #1f2937;
-      padding: 12px 16px; border-radius: 12px;
+    .box {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
     }
-    .logo { font-size: 1.2rem; font-weight: 800; color: #10b981; display: flex; align-items: center; gap: 8px; }
-    .card {
-      background: #111827; border: 1px solid #1f2937;
-      border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      margin-top: 10px;
+      background: #0b0f17;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
     }
-    .input {
-      width: 100%; background: #090d16; border: 1px solid #374151; color: #fff;
-      padding: 10px 12px; border-radius: 8px; font-size: 13.5px; outline: none;
+    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: #061018;
+      border: 0;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .input:focus { border-color: #10b981; }
-    .btn {
-      background: #1f2937; color: #f3f4f6; border: 1px solid #374151;
-      padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
-      cursor: pointer; text-align: center; text-decoration: none;
+    pre {
+      white-space: pre-wrap;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 14px;
+      color: var(--muted);
     }
-    .btn:hover { background: #374151; }
-    .btn:disabled, select:disabled, input:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-green { background: #10b981; color: #052e16; border: none; font-weight: 700; }
-    .btn-green:hover { background: #059669; color: #fff; }
-    .btn-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-export { background: linear-gradient(135deg, #10b981, #06b6d4); color: #041f1a; border: none; font-weight: 800; font-size: 14.5px; padding: 13px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .upload-box {
-      border: 2px dashed #374151; border-radius: 10px; padding: 24px;
-      text-align: center; cursor: pointer; background: #090d16;
-    }
-    .upload-box:hover { border-color: #10b981; }
-    .video-box { position: relative; background: #000; border-radius: 10px; overflow: hidden; }
-    video { width: 100%; max-height: 360px; display: block; }
-    #subPreview {
-      position: absolute; bottom: 16px; left: 8%; width: 84%; text-align: center;
-      background: rgba(0,0,0,0.75); color: #fde047; font-size: 13.5px; font-weight: 700;
-      padding: 5px 10px; border-radius: 6px; pointer-events: none;
-    }
-    .status {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #090d16; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; color: #34d399;
-    }
-    .script-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .script-line {
-      display: flex; gap: 8px; align-items: center;
-      background: #090d16; padding: 7px 10px; border-radius: 7px; border: 1px solid #1f2937;
-    }
-    .time { color: #34d399; font-family: monospace; font-size: 11.5px; }
-    .line-input { flex: 1; background: transparent; border: none; color: #f1f5f9; font-size: 13px; outline: none; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <!-- 1. Login Page -->
-  <div id="loginView" class="card" style="max-width: 390px; margin: 50px auto; width: 100%;">
-    <div class="logo" style="justify-content: center; font-size: 1.4rem;">🎬 CineCraft</div>
-    <p style="text-align: center; font-size: 12.5px; color: #9ca3af;">ဆက်လက်အသုံးပြုရန် အကောင့်ဝင်ပါ</p>
-    <input id="emailInput" type="email" placeholder="Gmail လိပ်စာ" class="input" />
-    <input id="passInput" type="password" placeholder="Password" class="input" />
-    <button onclick="doLogin()" class="btn btn-green" style="padding: 11px;">ဝင်ရောက်မည် (Login)</button>
+  <div class="box">
+    <h2>Cine Craft AI Studio</h2>
+    <textarea id="prompt" placeholder="Recap script / translation prompt ရိုက်ထည့်ပါ..."></textarea>
+    <div class="row">
+      <button id="runBtn" type="button">Run AI</button>
+      <button id="pauseBtn" type="button">Pause</button>
+      <button id="stopBtn" type="button">Stop</button>
+    </div>
+    <pre id="output">Limits: max 8 photos, max 20 texts</pre>
   </div>
 
-  <!-- 2. Strict Gemini API Key Gate -->
-  <div id="keyGateView" class="card hidden" style="max-width: 440px; margin: 50px auto; width: 100%;">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
-      <span id="userEmailLabel" style="font-size: 12px; color: #9ca3af;"></span>
-      <button onclick="doLogout()" class="btn btn-red" style="padding: 4px 10px; font-size: 11.5px;">Logout</button>
-    </div>
-    <h3 style="font-size: 1.1rem; color: #fff; text-align: center;">🔑 Gemini API Key ထည့်သွင်းပါ</h3>
-    <p style="font-size: 12px; color: #9ca3af; text-align: center;">
-      API Key ထည့်သွင်းပြီးမှသာ Movie Recap ဖန်တီးနိုင်ပါမည်။
-    </p>
-    <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="input" />
-    <div class="grid-2">
-      <a href="https://google.com" target="_blank" rel="noopener noreferrer" class="btn">🔑 Key ယူရန် ➔</a>
-      <button onclick="saveKeyAndEnter()" class="btn btn-green">💾 သိမ်းပြီး ဝင်မည်</button>
-    </div>
-  </div>
+  <script>
+    const OVERLAY_LIMITS = Object.freeze({ MAX_PHOTOS: 8, MAX_TEXTS: 20 });
+    const control = { paused: false, stopped: false };
 
-  <!-- 3. Main Recap Studio -->
-  <div id="studioView" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
-    <div class="header">
-      <div class="logo">🎬 CineCraft</div>
-      <div style="display: flex; gap: 8px;">
-        <button onclick="changeKey()" class="btn" style="padding: 6px 12px; font-size: 12px;">🔑 API Key</button>
-        <button onclick="doLogout()" class="btn btn-red" style="padding: 6px 12px; font-size: 12px;">Logout</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="upload-box" onclick="document.getElementById('videoFile').click()">
-        <p style="font-weight: 700; font-size: 14px;">📁 ဗီဒီယိုဖိုင် ရွေးချယ်ရန် နှိပ်ပါ (အများဆုံး ၃ နာရီ)</p>
-        <p id="fileName" style="font-size: 12px; color: #10b981; margin-top: 5px;"></p>
-      </div>
-      <input id="videoFile" type="file" accept="video/*" onchange="onSelectVideo(event)" class="hidden" />
-
-      <div id="videoStage" class="video-box hidden">
-        <video id="player" controls></video>
-        <div id="subPreview" class="hidden"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="grid-2">
-        <select id="voiceSel" class="input">
-          <option value="nilar">👩 Nilar (မြန်မာ မိန်းကလေးအသံ)</option>
-          <option value="thiha">👨 Thiha (မြန်မာ ယောက်ျားလေးအသံ)</option>
-        </select>
-        <select id="aspectSel" class="input">
-          <option value="original">📐 မူရင်းအချိုး (Original)</option>
-          <option value="9:16">📱 9:16 (TikTok / Reels)</option>
-          <option value="16:9">🖥 16:9 (YouTube)</option>
-        </select>
-      </div>
-
-      <button id="genBtn" onclick="createRecap()" class="btn btn-green" style="padding: 12px; font-size: 14px;">
-        ✨ Auto Recap & AI အသံ ဖန်တီးမည်
-      </button>
-
-      <div class="status">
-        <span id="statusMsg">အဆင်သင့်ဖြစ်ပါပြီ</span>
-        <span id="timerText" style="font-family: monospace; color: #fbbf24;">00:00</span>
-      </div>
-
-      <div id="scriptWrap" class="hidden">
-        <div id="scriptList" class="script-box"></div>
-      </div>
-
-      <button id="exportBtn" onclick="exportVideo()" class="btn btn-export">🎬 Video ထုတ်မည် (.MP4)</button>
-    </div>
-  </div>
-</div>
-<canvas id="renderCanvas" class="hidden"></canvas>
-<script>
-  let videoFile = null, scriptItems = [], audioBuffers = [], previewClips = [], audioCtx = null, timerId = null;
-
-  function getUser() { return localStorage.getItem('cc_user'); }
-  function getUserKey() {
-    const u = getUser();
-    return u ? localStorage.getItem('cc_key_' + u.toLowerCase()) : null;
-  }
-
-  function updateScreen() {
-    const u = getUser(), k = getUserKey();
-    document.getElementById('loginView').classList.add('hidden');
-    document.getElementById('keyGateView').classList.add('hidden');
-    document.getElementById('studioView').classList.add('hidden');
-
-    if (!u) {
-      document.getElementById('loginView').classList.remove('hidden');
-    } else if (!k) {
-      document.getElementById('userEmailLabel').innerText = "👤 " + u;
-      document.getElementById('keyGateView').classList.remove('hidden');
-    } else {
-      document.getElementById('studioView').classList.remove('hidden');
-    }
-  }
-
-  window.onload = () => {
-    updateScreen();
-    setupPreviewSync();
-  };
-
-  function doLogin() {
-    const e = document.getElementById('emailInput').value.trim();
-    const p = document.getElementById('passInput').value.trim();
-    if (!e || !p) return alert("Gmail နှင့် Password ထည့်ပါ။");
-    localStorage.setItem('cc_user', e);
-    updateScreen();
-  }
-
-  function doLogout() { localStorage.removeItem('cc_user'); updateScreen(); }
-
-  function saveKeyAndEnter() {
-    const u = getUser();
-    const k = document.getElementById('apiKeyInput').value.trim();
-    if (!k) return alert("Gemini API Key အရင်ထည့်ပါ။");
-    localStorage.setItem('cc_key_' + u.toLowerCase(), k);
-    updateScreen();
-  }
-
-  function changeKey() {
-    const u = getUser();
-    document.getElementById('apiKeyInput').value = getUserKey() || '';
-    if (u) localStorage.removeItem('cc_key_' + u.toLowerCase());
-    updateScreen();
-  }
-
-  function setBusy(busy) {
-    ['genBtn', 'exportBtn', 'voiceSel', 'aspectSel'].forEach(id => document.getElementById(id).disabled = busy);
-  }
-
-  function startTimer(sec) {
-    clearInterval(timerId);
-    let left = Math.max(1, Math.ceil(sec));
-    const el = document.getElementById('timerText');
-    const draw = () => {
-      const m = String(Math.floor(left / 60)).padStart(2, '0');
-      const s = String(left % 60).padStart(2, '0');
-      el.innerText = `${m}:${s}`;
+    document.getElementById("pauseBtn").onclick = () => {
+      control.paused = !control.paused;
+      document.getElementById("output").textContent = control.paused ? "Paused" : "Resumed";
     };
-    draw();
-    timerId = setInterval(() => { if (left > 1) { left--; draw(); } }, 1000);
-  }
-
-  function stopTimer(done) {
-    clearInterval(timerId);
-    document.getElementById('timerText').innerText = done ? "✅ 100%" : "00:00";
-  }
-
-  function onSelectVideo(e) {
-    videoFile = e.target.files[0];
-    if (!videoFile) return;
-    document.getElementById('fileName').innerText = `${videoFile.name} (${(videoFile.size / (1024*1024)).toFixed(1)} MB)`;
-    const p = document.getElementById('player');
-    p.src = URL.createObjectURL(videoFile);
-    document.getElementById('videoStage').classList.remove('hidden');
-  }
-
-  function setupPreviewSync() {
-    const p = document.getElementById('player'), sub = document.getElementById('subPreview');
-    p.addEventListener('play', () => { if (previewClips.length) p.muted = true; });
-    p.addEventListener('pause', () => previewClips.forEach(c => c.el.pause()));
-    p.addEventListener('seeked', () => previewClips.forEach(c => { c.el.pause(); c.el.currentTime = 0; c.played = false; }));
-    p.addEventListener('timeupdate', () => {
-      if (!previewClips.length) return;
-      const t = p.currentTime, cur = scriptItems.find(x => t >= x.start && t < x.end);
-      if (cur) { sub.innerText = cur.text; sub.classList.remove('hidden'); } else sub.classList.add('hidden');
-      if (!p.paused) previewClips.forEach(c => {
-        if (t >= c.start && t < c.end && !c.played) { c.played = true; c.el.play().catch(()=>{}); }
-      });
-    });
-  }
-
-  function bufferToWav(buffer) {
-    const samples = buffer.getChannelData(0), len = samples.length * 2;
-    const view = new DataView(new ArrayBuffer(44 + len));
-    const str = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
-    str(0, 'RIFF'); view.setUint32(4, 36 + len, true); str(8, 'WAVE');
-    str(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true); view.setUint32(24, buffer.sampleRate, true); view.setUint32(28, buffer.sampleRate * 2, true);
-    view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, 'data');
-    view.setUint32(40, len, true);
-    for (let i = 0, o = 44; i < samples.length; i++, o += 2) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-    }
-    return new Blob([view], { type: 'audio/wav' });
-  }
-
-  async function recordAudioSegment(file, startSec, endSec) {
-    const hv = document.createElement('video');
-    hv.src = URL.createObjectURL(file);
-    hv.preload = 'auto';
-    await new Promise(r => hv.onloadedmetadata = r);
-
-    hv.currentTime = startSec;
-    await new Promise(r => hv.onseeked = r);
-
-    const stream = hv.captureStream ? hv.captureStream() : hv.mozCaptureStream();
-    const tracks = stream.getAudioTracks();
-    if (!tracks.length) {
-      URL.revokeObjectURL(hv.src); hv.remove();
-      throw new Error("ဗီဒီယိုထဲတွင် အသံလမ်းကြောင်း မပါဝင်ပါ။");
-    }
-
-    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: 'audio/webm', audioBitsPerSecond: 16000 });
-    const chunks = [];
-    return new Promise((resolve, reject) => {
-      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      rec.onstop = () => {
-        URL.revokeObjectURL(hv.src); hv.remove();
-        const blob = new Blob(chunks, { type: 'audio/webm' });
-        const fr = new FileReader();
-        fr.onloadend = () => resolve({ base64: fr.result.split(',')[1], mimeType: 'audio/webm' });
-        fr.readAsDataURL(blob);
-      };
-      hv.volume = 0.001;
-      hv.playbackRate = 16.0;
-      hv.ontimeupdate = () => {
-        if (hv.currentTime >= endSec && rec.state === 'recording') {
-          hv.pause();
-          rec.stop();
-        }
-      };
-      hv.onended = () => { if (rec.state === 'recording') rec.stop(); };
-      rec.start();
-      hv.play().catch(reject);
-    });
-  }
-  async function fetchSafeTTSBuffer(text, voice) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-    const ttsHost = ["tts", "travisvn", "com"].join(".");
-    const clean = (text || "").replace(/["'#*]/g, '').trim();
-    const chunks = clean.match(/.{1,120}(\s|။|$)/g) || [clean];
-    const bufs = [];
-
-    for (const part of chunks) {
-      if (!part.trim()) continue;
+    document.getElementById("stopBtn").onclick = () => {
+      control.stopped = true;
+      document.getElementById("output").textContent = "Stopped";
+    };
+    document.getElementById("runBtn").onclick = async () => {
+      control.stopped = false;
+      const out = document.getElementById("output");
+      const prompt = document.getElementById("prompt").value.trim();
+      if (!prompt) return;
+      out.textContent = "Running...";
       try {
-        const ttsUrl = `https://${ttsHost}/api/tts?text=${encodeURIComponent(part.trim())}&voice=${voice}&rate=%2B10%25`;
-        const res = await fetch(ttsUrl);
-        if (!res.ok) continue;
-        const ab = await res.arrayBuffer();
-        if (ab.byteLength < 200) continue;
-        bufs.push(await audioCtx.decodeAudioData(ab.slice(0)));
-      } catch (e) {}
-    }
-
-    if (bufs.length === 0) return audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
-    if (bufs.length === 1) return bufs[0];
-    const totalLen = bufs.reduce((sum, b) => sum + b.length, 0);
-    const merged = audioCtx.createBuffer(1, totalLen, bufs[0].sampleRate);
-    const out = merged.getChannelData(0);
-    let offset = 0;
-    for (const b of bufs) { out.set(b.getChannelData(0), offset); offset += b.length; }
-    return merged;
-  }
-
-  async function sendSegmentToGemini(key, segAudio, startOffset, prevContext) {
-    const ctxText = prevContext.length ? `\nရှေ့အပိုင်းမှ ဇာတ်ကြောင်းအဆက်: ${prevContext.join(" / ")}` : "";
-    const prompt = `ဗီဒီယိုအသံအပိုင်း (စတင်ချိန် ${startOffset} စက္ကန့်) ကို နားထောင်ပြီး မြန်မာ Movie Recap ဇာတ်ကြောင်းပြန်စာသားကို JSON Array [{"start": ${startOffset}, "end": ${startOffset + 10}, "text": "မြန်မာစာသား"}] ပုံစံအတိုင်းသာ ပြန်ပေးပါ။ start နှင့် end သည် ${startOffset} စက္ကန့်မှ စတင်တွက်ချက်ထားသော စက္ကန့်အစစ်ဖြစ်ရမည်။${ctxText}`;
-
-    const host = ["generativelanguage", "googleapis", "com"].join(".");
-    const cleanKey = encodeURIComponent(key);
-
-    let models = ["models/gemini-3.8-flash", "models/gemini-3.5-flash-lite", "models/gemini-2.5-flash"];
-    try {
-      const listRes = await fetch(`https://${host}/v1beta/models?key=${cleanKey}`);
-      const listData = await listRes.json();
-      if (listRes.ok && Array.isArray(listData.models)) {
-        const active = listData.models
-          .filter(m => m.supportedGenerationMethods?.includes("generateContent") && m.name.includes("flash"))
-          .map(m => m.name);
-        if (active.length > 0) models = active;
-      }
-    } catch (e) {}
-
-    let lastErr = "Gemini API Error";
-    for (const fullModelName of models) {
-      const url = `https://${host}/v1beta/${fullModelName}:generateContent?key=${cleanKey}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: segAudio.mimeType, data: segAudio.base64 } }] }],
-          generationConfig: { responseMimeType: 'application/json' }
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-        return JSON.parse(data.candidates[0].content.parts[0].text);
-      }
-      lastErr = data.error?.message || lastErr;
-    }
-    throw new Error(lastErr);
-  }
-
-  async function createRecap() {
-    const key = getUserKey();
-    if (!key) return updateScreen();
-    if (!videoFile) return alert("ဗီဒီယိုဖိုင် အရင်ရွေးပါ။");
-
-    const p = document.getElementById('player');
-    const MAX_VIDEO_SEC = 10800; // အများဆုံး ၃ နာရီ (10,800 စက္ကန့်)
-    if ((p.duration || 0) > MAX_VIDEO_SEC) {
-      return alert("❌ ဗီဒီယိုအရှည်သည် အများဆုံး ၃ နာရီ (3 Hours) အထိသာ လက်ခံပါသည်။");
-    }
-
-    const totalDur = Math.min(p.duration || 60, MAX_VIDEO_SEC);
-    const chunkSec = 600;
-    const totalParts = Math.ceil(totalDur / chunkSec);
-
-    const msg = document.getElementById('statusMsg');
-    setBusy(true);
-    startTimer(totalParts * 18);
-
-    try {
-      scriptItems = [];
-
-      for (let i = 0; i < totalParts; i++) {
-        const startSec = i * chunkSec;
-        const endSec = Math.min(totalDur, (i + 1) * chunkSec);
-
-        msg.innerText = `⚡ အပိုင်း (${i + 1}/${totalParts}) အသံဖိုင် ဖြတ်ယူနေပါသည်...`;
-        const segAudio = await recordAudioSegment(videoFile, startSec, endSec);
-
-        msg.innerText = `🤖 အပိုင်း (${i + 1}/${totalParts}) မြန်မာ Recap ရေးနေပါသည်...`;
-        const prevLines = scriptItems.slice(-4).map(x => x.text);
-        const items = await sendSegmentToGemini(key, segAudio, startSec, prevLines);
-        if (Array.isArray(items)) scriptItems.push(...items);
-
-        document.getElementById('scriptWrap').classList.remove('hidden');
-        document.getElementById('scriptList').innerHTML = scriptItems.map((it, idx) =>
-          `<div class="script-line"><span class="time">[${it.start}s-${it.end}s]</span><input class="line-input" value="${it.text.replace(/"/g, '&quot;')}" onchange="scriptItems[${idx}].text=this.value" /></div>`
-        ).join('');
-      }
-
-      audioBuffers = []; previewClips = [];
-      const voice = document.getElementById('voiceSel').value === 'thiha' ? 'my-MM-ThihaNeural' : 'my-MM-NilarNeural';
-      for (let i = 0; i < scriptItems.length; i++) {
-        msg.innerText = `🎙 မြန်မာအသံ ထုတ်နေသည် (${i + 1}/${scriptItems.length})...`;
-        const buf = await fetchSafeTTSBuffer(scriptItems[i].text, voice);
-        const slot = Math.max(1, scriptItems[i].end - scriptItems[i].start);
-        const rate = buf.duration > slot ? Math.min(1.35, buf.duration / slot) : 1.0;
-        const el = new Audio(URL.createObjectURL(bufferToWav(buf)));
-        el.playbackRate = rate;
-        audioBuffers.push({ start: scriptItems[i].start, buf, rate });
-        previewClips.push({ start: scriptItems[i].start, end: scriptItems[i].end, el, played: false });
-      }
-
-      stopTimer(true);
-      msg.innerText = "✅ ပြီးပါပြီ! Play နှိပ်နားထောင်ပြီး Video ထုတ်နိုင်ပါပြီ။";
-    } catch (err) {
-      stopTimer(false);
-      msg.innerText = "❌ " + err.message;
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function exportVideo() {
-    if (!getUserKey()) return updateScreen();
-    const p = document.getElementById('player');
-    if (!p.src || !audioBuffers.length) return alert("အရင်ဆုံး Auto Recap ဖန်တီးပါ။");
-
-    const msg = document.getElementById('statusMsg');
-    setBusy(true);
-    p.pause();
-    previewClips.forEach(c => { c.el.pause(); c.el.currentTime = 0; c.played = false; });
-
-    const speed = 16.0;
-    const dur = p.duration || 10;
-    startTimer(Math.max(1, Math.ceil(dur / speed)));
-    msg.innerText = "🎬 Video ထုတ်နေပါသည်...";
-
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
-    const outDur = Math.max(0.5, dur / speed);
-    const offline = new OfflineAudioContext(1, Math.ceil(outDur * 44100), 44100);
-    for (const c of audioBuffers) {
-      const s = offline.createBufferSource();
-      s.buffer = c.buf;
-      s.playbackRate.value = c.rate * speed;
-      s.connect(offline.destination);
-      s.start(c.start / speed);
-    }
-    const mixedBuf = await offline.startRendering();
-    const dest = audioCtx.createMediaStreamDestination();
-    const mixedSrc = audioCtx.createBufferSource();
-    mixedSrc.buffer = mixedBuf;
-    mixedSrc.connect(dest);
-
-    const aspect = document.getElementById('aspectSel').value;
-    const rw = p.videoWidth || 1280, rh = p.videoHeight || 720;
-    let ow = rw, oh = rh;
-    if (aspect === '9:16') { ow = 720; oh = 1280; }
-    else if (aspect === '16:9') { ow = 1280; oh = 720; }
-
-    const canvas = document.getElementById('renderCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
-    canvas.width = ow; canvas.height = oh;
-    const scale = Math.min(ow / rw, oh / rh), dw = rw * scale, dh = rh * scale;
-    const dx = (ow - dw) / 2, dy = (oh - dh) / 2;
-
-    const stream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    const mp4 = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m));
-    const mime = mp4 || 'video/webm', ext = mp4 ? 'mp4' : 'webm';
-
-    const chunks = [];
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 });
-    rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-    rec.onstop = () => {
-      p.playbackRate = 1.0;
-      p.volume = 1.0;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
-      a.download = `CineCraft_Recap.${ext}`;
-      a.click();
-      stopTimer(true);
-      msg.innerText = `✅ Movie Recap (.${ext.toUpperCase()}) ထုတ်ပြီးပါပြီ!`;
-      setBusy(false);
-    };
-
-    const worker = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(1), 20)`], { type: 'application/javascript' })));
-    worker.onmessage = () => {
-      if (p.paused || p.ended) return;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ow, oh);
-      ctx.drawImage(p, dx, dy, dw, dh);
-      const sub = scriptItems.find(it => p.currentTime >= it.start && p.currentTime < it.end);
-      if (sub) {
-        const fs = Math.max(16, Math.round(oh * 0.032));
-        ctx.font = `bold ${fs}px sans-serif`; ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(ow * 0.06, oh - fs * 2.2, ow * 0.88, fs * 1.6);
-        ctx.fillStyle = '#fde047'; ctx.fillText(sub.text, ow / 2, oh - fs * 1.1);
+        const res = await fetch("/api/ai", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "gemini", prompt }),
+        });
+        const data = await res.json();
+        out.textContent = res.ok ? data.text : (data.error || "Error");
+      } catch (e) {
+        out.textContent = e.message;
       }
     };
-
-    rec.start();
-    mixedSrc.start();
-    p.muted = false;
-    p.volume = 0.001;
-    p.currentTime = 0;
-    p.playbackRate = speed;
-    await p.play();
-
-    p.onended = () => {
-      worker.terminate();
-      try { mixedSrc.stop(); } catch(e) {}
-      if (rec.state === 'recording') rec.stop();
-    };
-  }
-</script>
+  </script>
 </body>
 </html>

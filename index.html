@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineCraft AI — Movie Recap Studio</title>
-<link href="https://googleapis.com" rel="stylesheet">
 <style>
   :root{--bg:#0b0f19;--side:#080c14;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--mut:#9ca3af;--acc:#10b981;--err:#ef4444}
   *{box-sizing:border-box;margin:0;padding:0;font-family:"Noto Sans Myanmar",system-ui,sans-serif}
@@ -88,7 +87,7 @@
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
-        <span id="statusMsg" class="status">အသင့်ဖြစ်ပါပြီ — ကိုယ်ပိုင် Key ထည့်ပြီး Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</span>
+        <span id="statusMsg" class="status">အသင့်ဖြစ်ပါပြီ — Key ထည့်ပြီး Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</span>
         <b id="transPct" style="font-size:12px">0%</b>
       </div>
       <div class="bar"><div id="progFill" class="fill"></div></div>
@@ -119,7 +118,7 @@
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
           <span>မြန်မာဘာသာပြန် Script</span>
           <div class="row">
-            <button class="sec" id="cleanBtn">✂ Clean Text</button>
+            <button class="sec" id="cleanBtn">✂ Clean</button>
             <button class="sec" id="copyBtn">📋 Copy</button>
             <button class="sec" id="dlSrtBtn">.SRT</button>
             <button class="sec" id="dlTxtBtn">.TXT</button>
@@ -137,8 +136,8 @@
     </div>
     <div class="card row">
       <select id="voiceSel" style="max-width:220px">
-        <option value="Nilar">အမျိုးသမီးအသံ (Nilar)</option>
-        <option value="Thiha">အမျိုးသားအသံ (Thiha)</option>
+        <option value="Aoede">အမျိုးသမီးအသံ (Nilar)</option>
+        <option value="Puck">အမျိုးသားအသံ (Thiha)</option>
       </select>
       <select id="speedSel" style="max-width:170px">
         <option value="0.9">Speed: 0.9x</option>
@@ -156,7 +155,7 @@
   </section>
   <section id="tab-export" class="tab">
     <div class="card row" style="justify-content:space-between">
-      <h3>🎞 Recap Video Export (1080p HD)</h3>
+      <h3>🎞 Recap Video Export</h3>
       <button class="sec" data-back="studio">← နောက်သို့</button>
     </div>
     <div class="card">
@@ -184,6 +183,26 @@
 </main>
 </div>
 <script>
+(() => {
+  try {
+    const code = "onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms);";
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+    const jobs = new Map();
+    let seq = 1;
+    w.onmessage = e => {
+      const fn = jobs.get(e.data);
+      if (fn) { jobs.delete(e.data); fn(); }
+    };
+    window.setTimeout = (fn, ms = 0, ...args) => {
+      const id = seq++;
+      jobs.set(id, () => fn(...args));
+      w.postMessage({ id, ms: Number(ms) || 0 });
+      return id;
+    };
+    window.clearTimeout = id => jobs.delete(id);
+  } catch (_) {}
+})();
+
 const KEY_STORE = "cinecraft_user_keys";
 const PROJ_STORE = "cinecraft_projects";
 const DRAFT_STORE = "cinecraft_active_draft";
@@ -197,13 +216,17 @@ function setStatus(msg, isErr = false) {
   $("statusMsg").className = isErr ? "status err" : "status";
 }
 function getKeys() {
-  return (localStorage.getItem(KEY_STORE) || "")
-    .split(/\r?\n/).map(s => s.trim()).filter(s => s.startsWith("AIza"));
+  const raw = localStorage.getItem(KEY_STORE) || "";
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map(s => String(s).trim()).filter(Boolean);
+  } catch (_) {}
+  return raw.split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean);
 }
 function refreshKeyUI() {
-  const n = getKeys().length;
-  $("keyBox").value = localStorage.getItem(KEY_STORE) || "";
-  $("topKeyBtn").textContent = n ? `✓ Key (${n} Active)` : "🔑 Key ထည့်ရန် (0)";
+  const keys = getKeys();
+  $("keyBox").value = keys.join("\n");
+  $("topKeyBtn").textContent = keys.length ? `✓ Key (${keys.length} Active)` : "🔑 Key ထည့်ရန် (0)";
 }
 function autoFixSrt(raw) {
   return String(raw || "")
@@ -212,10 +235,17 @@ function autoFixSrt(raw) {
 }
 async function toggleWakeLock(on) {
   try {
-    if (on && "wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen");
-    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    if (on && "wakeLock" in navigator && document.visibilityState === "visible") {
+      wakeLock = await navigator.wakeLock.request("screen");
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
   } catch (_) {}
 }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && wakeLock === null) toggleWakeLock(true);
+});
 function switchTab(name) {
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
@@ -227,12 +257,12 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => switchTab(b.dataset.back));
 $("topKeyBtn").onclick = () => switchTab("keys");
 function extractText(data) {
-  if (data && data.error) throw new Error(data.error.message || "busy");
+  if (data && data.error) throw new Error("busy");
   const raw = data?.candidates?.[0]?.content?.parts;
   const parts = Array.isArray(raw) ? raw : [];
   return parts.map(p => (p && p.text) ? p.text : "").join("").trim();
 }
-async function requestWithRetry(key, contentParts) {
+async function requestDirect(key, contentParts) {
   const host = ["generativelanguage", "googleapis", "com"].join(".");
   const targets = ["gemini-3.5-flash-lite", "gemini-2.5-flash"];
   for (let i = 0; i < 4; i++) {
@@ -246,9 +276,9 @@ async function requestWithRetry(key, contentParts) {
       const txt = extractText(await res.json());
       if (txt) return txt;
     } catch (_) {}
-    await new Promise(r => setTimeout(r, 1800 * (i + 1)));
+    await new Promise(r => setTimeout(r, 1500 * (i + 1)));
   }
-  throw new Error("စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ");
+  throw new Error("busy");
 }
 function encodeWav8k(floatData, sampleRate) {
   const ratio = sampleRate / 8000, len = Math.floor(floatData.length / ratio);
@@ -290,13 +320,14 @@ async function handleVideoFile(f) {
     let srt = "";
     try {
       const b64 = await blobToBase64(wav);
-      srt = await requestWithRetry(keys[0], [
+      srt = await requestDirect(keys[0], [
         { text: "Transcribe all speech into clean SRT subtitle format with timestamps." },
         { inlineData: { mimeType: "audio/wav", data: b64 } }
       ]);
     } catch (_) {
       const form = new FormData();
-      form.append("file", wav, "audio.wav"); form.append("userApiKey", keys.join("\n"));
+      form.append("file", wav, "audio.wav");
+      form.append("userApiKey", keys.join("\n"));
       const bk = await fetch("/api/transcribe", { method: "POST", body: form });
       const bkData = await bk.json().catch(() => ({}));
       if (!bk.ok || !bkData?.srt) throw new Error("busy");
@@ -320,7 +351,11 @@ $("srtInput").onchange = async e => {
   $("subStatus").textContent = "✓ စာတန်းထိုးဖိုင် ထည့်သွင်းပြီးပါပြီ";
 };
 $("srcText").oninput = updateLineCount;
-$("saveKeyBtn").onclick = () => { localStorage.setItem(KEY_STORE, $("keyBox").value.trim()); refreshKeyUI(); };
+$("saveKeyBtn").onclick = () => {
+  const cleaned = $("keyBox").value.split(/[\r\n,]+/).map(s => s.trim()).filter(Boolean).join("\n");
+  localStorage.setItem(KEY_STORE, cleaned);
+  refreshKeyUI();
+};
 $("startTransBtn").onclick = async () => {
   const keys = getKeys(), srcRaw = $("srcText").value, lines = srcRaw.split(/\r?\n/);
   if (!keys.length) return setStatus("ကျေးဇူးပြု၍ ကိုယ်ပိုင် Key အရင်ထည့်ပါ", true);
@@ -347,7 +382,7 @@ $("startTransBtn").onclick = async () => {
         if (results[idx]) continue;
         const promptText = `Translate into Burmese keeping SRT timestamps intact. ${style}\n\n${parts[idx]}`;
         try {
-          results[idx] = await requestWithRetry(keys[idx % keys.length], [{ text: promptText }]);
+          results[idx] = await requestDirect(keys[idx % keys.length], [{ text: promptText }]);
         } catch (_) {
           const bk = await fetch("/api/ai", {
             method: "POST", headers: { "Content-Type": "application/json" },

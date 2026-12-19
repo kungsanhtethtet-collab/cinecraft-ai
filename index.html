@@ -4,40 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineCraft AI — Movie Recap Studio</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-  :root{--bg:#0b0f19;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--mut:#9ca3af;--acc:#10b981;--err:#ef4444}
-  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-  body{background:var(--bg);color:var(--txt);display:flex;min-height:100vh;font-size:14px}
-  aside{width:230px;background:#090d16;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
-  .brand{font-weight:700;font-size:15px;color:var(--acc);margin-bottom:8px}
-  .nav{background:transparent;color:var(--txt);border:1px solid transparent;padding:9px 10px;border-radius:8px;text-align:left;cursor:pointer}
-  .nav.active,.nav:hover{background:#162033;border-color:var(--line);color:#fff}
-  main{flex:1;padding:18px;max-width:1100px;width:100%}
+  :root{--bg:#0b0f19;--side:#080c14;--card:#111827;--line:#1f2937;--txt:#e5e7eb;--mut:#9ca3af;--acc:#10b981;--err:#ef4444}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Noto Sans Myanmar",system-ui,sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh;font-size:13.5px;display:flex;flex-direction:column}
+  header{height:54px;background:var(--side);border-bottom:1px solid var(--line);padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+  .logo{width:28px;height:28px;border-radius:8px;background:var(--acc);color:#04120d;display:grid;place-items:center;font-weight:800}
+  .pill{font-size:11px;background:#132a23;color:#34d399;border:1px solid #065f46;padding:3px 9px;border-radius:99px;font-weight:600}
+  .keypill{background:#0f2922;color:#34d399;border:1px solid #10b981;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer}
+  .wrap{display:flex;flex:1;min-height:calc(100vh - 54px)}
+  aside{width:225px;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:6px}
+  .nav{background:transparent;color:var(--mut);border:1px solid transparent;padding:9px 11px;border-radius:8px;text-align:left;cursor:pointer;font-size:13px}
+  .nav.active,.nav:hover{background:#122620;border-color:#065f46;color:#34d399;font-weight:600}
+  main{flex:1;padding:16px 20px;max-width:1180px;width:100%}
   .tab{display:none}.tab.active{display:block}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  textarea,input,select{width:100%;background:#0a0f1c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px}
-  textarea{min-height:210px;resize:vertical;line-height:1.5}
-  button.btn{background:var(--acc);color:#04120d;font-weight:600;border:none;border-radius:8px;padding:8px 13px;cursor:pointer}
-  button.sec{background:#1f2937;color:var(--txt);border:1px solid #374151;border-radius:8px;padding:7px 11px;cursor:pointer}
-  .bar{height:8px;background:#1f2937;border-radius:99px;overflow:hidden;margin:8px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .drop{border:1.5px dashed #334155;border-radius:10px;padding:24px 14px;text-align:center;cursor:pointer;background:#0b1120;transition:.2s}
+  .drop:hover{border-color:var(--acc)}
+  textarea,input,select{width:100%;background:#090d16;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:13px}
+  textarea{min-height:200px;resize:vertical;line-height:1.55}
+  .btn{background:var(--acc);color:#04120d;font-weight:700;border:none;border-radius:8px;padding:8px 13px;cursor:pointer;font-size:12.5px}
+  .sec{background:#1e293b;color:var(--txt);border:1px solid #334155;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .bar{height:7px;background:#1f2937;border-radius:99px;overflow:hidden;margin:8px 0}
   .fill{height:100%;width:0%;background:var(--acc);transition:width .2s}
-  .status{font-size:13px;color:var(--mut)}.status.err{color:var(--err)}
-  video,audio{width:100%;border-radius:8px;background:#000;max-height:240px}
-  @media(max-width:820px){body{flex-direction:column}aside{width:100%;flex-direction:row;flex-wrap:wrap}.grid2{grid-template-columns:1fr}}
+  .status{font-size:12.5px;color:#34d399}.status.err{color:var(--err)}
+  video,audio{width:100%;border-radius:10px;background:#000;max-height:220px}
+  @media(max-width:820px){.wrap{flex-direction:column}aside{width:100%;flex-direction:row;flex-wrap:wrap}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<header>
+  <div class="brand">
+    <div class="logo">C</div>
+    <span>CineCraft AI</span>
+    <span class="pill">Movie Recap Studio</span>
+  </div>
+  <button class="keypill" id="topKeyBtn">🔑 Key ထည့်ရန် (0)</button>
+</header>
+<div class="wrap">
 <aside>
-  <div class="brand">🎬 CineCraft AI</div>
   <button class="nav" data-tab="projects">📁 Projects</button>
   <button class="nav active" data-tab="studio">🎬 Video &amp; Translate</button>
   <button class="nav" data-tab="audio">🔊 အသံနားထောင်မည်</button>
   <button class="nav" data-tab="export">🎞 Video Export</button>
   <button class="nav" data-tab="keys">🔑 Key ထည့်သွင်းရန်</button>
   <div style="margin-top:auto" class="card">
-    <div class="status">CURRENT RECAP</div>
+    <div style="font-size:11px;color:var(--mut)">CURRENT RECAP</div>
     <input id="projName" value="Movie_Recap_01" style="margin:6px 0">
     <button class="sec" id="saveProjBtn" style="width:100%">💾 Save Project</button>
   </div>
@@ -50,35 +66,49 @@
     </div>
     <div class="card">
       <button class="btn" id="newProjBtn">+ Recap အသစ်စမည်</button>
-      <div id="projList" style="margin-top:10px" class="status">သိမ်းဆည်းထားသော ဇာတ်ကားများ</div>
+      <div id="projList" style="margin-top:10px;color:var(--mut)">သိမ်းဆည်းထားသော ဇာတ်ကားများ</div>
     </div>
   </section>
   <section id="tab-studio" class="tab active">
     <div class="card grid2">
       <div>
-        <label class="status">Video ဖိုင်တင်ရန် (MP4, MKV, MOV • ၃ နာရီ / 4GB Max)</label>
-        <input type="file" id="videoInput" accept=".mp4,.mkv,.mov,video/*" style="margin:8px 0">
-        <div class="row">
-          <button class="sec" id="extractBtn">စာတန်းထိုး အလိုအလျောက်ထုတ်မည်</button>
-          <input type="file" id="srtInput" accept=".srt,.txt" style="width:auto">
+        <div class="drop" id="dropZone">
+          <div style="font-weight:600;margin-bottom:4px">Video ဖိုင်တင်ရန် နှိပ်ပါ (သို့) ဆွဲထည့်ပါ</div>
+          <div style="font-size:11.5px;color:var(--mut)">MP4, MKV, MOV • အများဆုံး ၃ နာရီ (4GB Max)</div>
+          <input type="file" id="videoInput" accept=".mp4,.mkv,.mov,video/*" hidden>
         </div>
-        <div class="bar"><div id="progFill" class="fill"></div></div>
-        <div id="statusMsg" class="status">အသင့်ဖြစ်ပါပြီ — Key ထည့်ပြီး Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</div>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <span id="subStatus" class="status">အသင့်ဖြစ်ပါပြီ — Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</span>
+          <b id="subPct" style="font-size:12px">0%</b>
+        </div>
+        <div class="bar"><div id="subFill" class="fill"></div></div>
+        <label class="sec" style="display:inline-block">📄 .SRT / .TXT ရွေးရန်<input type="file" id="srtInput" accept=".srt,.txt" hidden></label>
       </div>
       <div><video id="previewVideo" controls></video></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <span id="statusMsg" class="status">အသင့်ဖြစ်ပါပြီ — ကိုယ်ပိုင် Key ထည့်ပြီး Video သို့မဟုတ် SRT ဖိုင်တင်ပါ</span>
+        <b id="transPct" style="font-size:12px">0%</b>
+      </div>
+      <div class="bar"><div id="progFill" class="fill"></div></div>
     </div>
     <div class="card grid2">
       <div>
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
-          <span>မူရင်း Script / SRT (<b id="lineCount">0</b> ကြောင်း)</span>
-          <button class="sec" id="clearSrcBtn">ရှင်းလင်းမည်</button>
+          <span>မူရင်း Script / SRT</span>
+          <span style="color:var(--mut);font-size:12px"><b id="lineCount">0</b> ကြောင်း</span>
         </div>
         <textarea id="srcText" placeholder="မူရင်း စာတန်းထိုးများ ဒီနေရာတွင် ပေါ်လာပါမည်..."></textarea>
-        <div class="row" style="margin-top:8px">
-          <label><input type="checkbox" id="optRecap" checked style="width:auto"> Recap လေသံ</label>
-          <label><input type="checkbox" id="optSmooth" checked style="width:auto"> စကားပြေ ချောမွေ့စေမည်</label>
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <div class="row">
+            <label><input type="checkbox" id="optRecap" checked style="width:auto"> Recap လေသံ</label>
+            <label><input type="checkbox" id="optSmooth" checked style="width:auto"> စကားပြေ ချောမွေ့စေမည်</label>
+          </div>
+          <button class="sec" id="clearSrcBtn">ရှင်းလင်းမည်</button>
         </div>
-        <input id="glossary" placeholder="ဇာတ်ကောင်နာမည်နှင့် ဝေါဟာရများ" style="margin-top:8px">
+        <div style="margin:8px 0 4px;font-size:12px">ဇာတ်ကောင်နာမည်နှင့် ဝေါဟာရများ</div>
+        <input id="glossary" placeholder="ဥပမာ - John = ဂျွန်">
         <div class="row" style="margin-top:8px">
           <button class="btn" id="startTransBtn">🚀 ဘာသာပြန် စတင်မည်</button>
           <button class="sec" id="pauseBtn">⏸ Pause</button>
@@ -89,7 +119,7 @@
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
           <span>မြန်မာဘာသာပြန် Script</span>
           <div class="row">
-            <button class="sec" id="cleanBtn">✂ Clean</button>
+            <button class="sec" id="cleanBtn">✂ Clean Text</button>
             <button class="sec" id="copyBtn">📋 Copy</button>
             <button class="sec" id="dlSrtBtn">.SRT</button>
             <button class="sec" id="dlTxtBtn">.TXT</button>
@@ -126,7 +156,7 @@
   </section>
   <section id="tab-export" class="tab">
     <div class="card row" style="justify-content:space-between">
-      <h3>🎞 Recap Video Export</h3>
+      <h3>🎞 Recap Video Export (1080p HD)</h3>
       <button class="sec" data-back="studio">← နောက်သို့</button>
     </div>
     <div class="card">
@@ -149,10 +179,10 @@
     <div class="card">
       <textarea id="keyBox" style="min-height:110px" placeholder="AIzaSy... (တစ်ကြောင်းလျှင် Key တစ်ခုနှုန်း ထည့်နိုင်သည်)"></textarea>
       <button class="btn" id="saveKeyBtn" style="margin-top:8px">✓ Key သိမ်းဆည်းမည်</button>
-      <span id="keyCount" class="status" style="margin-left:10px"></span>
     </div>
   </section>
 </main>
+</div>
 <script>
 const KEY_STORE = "cinecraft_user_keys";
 const PROJ_STORE = "cinecraft_projects";
@@ -171,8 +201,9 @@ function getKeys() {
     .split(/\r?\n/).map(s => s.trim()).filter(s => s.startsWith("AIza"));
 }
 function refreshKeyUI() {
+  const n = getKeys().length;
   $("keyBox").value = localStorage.getItem(KEY_STORE) || "";
-  $("keyCount").textContent = `သိမ်းဆည်းထားသော Key: ${getKeys().length} ခု`;
+  $("topKeyBtn").textContent = n ? `✓ Key (${n} Active)` : "🔑 Key ထည့်ရန် (0)";
 }
 function autoFixSrt(raw) {
   return String(raw || "")
@@ -194,6 +225,7 @@ function switchTab(name) {
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => switchTab(b.dataset.back));
+$("topKeyBtn").onclick = () => switchTab("keys");
 function extractText(data) {
   if (data && data.error) throw new Error(data.error.message || "busy");
   const raw = data?.candidates?.[0]?.content?.parts;
@@ -208,18 +240,15 @@ async function requestWithRetry(key, contentParts) {
     try {
       const url = `https://${host}/v1beta/models/${target}:generateContent?key=${encodeURIComponent(key)}`;
       const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contents: [{ parts: contentParts }] })
       });
       const txt = extractText(await res.json());
       if (txt) return txt;
-      throw new Error("empty");
-    } catch (_) {
-      if (i === 3) throw new Error("busy");
-      await new Promise(r => setTimeout(r, 1800 * (i + 1)));
-    }
+    } catch (_) {}
+    await new Promise(r => setTimeout(r, 1800 * (i + 1)));
   }
+  throw new Error("စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ");
 }
 function encodeWav8k(floatData, sampleRate) {
   const ratio = sampleRate / 8000, len = Math.floor(floatData.length / ratio);
@@ -245,32 +274,19 @@ function blobToBase64(blob) {
 function updateLineCount() {
   $("lineCount").textContent = $("srcText").value.split(/\r?\n/).filter(Boolean).length;
 }
-$("srcText").oninput = updateLineCount;
-$("saveKeyBtn").onclick = () => { localStorage.setItem(KEY_STORE, $("keyBox").value.trim()); refreshKeyUI(); };
-$("videoInput").onchange = e => {
-  const f = e.target.files[0];
+async function handleVideoFile(f) {
   if (!f) return;
   if (f.size > 4 * 1024 * 1024 * 1024) return setStatus("ဖိုင်အရွယ်အစား 4GB ထက် ကျော်လွန်နေပါသည်", true);
   $("previewVideo").src = URL.createObjectURL(f);
-  setStatus("Video အသင့်ဖြစ်ပါပြီ — စာတန်းထိုး ထုတ်ယူနိုင်ပါသည်");
-};
-$("srtInput").onchange = async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  $("srcText").value = await f.text(); updateLineCount();
-  setStatus("စာတန်းထိုးဖိုင် ထည့်သွင်းပြီးပါပြီ");
-};
-$("extractBtn").onclick = async () => {
-  const f = $("videoInput").files[0], keys = getKeys();
-  if (!f) return setStatus("ကျေးဇူးပြု၍ Video ဖိုင် အရင်ရွေးပါ", true);
-  if (!keys.length) return setStatus("ကျေးဇူးပြု၍ ကိုယ်ပိုင် Key အရင်ထည့်ပါ", true);
+  const keys = getKeys();
+  if (!keys.length) return ($("subStatus").textContent = "ကိုယ်ပိုင် Key အရင်ထည့်ပါ");
   await toggleWakeLock(true);
   try {
-    setStatus("အသံဖိုင် ခွဲထုတ်နေပါသည်..."); $("progFill").style.width = "35%";
+    $("subStatus").textContent = "အသံဖိုင် ခွဲထုတ်နေပါသည်..."; $("subFill").style.width = "35%"; $("subPct").textContent = "35%";
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const decoded = await ctx.decodeAudioData(await f.arrayBuffer());
     const wav = encodeWav8k(decoded.getChannelData(0), decoded.sampleRate);
-    $("progFill").style.width = "70%"; setStatus("စာတန်းထိုး ထုတ်ယူနေပါသည်...");
+    $("subStatus").textContent = "စာတန်းထိုး ထုတ်ယူနေပါသည်..."; $("subFill").style.width = "70%"; $("subPct").textContent = "70%";
     let srt = "";
     try {
       const b64 = await blobToBase64(wav);
@@ -283,15 +299,28 @@ $("extractBtn").onclick = async () => {
       form.append("file", wav, "audio.wav"); form.append("userApiKey", keys.join("\n"));
       const bk = await fetch("/api/transcribe", { method: "POST", body: form });
       const bkData = await bk.json().catch(() => ({}));
-      if (!bk.ok || !bkData?.srt) throw new Error(bkData?.error || "busy");
+      if (!bk.ok || !bkData?.srt) throw new Error("busy");
       srt = bkData.srt;
     }
     $("srcText").value = autoFixSrt(srt); updateLineCount();
-    $("progFill").style.width = "100%"; setStatus("✓ စာတန်းထိုး ထုတ်ယူပြီးပါပြီ");
-  } catch (err) {
-    setStatus(err.message || "စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ", true);
+    $("subFill").style.width = "100%"; $("subPct").textContent = "100%";
+    $("subStatus").textContent = "✓ စာတန်းထိုး ထုတ်ယူပြီးပါပြီ";
+  } catch (_) {
+    $("subStatus").textContent = "စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ";
   } finally { await toggleWakeLock(false); }
+}
+$("dropZone").onclick = () => $("videoInput").click();
+$("dropZone").ondragover = e => e.preventDefault();
+$("dropZone").ondrop = e => { e.preventDefault(); handleVideoFile(e.dataTransfer.files[0]); };
+$("videoInput").onchange = e => handleVideoFile(e.target.files[0]);
+$("srtInput").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("srcText").value = await f.text(); updateLineCount();
+  $("subStatus").textContent = "✓ စာတန်းထိုးဖိုင် ထည့်သွင်းပြီးပါပြီ";
 };
+$("srcText").oninput = updateLineCount;
+$("saveKeyBtn").onclick = () => { localStorage.setItem(KEY_STORE, $("keyBox").value.trim()); refreshKeyUI(); };
 $("startTransBtn").onclick = async () => {
   const keys = getKeys(), srcRaw = $("srcText").value, lines = srcRaw.split(/\r?\n/);
   if (!keys.length) return setStatus("ကျေးဇူးပြု၍ ကိုယ်ပိုင် Key အရင်ထည့်ပါ", true);
@@ -325,19 +354,20 @@ $("startTransBtn").onclick = async () => {
             body: JSON.stringify({ prompt: promptText, userApiKey: keys.join("\n") })
           });
           const bkData = await bk.json().catch(() => ({}));
-          if (!bk.ok || !bkData?.text) throw new Error(bkData?.error || "busy");
+          if (!bk.ok || !bkData?.text) throw new Error("busy");
           results[idx] = bkData.text;
         }
         done++;
+        const pct = Math.round((done / parts.length) * 100) + "%";
         localStorage.setItem(DRAFT_STORE, JSON.stringify({ src: srcRaw, results }));
-        $("progFill").style.width = Math.round((done / parts.length) * 100) + "%";
+        $("progFill").style.width = pct; $("transPct").textContent = pct;
         $("outText").value = autoFixSrt(results.filter(Boolean).join("\n\n"));
       }
     }
     await Promise.all(Array.from({ length: MAX_PARALLEL_PARTS }, () => worker()));
     if (!isStopped) { localStorage.removeItem(DRAFT_STORE); setStatus("✓ ဘာသာပြန် ပြီးဆုံးပါပြီ"); }
-  } catch (err) {
-    setStatus(err.message || "စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ", true);
+  } catch (_) {
+    setStatus("စနစ် အနည်းငယ် နှေးကွေးနေပါသည် — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ", true);
   } finally { await toggleWakeLock(false); }
 };
 $("pauseBtn").onclick = () => { isPaused = !isPaused; $("pauseBtn").textContent = isPaused ? "▶ Resume" : "⏸ Pause"; };
@@ -377,7 +407,7 @@ $("playAudioBtn").onclick = async () => {
       body: JSON.stringify({ text, voice: $("voiceSel").value, userApiKey: keys.join("\n") })
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data?.audioBase64) throw new Error(data?.error || "busy");
+    if (!res.ok || !data?.audioBase64) throw new Error("busy");
     const rateMatch = String(data.mimeType || "").match(/rate=(\d+)/);
     const url = pcmBase64ToWavUrl(data.audioBase64, rateMatch ? Number(rateMatch[1]) : 24000);
     $("audioPlayer").src = url;
@@ -385,8 +415,8 @@ $("playAudioBtn").onclick = async () => {
     $("dlAudioLink").href = url;
     await $("audioPlayer").play();
     $("audioStatus").textContent = "✓ အသံဖွင့်နေပါပြီ";
-  } catch (err) {
-    $("audioStatus").textContent = err.message || "အသံပြင်ဆင်၍ မရသေးပါ — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ";
+  } catch (_) {
+    $("audioStatus").textContent = "အသံပြင်ဆင်၍ မရသေးပါ — ခေတ္တစောင့်ပြီး ပြန်စမ်းပါ";
   }
 };
 $("startExpBtn").onclick = () => {
